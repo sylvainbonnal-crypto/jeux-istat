@@ -11,7 +11,7 @@
    IDEA: le tableau de la salle où les réponses s'affichent, à côté du QR code à scanner
    PICTURE: le tableau des participants en grand, le QR code à droite
    COLOUR and TYPE: blanc, encre bleu nuit, vert pour les réponses trouvées ; Atkinson Hyperlegible, tickets en mono
-   LAYOUT: suivi + QR en tête, puis les 4 tickets à présenter */
+   LAYOUT: suivi + QR en tête, puis les tickets à présenter */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);--paper:light-dark(#fffdf6,#1d2a33);
 --acid:light-dark(#d6452b,#ff7a5c);--base:light-dark(#2563c9,#6fa8ff);--ok:light-dark(#1f8a55,#5fd39a);--flash:light-dark(#d9f5e5,#1c3a2a)}
@@ -74,14 +74,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 .qrov .qbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .qrov button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid #c9d3da;background:#fff;color:#13212c;cursor:pointer}
 .qrov button.cl{background:#13212c;color:#fff;border-color:#13212c}
-
 </style>
 </head>
 <body>
 <nav class="topnav" aria-label="Menu du site">
  <a class="brand" href="index.html">Urgences en dialyse</a>
  <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
- <div class="tnl" id="tnl"><a href="volemie.html">Volémie en dialyse</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">i-STAT</a></div>
+ <div class="tnl" id="tnl"><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">i-STAT</a></div>
  <button class="tnq" id="tnq">QR code<span class="tnx"> du jeu</span></button>
 </nav>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du jeu">
@@ -113,58 +112,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 <div class="tickets" id="tickets"></div>
 <p class="hint" style="margin-top:12px">Cas fictifs construits pour la formation. Normes artérielles indicatives.</p>
 </main>
-<script>
-{
-const $=id=>document.getElementById(id);
-const nf=(v,d)=>v.toFixed(d).replace('.',',');
-const ph=(b,c)=>6.1+Math.log10(b/(0.03*c));
-const TK=[
- {n:'A · Mme A',ctx:'Arrive à sa séance avec 3,5 kg de prise de poids. Essoufflée, FR 25/min, crépitants aux bases, PA 170/95. Bien consciente.',c:30,b:24,k:4.4,x:[['PO₂','62 mmHg','hi'],['SatO₂','91 %','hi'],['K⁺','4,4',''],['Lactates','1,2','']],
-  a:'<b>OAP qui débute : alcalose respiratoire.</b> L\'eau dans les poumons fait baisser l\'oxygène ; elle respire vite (FR 25) et souffle son CO₂ : le pH monte. Bicarbonate normal : pas de compensation par le rein. Ça peut basculer.'},
- {n:'B · M. D',ctx:'OAP depuis une heure. Il s\'épuise : somnolent, sueurs, respiration lente et superficielle (FR 12/min).',c:62,b:24,k:5.3,x:[['PO₂','40 mmHg','hi'],['SatO₂','75 %','hi'],['K⁺','5,3','hi'],['Lactates','1,9','']],
-  a:'<b>OAP qui s\'épuise : acidose respiratoire.</b> Il ne ventile plus assez : le CO₂ s\'accumule, le pH s\'effondre. Bicarbonate encore normal. Lactates en limite haute. Urgence vitale : O₂, position assise, appel médecin.'},
- {n:'C · Mme B',ctx:'Toux, fièvre à 39 °C, crachats depuis 2 jours. FR 30/min, PA 85/50, marbrures aux genoux.',c:42,b:18,k:5.0,x:[['PO₂','56 mmHg','hi'],['SatO₂','88 %','hi'],['K⁺','5,0',''],['Lactates','4,5','hi']],
-  a:'<b>Sepsis décompensé : acidose lactique non compensée.</b> Les lactates consomment le bicarbonate. Elle respire vite, mais ses poumons malades n\'arrivent pas à baisser le CO₂ : pas de compensation, le pH baisse.'},
- {n:'D · M. P',ctx:'C\'est lundi, pas de dialyse depuis vendredi. Faiblesse des jambes, pouls lent à 40/min, malaise ce matin. FR 20/min, respiration un peu ample.',c:32,b:15,k:7.2,x:[['PO₂','94 mmHg',''],['SatO₂','97 %',''],['K⁺','7,2','hi'],['Lactates','1,2','']],
-  a:'<b>Hyperkaliémie du lundi : acidose métabolique, en partie compensée.</b> Trois jours sans dialyse : acides et potassium accumulés. K⁺ à 7,2 avec un pouls lent : ECG, brancher vite.'},
- {n:'E · Mme L',ctx:'Angoissée au branchement, peur de la ponction. Fourmillements des mains et autour de la bouche, FR 25/min, PA 150/85. Poumons libres.',c:26,b:23,k:3.9,x:[['PO₂','100 mmHg',''],['SatO₂','99 %',''],['K⁺','3,9',''],['Lactates','1,0','']],
-  a:'<b>Crise de panique : alcalose respiratoire.</b> Elle respire trop vite et souffle son CO₂ : le pH monte. Oxygène normal, poumons sains : ce n\'est pas un OAP. Les fourmillements viennent de la baisse du calcium ionisé. Rassurer, faire ralentir la respiration.'}
-];
-const NORM={'pH':'7,35–7,45','PCO₂':'35–45','PO₂':'80–100','HCO₃':'22–26','SatO₂':'95–100 %','K⁺':'3,5–5,0','Lactates':'< 2'};
-$('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
- return `<article class="tk"><h3>${t.n}</h3><p>${t.ctx}</p><table>
- <tr class="nh"><td></td><td></td><td>normes</td></tr>
- <tr><td>pH</td><td class="${p<7.35?'hi':p>7.45?'lo':''}">${nf(p,2)}</td><td class="nm">${NORM['pH']}</td></tr>
- <tr><td>PCO₂</td><td class="${t.c>45?'hi':t.c<35?'lo':''}">${t.c} mmHg</td><td class="nm">${NORM['PCO₂']}</td></tr>
- ${t.x.slice(0,1).map(x=>`<tr><td>${x[0]}</td><td class="${x[2]}">${x[1]}</td><td class="nm">${NORM[x[0]]}</td></tr>`).join('')}
- <tr><td>HCO₃</td><td class="${t.b<22?'hi':t.b>26?'lo':''}">${t.b} mmol/L</td><td class="nm">${NORM['HCO₃']}</td></tr>
- ${t.x.slice(1).map(x=>`<tr><td>${x[0]}</td><td class="${x[2]}">${x[1]}</td><td class="nm">${NORM[x[0]]}</td></tr>`).join('')}</table>
- <a class="open" href="equilibre.html?ticket=${i}">Ouvrir sur la balance</a>
- <details><summary>Interprétation</summary>${t.a}</details></article>`}).join('');
-// suivi en direct (ntfy.sh)
-const players=new Map();let es=null,SES='';
-function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';
- if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des participants… Ils scannent le QR code et entrent leur prénom.';box.appendChild(d);return}
- const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Participant',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
- const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow();r.insertCell().textContent=p.n;for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
- const f=tb.createTFoot().insertRow();f.insertCell().textContent=players.size+' participant'+(players.size>1?'s':'');for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
- box.appendChild(tb)}
-function setQR(){const u=ISTAT.gameUrl();$('qr').innerHTML=makeQR(u,260);$('qc').textContent='Session '+SES;$('qu').textContent=u}
-function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
- const topic='istat-dialyse-'+SES.toLowerCase();$('lvS').textContent='connexion…';$('lvS').className='st';
- try{es=new EventSource('https://ntfy.sh/'+topic+'/sse?since=all')}catch(e){$('lvS').textContent='connexion impossible';return}
- es.onopen=()=>{$('lvS').textContent='● connecté';$('lvS').className='st ok'};
- es.onerror=()=>{$('lvS').textContent='reconnexion…';$('lvS').className='st'};
- es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}
-  if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
-  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
-window.ISTAT=window.ISTAT||{};
-addEventListener('DOMContentLoaded',()=>{ISTAT.onChange=()=>connect();
- $('lvN').onclick=()=>ISTAT.newSession();$('qg').onclick=()=>ISTAT.openOv();
- addEventListener('storage',e=>{if(e.key==='istat-ses')connect()});
- connect()});
-}
-</script>
 <script>
 /* QR Code for JavaScript — Copyright (c) 2009 Kazuhiko Arase — MIT license. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
 var makeQR=(function(){var M={},C={};function R(n){n=n.replace("./","");if(C[n])return C[n].exports;var m={exports:{}};C[n]=m;M[n](m,m.exports,R);return m.exports}
@@ -1424,6 +1371,7 @@ module.exports = QRCode;
 
 };
 var QR=R("index"),ECL=R("QRErrorCorrectLevel");return function(text,px){var q=new QR(-1,ECL.M);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(px||180)+'" height="'+(px||180)+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}})();
+
 </script>
 <script>
 {
@@ -1436,12 +1384,64 @@ function newSession(){const s=newCode();try{localStorage.setItem('istat-ses',s)}
 function fillOv(){const u=gameUrl();$('qbig').innerHTML=makeQR(u,600);$('qcode').textContent='Session '+getSes();$('qurl').textContent=u}
 let lastFocus=null;
 function openOv(){lastFocus=document.activeElement;fillOv();$('qrov').hidden=false;$('qclose').focus()}
-function closeOv(){$('qrov').hidden=true;if(lastFocus)lastFocus.focus()}
+function closeOv(){$('qrov').hidden=true;if(location.hash==='#qr')history.replaceState(null,'',location.pathname+location.search);if(lastFocus)lastFocus.focus()}
 $('tnq').onclick=openOv;$('qclose').onclick=closeOv;$('qnew').onclick=newSession;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qrov').hidden)closeOv()});
 $('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};
 window.ISTAT=Object.assign(window.ISTAT||{},{getSes,newSession,gameUrl,openOv});
-const nv=document.querySelector('.topnav');const setH=()=>document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');new ResizeObserver(setH).observe(nv);setH();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(v,d)=>v.toFixed(d).replace('.',',');
+const ph=(b,c)=>6.1+Math.log10(b/(0.03*c));
+const TK=[
+ {n:'A · Mme A',ctx:'Arrive à sa séance avec 3,5 kg de prise de poids. Essoufflée, FR 25/min, crépitants aux bases, PA 170/95. Bien consciente.',c:30,b:24,k:4.4,x:[['PO₂','62 mmHg','hi'],['SatO₂','91 %','hi'],['K⁺','4,4',''],['Lactates','1,2','']],
+  a:'<b>OAP qui débute : alcalose respiratoire.</b> L\'eau dans les poumons fait baisser l\'oxygène ; elle respire vite (FR 25) et souffle son CO₂ : le pH monte. Bicarbonate normal : pas de compensation par le rein. Ça peut basculer.'},
+ {n:'B · M. D',ctx:'OAP depuis une heure. Il s\'épuise : somnolent, sueurs, respiration lente et superficielle (FR 12/min).',c:62,b:24,k:5.3,x:[['PO₂','40 mmHg','hi'],['SatO₂','75 %','hi'],['K⁺','5,3','hi'],['Lactates','1,9','']],
+  a:'<b>OAP qui s\'épuise : acidose respiratoire.</b> Il ne ventile plus assez : le CO₂ s\'accumule, le pH s\'effondre. Bicarbonate encore normal. Lactates en limite haute. Urgence vitale : O₂, position assise, appel médecin.'},
+ {n:'C · Mme B',ctx:'Toux, fièvre à 39 °C, crachats depuis 2 jours. FR 30/min, PA 85/50, marbrures aux genoux.',c:42,b:18,k:5.0,x:[['PO₂','56 mmHg','hi'],['SatO₂','88 %','hi'],['K⁺','5,0',''],['Lactates','4,5','hi']],
+  a:'<b>Sepsis décompensé : acidose lactique non compensée.</b> Les lactates consomment le bicarbonate. Elle respire vite, mais ses poumons malades n\'arrivent pas à baisser le CO₂ : pas de compensation, le pH baisse.'},
+ {n:'D · M. P',ctx:'C\'est lundi, pas de dialyse depuis vendredi. Faiblesse des jambes, pouls lent à 40/min, malaise ce matin. FR 20/min, respiration un peu ample.',c:32,b:15,k:7.2,x:[['PO₂','94 mmHg',''],['SatO₂','97 %',''],['K⁺','7,2','hi'],['Lactates','1,2','']],
+  a:'<b>Hyperkaliémie du lundi : acidose métabolique, en partie compensée.</b> Trois jours sans dialyse : acides et potassium accumulés. K⁺ à 7,2 avec un pouls lent : ECG, brancher vite.'},
+ {n:'E · Mme L',ctx:'Angoissée au branchement, peur de la ponction. Fourmillements des mains et autour de la bouche, FR 25/min, PA 150/85. Poumons libres.',c:26,b:23,k:3.9,x:[['PO₂','100 mmHg',''],['SatO₂','99 %',''],['K⁺','3,9',''],['Lactates','1,0','']],
+  a:'<b>Crise de panique : alcalose respiratoire.</b> Elle respire trop vite et souffle son CO₂ : le pH monte. Oxygène normal, poumons sains : ce n\'est pas un OAP. Les fourmillements viennent de la baisse du calcium ionisé. Rassurer, faire ralentir la respiration.'}
+];
+const NORM={'pH':'7,35–7,45','PCO₂':'35–45','PO₂':'80–100','HCO₃':'22–26','SatO₂':'95–100 %','K⁺':'3,5–5,0','Lactates':'< 2'};
+$('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
+ return `<article class="tk"><h3>${t.n}</h3><p>${t.ctx}</p><table>
+ <tr class="nh"><td></td><td></td><td>normes</td></tr>
+ <tr><td>pH</td><td class="${p<7.35?'hi':p>7.45?'lo':''}">${nf(p,2)}</td><td class="nm">${NORM['pH']}</td></tr>
+ <tr><td>PCO₂</td><td class="${t.c>45?'hi':t.c<35?'lo':''}">${t.c} mmHg</td><td class="nm">${NORM['PCO₂']}</td></tr>
+ ${t.x.slice(0,1).map(x=>`<tr><td>${x[0]}</td><td class="${x[2]}">${x[1]}</td><td class="nm">${NORM[x[0]]}</td></tr>`).join('')}
+ <tr><td>HCO₃</td><td class="${t.b<22?'hi':t.b>26?'lo':''}">${t.b} mmol/L</td><td class="nm">${NORM['HCO₃']}</td></tr>
+ ${t.x.slice(1).map(x=>`<tr><td>${x[0]}</td><td class="${x[2]}">${x[1]}</td><td class="nm">${NORM[x[0]]}</td></tr>`).join('')}</table>
+ <a class="open" href="equilibre.html?ticket=${i}">Ouvrir sur la balance</a>
+ <details><summary>Interprétation</summary>${t.a}</details></article>`}).join('');
+// suivi en direct (ntfy.sh)
+const players=new Map();let es=null,SES='';
+function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';
+ if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des participants… Ils scannent le QR code et entrent leur prénom.';box.appendChild(d);return}
+ const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Participant',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
+ const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow();r.insertCell().textContent=p.n;for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
+ const f=tb.createTFoot().insertRow();f.insertCell().textContent=players.size+' participant'+(players.size>1?'s':'');for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
+ box.appendChild(tb)}
+function setQR(){const u=ISTAT.gameUrl();$('qr').innerHTML=makeQR(u,260);$('qc').textContent='Session '+SES;$('qu').textContent=u}
+function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
+ const topic='istat-dialyse-'+SES.toLowerCase();$('lvS').textContent='connexion…';$('lvS').className='st';
+ try{es=new EventSource('https://ntfy.sh/'+topic+'/sse?since=all')}catch(e){$('lvS').textContent='connexion impossible';return}
+ es.onopen=()=>{$('lvS').textContent='● connecté';$('lvS').className='st ok'};
+ es.onerror=()=>{$('lvS').textContent='reconnexion…';$('lvS').className='st'};
+ es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}
+  if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
+  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
+ISTAT.onChange=()=>connect();
+$('lvN').onclick=()=>ISTAT.newSession();$('qg').onclick=()=>ISTAT.openOv();
+addEventListener('storage',e=>{if(e.key==='istat-ses')connect()});
+connect();
+// arrivée depuis le bouton « QR code du jeu » d'une autre page : QR en grand directement
+if(location.hash==='#qr')ISTAT.openOv();
 }
 </script>
 </body>

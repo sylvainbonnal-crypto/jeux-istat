@@ -3,65 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Volémie en dialyse</title>
+<title>Volémie / UF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: clinique, calme, pédagogique — pour une salle de formation infirmière
    IDEA: la planche d'un cours de physiologie qui s'anime, branchée sur l'écran du générateur
-   PICTURE: tissus → jauge refilling → vaisseau (globules, capteur, VSR) → rein (jauge UF horaire) → volume d'UF + PA
+   PICTURE: côté patient (cellules → interstitiel → refilling → plasma) | côté machine (lignes, capteur, rein, dialysat, volume d'UF)
    COLOUR and TYPE: blanc, encre bleu nuit, rouge sang, bleu eau, orange = tolérance ; Atkinson Hyperlegible
-   LAYOUT: cas ; commandes + barre de temps ; légende de pause ; schéma + courbes ; chiffres ; réglages ; limites */
+   LAYOUT: menu ; cas + commandes ; schéma (avec les chiffres) + courbes ; réglages */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
 --blood:light-dark(#c62828,#ff6b6b);--bloodbg:light-dark(#fbe9e9,#3a1e22);--water:light-dark(#2f7fd1,#6fb2ff);--waterbg:light-dark(#dcecfb,#173149);
---warn:light-dark(#c96a00,#ffb347);--ok:light-dark(#1f7a4d,#5fd39a)}
+--dial:light-dark(#8cc4ef,#3f78a8);--warn:light-dark(#c96a00,#ffb347);--ok:light-dark(#1f7a4d,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1360px;margin:auto}
-h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mut);margin:0 0 16px;max-width:80ch}
+.band{padding:12px max(1.6vw,12px) 24px}
 .cpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.cpick label{font-weight:700}
-.cpick select{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 320px;max-width:640px}
+.cpick select{font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 320px;max-width:640px}
 .cpick select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
-.cases button{text-align:left;min-height:64px}
-.cases button small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
-.cases button[aria-pressed=true] small{color:inherit;opacity:.8}
-.brief{background:var(--panel);border-radius:14px;padding:12px 16px;margin:12px 0 14px;border-left:5px solid var(--ink)}
-.brief b{font-size:17px}
-.caption{margin:12px 0 10px}
-.dock{position:sticky;top:var(--navh,56px);z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 0 10px}
-.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.dock{position:sticky;top:var(--navh,56px);z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 0 8px}
+.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
 .play .main{background:var(--blood);color:#fff;border-color:var(--blood);font-weight:700;min-width:150px}
-.tb{position:relative;height:30px;border-radius:15px;background:var(--panel);overflow:hidden;cursor:pointer}
-.tb i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:15px 0 0 15px;pointer-events:none}
-.tb span{position:absolute;top:0;height:100%;border-left:2px solid var(--line);font-size:12px;color:var(--mut);padding:6px 0 0 5px;pointer-events:none}
+.tb{position:relative;height:26px;border-radius:13px;background:var(--panel);overflow:hidden;cursor:pointer}
+.tb i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:13px 0 0 13px;pointer-events:none}
+.tb span{position:absolute;top:0;height:100%;border-left:2px solid var(--line);font-size:12px;color:var(--mut);padding:4px 0 0 5px;pointer-events:none}
 .tbl{display:flex;justify-content:space-between;font-size:14px;margin-top:4px;color:var(--mut)}.tbl b{font-variant-numeric:tabular-nums;color:var(--ink)}
-.caption{min-height:64px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 18px;font-size:clamp(17px,1.8vw,21px);font-weight:700;line-height:1.35;margin:0 0 14px;display:flex;align-items:center;gap:14px}
+.caption{min-height:56px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;font-size:clamp(16px,1.6vw,20px);font-weight:700;line-height:1.35;margin:10px 0 8px;display:flex;align-items:center;gap:14px}
 .caption[hidden]{display:none}
 .caption .tag{flex:none;font-size:13px;background:var(--blood);color:#fff;border-radius:8px;padding:4px 8px}
-.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.top{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border-radius:14px;padding:14px}
+.card{background:var(--panel);border-radius:14px;padding:12px}
 .card h2{font-size:17px;margin:0 0 6px}
-#schema{width:100%;height:auto;display:block}
+#schema{width:100%;height:auto;display:block;margin:auto}
+#schema .qg{cursor:pointer}#schema .qg:focus{outline:none}#schema .qg:focus-visible circle{stroke:var(--ink);stroke-width:4}
 .fig{position:relative;height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig.small{height:150px;margin-top:4px}
-.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.st{background:var(--panel);border-radius:12px;padding:10px 12px}
-.st b{display:block;font-size:clamp(19px,2.2vw,27px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{background:var(--bg);border-radius:12px;padding:6px 10px}
+.st b{display:block;font-size:clamp(17px,1.7vw,24px);white-space:nowrap;font-variant-numeric:tabular-nums}
 .st span{font-size:13px;color:var(--mut)}
 .st.alert{outline:2px solid var(--blood)}
 .st.urg{background:var(--blood);color:#fff}.st.urg span{color:#fff}
 .urg{animation:blink .9s steps(2,jump-none) infinite}
 @keyframes blink{50%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.urg{animation:none;outline:4px solid var(--blood)}}
-.msg{min-height:28px;font-weight:700;margin:6px 0 14px;font-size:17px}
+.msg{min-height:26px;font-weight:700;margin:6px 0 0;font-size:16px}
 .msg.bad{color:var(--blood)}.msg.good{color:var(--ok)}.msg.warn{color:var(--warn)}
-.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}}
 label{display:block;font-size:14px;margin:10px 0 2px}
 label output{float:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -73,29 +66,23 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .secret{border-left:4px solid var(--warn)}
-.bubble{position:absolute;z-index:4;left:12px;right:12px;top:44px;background:var(--bg);color:var(--ink);border:2px solid var(--water);border-radius:14px;padding:14px 44px 12px 16px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:15px;line-height:1.45}
+.bubble{position:absolute;z-index:4;left:12px;max-width:min(560px,calc(100% - 24px));top:12px;background:var(--bg);color:var(--ink);border:2px solid var(--water);border-radius:14px;padding:14px 48px 12px 16px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:15px;line-height:1.45}
+.bubble.right{left:auto;right:12px}
 .bubble[hidden]{display:none}
-/* tout tient sur un écran : phases + schéma + courbes machine */
-@media (max-height:980px) and (min-width:1001px){
- .band:first-of-type{padding-top:8px;padding-bottom:8px}
- h1{font-size:22px;margin:0 0 6px;display:inline-block;margin-right:18px;vertical-align:middle}
- .cpick{display:inline-flex;vertical-align:middle;width:min(640px,50%)}.cpick select{min-height:38px;padding:4px 10px;font-size:16px}
- .caption{font-size:16px;padding:8px 14px;min-height:0;margin:6px 0 6px}
- .dock{padding:4px 0 4px;margin:0 0 6px}.play{margin:0 0 4px}.play button{min-height:38px;padding:5px 10px}
- .tb{height:24px}.tb span{padding-top:3px}.tbl span{display:none}.tbl{margin-top:0;justify-content:flex-end}
- .card{padding:8px 12px}.card h2{margin:0;font-size:15px}
- #schema{max-height:calc(100vh - 300px);margin:auto}
- .fig{height:calc((100vh - 330px)*.62)}.fig.small{height:calc((100vh - 330px)*.34);margin-top:0}
-}
-.qb{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:var(--water);color:#fff;border:2px solid var(--bg);font-weight:700;font-size:17px;line-height:1}.bubble p{margin:6px 0}.bubble ul{margin:6px 0;padding-left:18px}.bubble li{margin:4px 0}
+.bubble p{margin:6px 0}.bubble ul{margin:6px 0;padding-left:18px}.bubble li{margin:4px 0}
+.bubble .big{font-size:20px;font-weight:700;color:var(--water);margin:4px 0}
 .bubble .bx{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 10px}
-.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;padding:0;margin:0;list-style:none}
-@media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}}
-.limits li{padding:8px 0;border-top:1px solid var(--line)}
-.limits b{display:block}
-.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.prof{grid-template-columns:minmax(0,1fr)}}
-.pc{background:var(--panel);border-radius:14px;padding:14px}.pc svg{width:100%;max-width:240px;height:auto;display:block;margin-bottom:6px}.pc b{display:block;font-size:17px}
-
+/* tout tient sur un écran de PC : phases + schéma + chiffres + courbes */
+@media (max-height:1100px) and (min-width:1001px){
+ .cpick{display:inline-flex;vertical-align:middle;width:min(640px,46%)}.cpick select{min-height:38px;padding:4px 10px;font-size:16px}
+ .caption{font-size:16px;padding:8px 14px;min-height:0;margin:6px 0 4px}
+ .dock{padding:4px 0}.play{margin:0 0 4px}.play button{min-height:38px;padding:5px 10px}
+ .tb{height:22px}.tb span{padding-top:2px}.tbl span{display:none}.tbl{margin-top:0;justify-content:flex-end}
+ .card{padding:8px 10px}.card h2{margin:0;font-size:15px}
+ #schema{max-height:calc(100vh - var(--navh,56px) - 290px)}
+ .st{padding:3px 10px}.st b{font-size:20px}.msg{min-height:22px;font-size:15px;margin-top:4px}
+ .fig{height:calc((100vh - var(--navh,56px) - 260px)*.58)}.fig.small{height:calc((100vh - var(--navh,56px) - 260px)*.3);margin-top:0}
+}
 /* barre de menu commune */
 .topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:#13212c;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;min-height:56px}
 .topnav a{color:#fff;text-decoration:none}
@@ -104,43 +91,23 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .tnl a{padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;min-height:40px;display:flex;align-items:center}
 .tnl a:hover,.tnl a:focus-visible{background:#2a3a46;outline:none}
 .tnl a[aria-current=page]{background:#fff;color:#13212c}
-.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer}
+.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center}
 .tnq{margin-left:auto;background:#c62828;border-color:#c62828}
 .tnb{display:none}
 .tnb:focus-visible,.tnq:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
-@media(max-width:820px){.tnb{display:inline-block}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
+@media(max-width:820px){.tnb{display:inline-flex}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
  .topnav{gap:6px}.topnav .brand{font-size:15px}.tnx{display:none}.tnb,.tnq{padding:8px 10px;font-size:15px}}
-.qrov{position:fixed;inset:0;z-index:100;background:#fff;color:#13212c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
-.qrov[hidden]{display:none}
-.qrov h2{font-size:clamp(26px,4vw,46px);margin:0;line-height:1.1}
-.qrov .qbig svg{width:min(66vh,86vw);height:auto;display:block}
-.qrov .qcode{font-size:clamp(20px,2.6vw,30px);font-weight:700;letter-spacing:.06em}
-.qrov .qurl{font-size:14px;color:#5a6b78;word-break:break-all;max-width:90vw}
-.qrov .qbtn{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.qrov button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid #c9d3da;background:#fff;color:#13212c;cursor:pointer}
-.qrov button.cl{background:#13212c;color:#fff;border-color:#13212c}
-
 </style>
 </head>
 <body>
 <nav class="topnav" aria-label="Menu du site">
  <a class="brand" href="index.html">Urgences en dialyse</a>
  <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
- <div class="tnl" id="tnl"><a href="volemie.html" aria-current="page">Volémie en dialyse</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">i-STAT</a></div>
- <button class="tnq" id="tnq">QR code<span class="tnx"> du jeu</span></button>
+ <div class="tnl" id="tnl"><a href="volemie.html" aria-current="page">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">i-STAT</a></div>
+ <a class="tnq" href="istat.html#qr">QR code<span class="tnx">&nbsp;du jeu</span></a>
 </nav>
-<div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du jeu">
- <h2>Scannez pour jouer</h2>
- <div class="qbig" id="qbig"></div>
- <div class="qcode" id="qcode"></div>
- <div class="qurl" id="qurl"></div>
- <div class="qbtn"><button id="qnew">Nouvelle session</button><button class="cl" id="qclose">Fermer (Échap)</button></div>
-</div>
 
 <div class="band">
-<h1>Volémie en dialyse : ce que voit la machine pendant l'UF</h1>
-
-
 <div class="cpick"><label for="caseSel">Cas clinique</label>
  <select id="caseSel">
   <option value="libre">Mode libre : réglez tout vous-même</option>
@@ -167,19 +134,23 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 
 <div class="top">
  <div class="card" style="position:relative">
-  <h2>Ce qui se passe dans le patient</h2>
-  <div class="bubble" id="bCap" hidden>
-   <button class="bx" id="bCapX" aria-label="Fermer">✕</button>
-   <b>Comment la machine calcule le VSR</b>
-   <p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
-   <ul>
-    <li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
-    <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
-    <li><b>Haemo-Master</b> (Nikkiso) : infrarouge réfléchi par les globules. Il suit une courbe idéale propre au patient (pente et valeur finale tirées des séances précédentes), en jouant sur l'UF et/ou la conductivité.</li>
-   </ul>
-   <p class="hint">Le capteur ne voit que le sang de la ligne artérielle : il mesure une variation, pas le volume réel.</p>
+  <div class="bubble" id="bub" hidden role="dialog" aria-live="polite">
+   <button class="bx" id="bubX" aria-label="Fermer">✕</button>
+   <div id="bubTx"></div>
   </div>
-  <div style="position:relative"><svg id="schema" viewBox="0 0 780 440" role="img" aria-label="Schéma des secteurs intracellulaire, interstitiel et plasmatique, du rein artificiel et du volume d'UF"></svg><button class="qb" id="qCap" aria-label="Comment la machine mesure le VSR" style="left:51.9%;top:55.5%">?</button></div>
+  <svg id="schema" viewBox="0 0 1000 470" role="img" aria-label="Côté patient : secteurs intracellulaire, interstitiel et plasmatique, refilling. Côté machine : lignes à sang, capteur, rein artificiel, circuit de dialysat et volume d'UF">
+   <g id="dyn"></g>
+   <g id="qs"></g>
+  </svg>
+  <div class="stats">
+   <div class="st"><span>UF horaire</span><b id="sQ">0 mL/h</b></div>
+   <div class="st"><span>Refilling</span><b id="sRf">0 mL/h</b></div>
+   <div class="st"><span>Volume d'UF</span><b id="sUF">0,0 L</b></div>
+   <div class="st" id="cR"><span>VSR</span><b id="sR">100 %</b></div>
+   <div class="st"><span>Pente</span><b id="sS">–</b></div>
+   <div class="st" id="cP"><span>PA · FC</span><b id="sP">140/77 · 75</b></div>
+  </div>
+  <p class="msg" id="msg" aria-live="polite"></p>
  </div>
  <div class="card">
   <h2>Écran du générateur</h2>
@@ -187,16 +158,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <div class="fig small"><svg id="gPa"></svg></div>
  </div>
 </div>
-
-<div class="stats">
- <div class="st"><span>UF horaire</span><b id="sQ">0 mL/h</b></div>
- <div class="st"><span>Refilling</span><b id="sRf">0 mL/h</b></div>
- <div class="st"><span>Volume d'UF</span><b id="sUF">0,0 L</b></div>
- <div class="st" id="cR"><span>VSR</span><b id="sR">100 %</b></div>
- <div class="st"><span>Pente</span><b id="sS">–</b></div>
- <div class="st" id="cP"><span>PA · FC</span><b id="sP">140/77 · 75</b></div>
-</div>
-<p class="msg" id="msg" aria-live="polite"></p>
 
 <div class="ctl">
  <div class="card">
@@ -236,44 +197,9 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
    <button id="eVaso" aria-pressed="false">Vasoplégie (sepsis, anaphylaxie)</button>
   </div>
   <p class="hint">Assis : du sang reste dans les jambes, la courbe baisse sans UF supplémentaire. Repas, vasoplégie : la PA chute sans que la courbe bouge.</p>
+  <p class="hint" style="margin-top:10px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Les biais et les limites sont détaillés dans l'onglet <a href="volemie-biais.html">Volémie biais</a>.</p>
  </div>
 </div>
-</div>
-
-<div class="band">
-<h2 style="font-size:24px;margin:0 0 10px">Les trois secteurs de l'eau</h2>
-<ul class="limits secteurs">
- <li><b>Le secteur plasmatique (intravasculaire)</b>L'eau contenue dans les vaisseaux sanguins : le plasma. C'est le seul secteur où la machine de dialyse peut pomper l'eau directement pendant la séance.</li>
- <li><b>Le secteur interstitiel</b>L'eau qui entoure les cellules et remplit l'espace entre les organes et les vaisseaux. En cas de surcharge, l'excès d'eau s'y accumule massivement : œdèmes des jambes, des chevilles, ou des poumons.</li>
- <li><b>Le secteur intracellulaire</b>L'eau à l'intérieur même des cellules. Elle se déplace en dernier, selon la concentration du sang (osmose) : des cellules vers le secteur interstitiel, puis vers le secteur plasmatique.</li>
- <li><b>Le chemin de l'eau pendant l'UF</b>Cellules → secteur interstitiel → secteur plasmatique → rein artificiel. La machine ne retire que du plasma : tout le reste doit d'abord venir jusqu'aux vaisseaux (refilling).</li>
-</ul>
-<h2 style="font-size:24px;margin:26px 0 10px">Les biais et les limites à retenir</h2>
-<ul class="limits">
- <li><b>Une mesure relative</b>Le VSR compare au branchement. Il ne dit pas si le patient est arrivé en surcharge ou déjà sec.</li>
- <li><b>VSR bas ≠ danger, VSR haut ≠ sécurité</b>Un VSR bas peut être bien toléré par un patient qui refille bien. Un patient âgé ou sec peut faire une syncope à VSR haut, et l'HTA de départ rassure à tort. Un malaise peut survenir quels que soient les chiffres.</li>
- <li><b>L'auto ne fait pas perdre plus</b>Il suit une cible. Si la cible vient de séances à petite perte, il bride la vraie surcharge.</li>
- <li><b>La cible dépend de la perte prévue</b>Le ΔVSR critique se construit patient par patient, en fonction de la perte de poids (AFIDTN, Hémoscan/Hémocontrol).</li>
- <li><b>Le patient avant la machine</b>La connaissance du patient et la clinique comptent autant que la connaissance de l'outil de mesure et de ses limites.</li>
- <li><b>Une pente propre à chaque patient</b>On compare la pente (% de VSR perdu par litre d'UF) à celle de ses séances habituelles.</li>
- <li><b>Le VSR affiché n'est pas la vraie volémie</b>Le capteur ne voit que le sang de la ligne artérielle, celui des gros vaisseaux. La variation affichée ne suit pas celle du volume sanguin réel par une règle de trois, et l'écart varie d'un patient à l'autre et d'une étude à l'autre.</li>
- <li><b>L'anémie et l'hémoglobine</b>Une Hb basse peut venir d'une vraie anémie ou d'une dilution : le VSR ne fait pas la différence. Une transfusion, un saignement ou une hémolyse pendant la séance changent l'Hb et faussent la courbe. La valeur d'Hb du capteur peut s'écarter du labo : seule sa variation compte.</li>
- <li><b>Ce qui fausse la courbe</b>Bolus, perfusion, posture assise ; et repas, anaphylaxie, sepsis font chuter la PA sans bouger la courbe.</li>
-</ul>
-<h2 style="font-size:24px;margin:26px 0 6px">Les profils patients (étude AFIDTN, Hémoscan / Hémocontrol)</h2>
-<p class="sub">Pour chaque patient, on relève la baisse du volume plasmatique (ΔVP) en fin de séance, ou au premier épisode d'hypotension, et on la met en face de la perte de poids totale (PPT). Trois profils apparaissent.</p>
-<div class="prof">
- <div class="pc"><svg viewBox="0 0 160 100"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><line x1="25" y1="78" x2="145" y2="18" stroke="var(--blood)" stroke-width="3"/><circle cx="40" cy="72" r="4" fill="var(--ink)"/><circle cx="62" cy="58" r="4" fill="var(--ink)"/><circle cx="85" cy="50" r="4" fill="var(--ink)"/><circle cx="108" cy="36" r="4" fill="var(--ink)"/><circle cx="130" cy="27" r="4" fill="var(--ink)"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
-  <b>35 % : une droite</b>Le ΔVP critique suit la perte de poids de façon régulière. On calcule la cible avec l'équation de la droite.</div>
- <div class="pc"><svg viewBox="0 0 160 100"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><path d="M25 80 Q90 70 145 14" fill="none" stroke="var(--blood)" stroke-width="3"/><circle cx="45" cy="76" r="4" fill="var(--ink)"/><circle cx="70" cy="70" r="4" fill="var(--ink)"/><circle cx="95" cy="57" r="4" fill="var(--ink)"/><circle cx="118" cy="40" r="4" fill="var(--ink)"/><circle cx="138" cy="21" r="4" fill="var(--ink)"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
-  <b>40 % : une courbe</b>Le ΔVP s'accélère pour les grosses pertes. Une droite donnerait des cibles trop basses pour les PPT élevées.</div>
- <div class="pc"><svg viewBox="0 0 160 100"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><circle cx="40" cy="40" r="4" fill="var(--ink)"/><circle cx="58" cy="70" r="4" fill="var(--ink)"/><circle cx="80" cy="30" r="4" fill="var(--ink)"/><circle cx="96" cy="62" r="4" fill="var(--ink)"/><circle cx="118" cy="45" r="4" fill="var(--ink)"/><circle cx="135" cy="66" r="4" fill="var(--ink)"/><line x1="25" y1="52" x2="145" y2="52" stroke="var(--blood)" stroke-width="3" stroke-dasharray="6 5"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
-  <b>25 % : pas de lien</b>La même perte donne des ΔVP différents. On prend la moyenne des rapports ΔVP / PPT observés.</div>
-</div>
-<ul class="limits" style="margin-top:14px">
- <li><b>Des non-répondeurs</b>Chez un patient de l'étude, aucune amélioration : 2 à 3 hypotensions par séance ou plus. La machine ne remplace pas la clinique.</li>
-</ul>
-<p class="hint" style="margin-top:14px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Le fonctionnement exact de la régulation dépend du générateur.</p>
 </div>
 
 <script>
@@ -284,7 +210,7 @@ const BVN=5000,H0=0.33,SHARE=0.17,QMAX=25; // volume sanguin normal, Ht, part pl
 const SCRIPTS={
  ideal:[
   {to:0,say:'Mme G., PPID 3 L, dont environ 0,3 L dans le secteur plasmatique, Hb 11 g/dL. Rétrocontrôle programmé : cible VSR 82 %, sa cible habituelle. Le sang circule dans le circuit : appuyez sur Lancer pour démarrer la dialyse et l\'UF.'},
-  {to:30,v:6,say:()=>'30 min, UF forte : l\'eau en excès du secteur plasmatique est retirée. VSR '+nf(vsr(),0)+' %, Hb '+nf(11*100/vsr())+' g/dL. Le sang commence à se concentrer : c\'est ce qui attire l\'eau du secteur interstitiel.',hold:5},
+  {to:30,v:6,say:()=>'30 min, UF forte : l\'eau en excès du secteur plasmatique est retirée (les points bleus disparaissent). VSR '+nf(vsr(),0)+' %, Hb '+nf(11*100/vsr())+' g/dL. Le sang commence à se concentrer : c\'est ce qui attire l\'eau du secteur interstitiel.',hold:5},
   {to:90,v:8,say:'Vers 1 h 30, le VSR atteint la cible de 82 % (Hb environ 13,4 g/dL) : la machine régule et baisse l\'UF. Le sang concentré attire l\'eau du secteur interstitiel : le refilling monte. La vasoconstriction compense la baisse de volume : la PA tient.',hold:6},
   {to:180,v:30,say:'La machine tient la cible et baisse l\'UF : elle ne retire plus que ce que le refilling apporte. Quand le secteur interstitiel se vide, les cellules cèdent un peu d\'eau par osmose.',hold:5},
   {to:'end',v:35,pre:'UF douce en fin de séance.',say:()=>'Fin : '+nf(S.uf/1000)+' L retirés, VSR '+nf(vsr(),0)+' %, PA '+Math.round(S.pas)+'/'+pad()+' : la vasoconstriction a suffi à compenser.',hold:5}],
@@ -295,7 +221,7 @@ const SCRIPTS={
   {act:'rescue',to:'+25',v:6,say:'Arrêt UF, Trendelenburg, bolus : le refilling continue, le VSR remonte, la PA revient.',hold:4}],
  bride:[
   {to:0,say:'M. R., 4,5 L de surcharge, œdèmes, très hémodilué : Hb 9,5 g/dL, environ 0,65 L en excès dans le secteur plasmatique. Hémocontrôle avec la cible habituelle, VSR 82 %, pour retirer 4 L « en sécurité ». Appuyez sur Lancer pour démarrer.'},
-  {to:40,v:8,say:()=>'UF forte au départ : le VSR descend vite, '+nf(vsr(),0)+' %, Hb '+nf(9.5*100/vsr())+' g/dL. Regardez la jauge : il reste pourtant de l\'eau en excès dans les vaisseaux.',hold:5},
+  {to:40,v:8,say:()=>'UF forte au départ : le VSR descend vite, '+nf(vsr(),0)+' %, Hb '+nf(9.5*100/vsr())+' g/dL. Regardez les points bleus : il reste pourtant de l\'eau en excès dans les vaisseaux.',hold:5},
   {to:75,v:8,say:()=>'VSR 82 % (Hb '+nf(9.5*100/vsr())+' g/dL) : la machine freine l\'UF et ne retire plus que ce que le refilling apporte. Pourtant il est encore en surcharge partout : +'+nf(Math.max(0,bv()-BVN)/1000,1)+' L dans le secteur plasmatique, '+nf(Math.max(0,S.is)/1000,1)+' L dans le secteur interstitiel.',hold:6},
   {to:'end',v:40,pre:'La machine tient 82 % : l\'UF reste bridée jusqu\'à la fin de la séance…',say:()=>'Fin : '+nf(S.uf/1000,1)+' L retirés sur 4 L, VSR 82 %, Hb '+nf(9.5*100/vsr())+' g/dL, PA parfaite. Mais il reste +'+nf(Math.max(0,bv()-BVN)/1000,1)+' L dans le secteur plasmatique et '+nf(Math.max(0,S.is)/1000,1)+' L dans le secteur interstitiel : il repart en surcharge. Chez lui, la cible habituelle bride la perte de poids.',hold:6}],
  sec:[
@@ -310,13 +236,14 @@ const CASES={
  nonref:{t:'Cas 2 · Il ne refille pas',p:{uf:3,dur:240,mode:'man',lim:82,sur:3,k:0.008,res:4,pas0:145,fc0:82,fcc:1,vary:0,share:0.1}},
  bride:{t:'Cas 3 · L\'hémocontrôle pour perdre plus',p:{reach:60,uf:4,dur:240,mode:'auto',lim:82,sur:4.5,k:0.07,res:8,pas0:155,fc0:80,fcc:1,vary:0,share:0.145,hb0:9.5}},
  sec:{t:'Cas 4 · Âgé, BPCO, hypertendu',p:{uf:0.5,dur:240,mode:'man',lim:88,sur:0.5,k:0.12,res:0,pas0:170,fc0:62,fcc:0.25,vary:0,share:0.1,docUf:1.5,steep:30}},
- libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
+ libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance. Les ? du schéma expliquent chaque secteur.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
 const P={speed:4,...CASES.libre.p};
 let S,hist,run=false,last=0,acc=0,sc=null,snaps=[],pas=false;
 const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
 const dots=Array.from({length:100},()=>({x:rnd(),y:rnd()}));
+const wdots=Array.from({length:70},()=>({x:rnd(),y:rnd(),v:0.6+rnd()*0.8}));
 const SH=()=>P.share||SHARE;
 const BV0=()=>BVN+SH()*P.sur*1000;
 // courbe VSR prévue (mode auto) : cible atteinte en une heure, puis tenue
@@ -325,7 +252,7 @@ function reset(){
  const bv0=BV0();
  const pv0=BVN*(1-H0)+SH()*P.sur*1000;
  S={ufT:P.uf,t:0,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
- hist=[];snaps=[];run=false;sc=null;$('bPlay').textContent='▶ Lancer';
+ hist=[];snaps=[];run=false;sc=null;wps.length=0;$('bPlay').textContent='▶ Lancer';
  syncToggles();setMsg('','');snap();render();
 }
 const bv=()=>S.pv+S.rbc;
@@ -369,7 +296,7 @@ function step(dt){
 function snap(){hist.push({t:S.t,r:vsr(),p:S.pas})}
 function saveSnap(isStep){snaps.push({t:S.t,S:{...S},h:hist.length,sc:sc?{...sc}:null,step:isStep})}
 function restore(sn){S={...sn.S};hist.length=sn.h;sc=sn.sc?{...sn.sc}:null;snaps=snaps.filter(x=>x.t<sn.t||x===sn);
- run=false;syncToggles();
+ run=false;wps.length=0;syncToggles();
  if(sc&&sc.phase==='hold'){sc.done=false;$('bPlay').textContent=sc.i===0?'▶ Lancer la dialyse':'▶ Reprendre';caption(sc.cap,sc.i===0?'Le cas':'Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+' · en pause')}
  else{$('bPlay').textContent='▶ Reprendre';caption('Retour à '+fmtT(S.t)+'. Appuyez sur Reprendre.','Retour')}render()}
 function syncToggles(){const m={eStop:'stop',eSit:'sit',eMeal:'meal',eVaso:'vaso',eTrend:'trend'};for(const id in m)$(id).setAttribute('aria-pressed',!!S[m[id]])}
@@ -389,8 +316,37 @@ function status(){
  if(S.stop)return setMsg('UF arrêtée : le refilling continue, le VSR remonte.','good');
  setMsg('','');
 }
-function arrow(xa,ya,xb,yb,w){if(w<0.6)return'';const L=Math.hypot(xb-xa,yb-ya),ux=(xb-xa)/L,uy=(yb-ya)/L,hl=13,hw=Math.max(8,w*0.8+5),xs=xb-ux*hl,ys=yb-uy*hl;
- return `<line x1="${xa}" y1="${ya}" x2="${xs}" y2="${ys}" stroke="var(--water)" stroke-width="${w.toFixed(1)}"/><path d="M${xs-uy*hw} ${ys+ux*hw}L${xb} ${yb}L${xs+uy*hw} ${ys-ux*hw}z" fill="var(--water)"/>`}
+// ---------- géométrie du schéma (viewBox 1000 × 470)
+const CY=210,X0=220,X1=480,MX=(X0+X1)/2,RX=655,DV=560;
+const DZ={x:690,y:130,w:60,h:160}; // rein artificiel
+const DB=706,DD=736; // compartiment sang (gauche) et dialysat (droite) dans le rein
+const TK={x:885,y:100,w:90,h:190}; // réservoir du volume d'UF
+const GN={x:781,y:186,w:48,h:48},GX=GN.x+GN.w/2; // générateur : retire l'eau du dialysat
+const ART=[[X1-8,CY-24],[RX,CY-24],[RX,148],[DZ.x,148]];
+const VEN=[[DZ.x,272],[RX,272],[RX,CY+24],[X1-8,CY+24]];
+const BLOOD=[...ART,[DB,148],[DB,272],...VEN];
+// boucle du dialysat : générateur → rein (en bas) → remonte → générateur (en haut)
+const DIAL=[[GX,GN.y+GN.h],[GX,272],[DZ.x+DZ.w,272],[DD,272],[DD,148],[DZ.x+DZ.w,148],[GX,148],[GX,GN.y]];
+const UFL=[[GN.x+GN.w,GN.y+GN.h/2],[TK.x+TK.w/2,GN.y+GN.h/2]]; // eau retirée → volume d'UF
+function plen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function along(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=l){const u=l?s/l:0;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}s-=l}return null}
+const LB=plen(BLOOD),LD=plen(DIAL);
+const pts=p=>p.map(q=>q.join(',')).join(' ');
+const tube=(p,c,inner)=>`<polyline points="${pts(p)}" fill="none" stroke="${c}" stroke-width="11" stroke-linejoin="round"/><polyline points="${pts(p)}" fill="none" stroke="${inner}" stroke-width="6" stroke-linejoin="round"/>`;
+// animation (temps réel, indépendante de la vitesse de simulation)
+const wps=[];let spawn=0,bph=0,dph=0,rph=0,oph=0;
+const RED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animate(dt){
+ if(RED)dt=0;
+ bph+=dt*45;dph+=dt*32;
+ rph+=dt*Math.max(-70,Math.min(90,S.qref/10));
+ oph+=dt*Math.min(50,S.qic*1.2);
+ if(run&&S.quf>5&&!S.done){spawn+=dt*S.quf/140;while(spawn>1){spawn--;const y=158+Math.random()*104;wps.push({s:0,p:[[DB+4,y],[DD-2,y],[DD,150],[DZ.x+DZ.w,148],[GX,148],[GX,GN.y+GN.h/2],[TK.x+TK.w/2-8+Math.random()*16,GN.y+GN.h/2],[TK.x+TK.w/2,Math.max(GN.y+GN.h/2,TK.y+TK.h-S.uf/5000*TK.h)]]})}}
+ for(const w of wps)w.s+=dt*95;
+ for(let i=wps.length-1;i>=0;i--)if(wps[i].s>plen(wps[i].p))wps.splice(i,1);
+}
+function arrow(xa,ya,xb,yb,w,c='var(--water)'){if(w<0.6)return'';const L=Math.hypot(xb-xa,yb-ya),ux=(xb-xa)/L,uy=(yb-ya)/L,hl=12,hw=Math.max(7,w*0.8+5),xs=xb-ux*hl,ys=yb-uy*hl;
+ return `<line x1="${xa}" y1="${ya}" x2="${xs}" y2="${ys}" stroke="${c}" stroke-width="${w.toFixed(1)}"/><path d="M${xs-uy*hw} ${ys+ux*hw}L${xb} ${yb}L${xs+uy*hw} ${ys-ux*hw}z" fill="${c}"/>`}
 function tank(x,y,w,h,L,max,title,col,extra=''){
  const f=Math.max(0,Math.min(1,L/max));let g='';
  for(let l=1;l<=max;l++){const yy=y+h-l/max*h;g+=`<line x1="${x+w-14}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="var(--mut)"/><text x="${x+w-18}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mut)">${l} L</text>`}
@@ -398,69 +354,110 @@ function tank(x,y,w,h,L,max,title,col,extra=''){
  <rect x="${x+2}" y="${y+h-f*h}" width="${w-4}" height="${f*h}" rx="9" fill="${col}" opacity=".75"/>${g}${extra}
  <text x="${x+w/2}" y="${y+h+24}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--water)">${nf(L)} L</text>
  <text x="${x+w/2}" y="${y+h+42}" text-anchor="middle" font-size="13" fill="var(--mut)">${title}</text>`}
-// jauge de débit 0 → 1,5 L/h (rein ou refilling)
-function rate(x,y,w,h,mlh,lab,fibres){
- const f=Math.max(0,Math.min(1,mlh/1500));let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(16,w/3)}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
- <clipPath id="c${x}"><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="${Math.min(14,w/3)}"/></clipPath>
- <rect clip-path="url(#c${x})" x="${x}" y="${y+h-f*h}" width="${w}" height="${f*h}" fill="var(--water)" opacity=".8"/>`;
- if(fibres)for(let i=1;i<5;i++)s+=`<line x1="${x+i*w/5}" y1="${y+10}" x2="${x+i*w/5}" y2="${y+h-10}" stroke="var(--line)" stroke-width="2" opacity=".7"/>`;
- s+=`<text x="${x+w+5}" y="${y+5}" font-size="11" fill="var(--mut)">1,5 L/h</text><text x="${x+w+5}" y="${y+h}" font-size="11" fill="var(--mut)">0</text>
- <text x="${x+w/2}" y="${y+h+22}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--water)">${Math.round(Math.max(0,mlh))} mL/h</text>
- <text x="${x+w/2}" y="${y+h+39}" text-anchor="middle" font-size="13" fill="var(--mut)">${lab}</text>`;return s}
 function nGlob(r){return Math.round(10+Math.max(0,Math.min(1,(100-r)/30))*90)}
 function schema(){
  const r=vsr(),ratio=r/100;
- const cy=150,x0=232,x1=470,mx=(x0+x1)/2,tubeH=Math.max(56,150*(1-1.2*(1-ratio))*(1-0.38*S.vc));
- const qr=Math.max(0,S.qref),qf=S.quf,back=Math.max(0,-S.qref);
+ const tubeH=Math.max(56,150*(1-1.2*(1-ratio))*(1-0.38*S.vc));
+ const qr=S.qref,qf=S.quf;
  const t=performance.now()/1000,n=nGlob(r);
- let d='';for(let i=0;i<n;i++){const o=dots[i];const x=x0+18+((o.x+t*0.05)%1)*(x1-x0-36);const y=cy+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--blood)"/>`}
- const vx=(bv()-BVN)/1000,bw=170,bx=mx-bw/2,by=372,zero=bx+bw*0.45,sc2=bw*0.55/0.8,vw=Math.max(-0.7,Math.min(0.8,vx))*sc2;
+ // globules (rouges) et eau en excès (bleu) dans le secteur plasmatique
+ let d='';for(let i=0;i<n;i++){const o=dots[i];const x=X0+18+((o.x+t*0.05)%1)*(X1-X0-36);const y=CY+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--blood)"/>`}
+ const exc=bv()-BVN,nW=Math.round(Math.max(0,Math.min(70,exc/10)));
+ for(let i=0;i<nW;i++){const o=wdots[i];const x=X0+16+((o.x+t*0.035*o.v)%1)*(X1-X0-32);const y=CY+(o.y-0.5)*(tubeH-14);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--water)" stroke="var(--bg)" stroke-width="1"/>`}
+ // sang dans les lignes et le rein
+ let bl='';for(let s=bph%24;s<LB;s+=24){const p=along(BLOOD,s);if(p)bl+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="var(--blood)"/>`}
+ // dialysat (sens opposé au sang dans le rein)
+ let dl='';for(let s=dph%26;s<LD;s+=26){const p=along(DIAL,s);if(p)dl+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1"/>`}
+ // eau ultrafiltrée : traverse la membrane puis part avec le dialysat vers le réservoir
+ let wd='';for(const w of wps){const p=along(w.p,w.s);if(p)wd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--water)" stroke="var(--bg)" stroke-width="1"/>`}
+ const vx=exc/1000,bw=190,bx=MX-bw/2,by=392,zero=bx+bw*0.45,sc2=bw*0.55/0.8,vw=Math.max(-0.7,Math.min(0.8,vx))*sc2;
  const isL=Math.max(0,S.is)/1000,mal=S.pas<90,urg=S.pas<80,pcol=S.pas<90?'var(--blood)':S.pas<100?'var(--warn)':'var(--ink)';
  const tr=hist.length>8?S.pas-hist[hist.length-8].p:0,arr=tr<-3?'↘':tr>3?'↗':'→';
- const vcw=Math.round(S.vc*120),vcol=S.vc>0.95?'var(--blood)':'var(--warn)';
- $('schema').innerHTML=`
- <rect x="10" y="30" width="104" height="62" rx="12" fill="light-dark(#efe7f8,#271a33)" stroke="#7b3fb3" stroke-width="2"/>
- <text x="62" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">Secteur</text>
- <text x="62" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">intracellulaire</text>
- <text x="62" y="86" text-anchor="middle" font-size="11" fill="var(--mut)">a cédé ${nf(S.ic/1000,2)} L</text>
- ${S.qic>3?arrow(62,94,62,136,Math.min(10,2+S.qic/12)):`<line x1="62" y1="94" x2="62" y2="136" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>`}
- <text x="70" y="120" font-size="11" fill="var(--mut)">osmose</text>
- ${tank(10,140,104,190,isL,5,'secteur interstitiel','var(--water)')}
- <text x="160" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Refilling</text>
- ${rate(140,208,40,110,qr,'',false)}
- ${arrow(116,cy,x0-4,cy,Math.min(24,qr/45))}
- ${arrow(x0-4,cy+40,116,cy+40,Math.min(18,back/45))}
- <text x="${mx}" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Secteur plasmatique</text>
- <rect x="${x0}" y="${cy-tubeH/2}" width="${x1-x0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+5*S.vc).toFixed(1)}"/>
- ${S.vc>0.08?`<text x="${mx}" y="${cy-tubeH/2-8}" text-anchor="middle" font-size="13" font-weight="700" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
+ // refilling : pointillés qui avancent de l'interstitiel vers le plasma (ou reculent)
+ const rOn=Math.abs(qr)>5,rw=Math.max(2.5,Math.min(7,2+Math.abs(qr)/120));
+ let rf='';for(const y of [168,210,252])rf+=`<line x1="131" y1="${y}" x2="${X0+14}" y2="${y}" stroke="${rOn?'var(--water)':'var(--line)'}" stroke-width="${rOn?rw.toFixed(1):3}" stroke-dasharray="10 9" stroke-dashoffset="${(-rph).toFixed(1)}" stroke-linecap="round"/>`;
+ const oOn=S.qic>3;
+ const mid=(DZ.y+DZ.h/2);
+ $('dyn').innerHTML=`
+ <text x="280" y="22" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2" fill="var(--mut)">CÔTÉ PATIENT</text>
+ <text x="790" y="22" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2" fill="var(--mut)">CÔTÉ MACHINE</text>
+ <line x1="${DV}" y1="34" x2="${DV}" y2="462" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>
+ <rect x="10" y="40" width="120" height="66" rx="12" fill="light-dark(#efe7f8,#271a33)" stroke="#7b3fb3" stroke-width="2"/>
+ <text x="66" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">Secteur</text>
+ <text x="66" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">intracellulaire</text>
+ <text x="66" y="96" text-anchor="middle" font-size="11" fill="var(--mut)">a cédé ${nf(S.ic/1000,2)} L</text>
+ <line x1="66" y1="108" x2="66" y2="146" stroke="${oOn?'#7b3fb3':'var(--line)'}" stroke-width="${oOn?4:2}" stroke-dasharray="6 6" stroke-dashoffset="${(-oph).toFixed(1)}"/>
+ ${oOn?`<path d="M59 140 l7 10 l7 -10z" fill="#7b3fb3"/>`:''}
+ <text x="74" y="130" font-size="11" fill="var(--mut)">osmose</text>
+ ${tank(10,150,120,230,isL,5,'secteur interstitiel','var(--water)')}
+ <rect x="140" y="${DZ.y}" width="66" height="${DZ.h}" rx="12" fill="var(--waterbg)" stroke="var(--ink)" stroke-width="2"/>
+ ${rf}
+ <text x="173" y="${DZ.y-12}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Refilling</text>
+ <text x="173" y="${DZ.y+DZ.h+22}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--water)">${Math.round(qr)} mL/h</text>
+ <text x="${MX}" y="100" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Secteur plasmatique</text>
+ <rect x="${X0}" y="${CY-tubeH/2}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+5*S.vc).toFixed(1)}"/>
+ ${S.vc>0.08?`<text x="${MX}" y="${CY-tubeH/2-8}" text-anchor="middle" font-size="13" font-weight="700" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
+ ${tube(ART,'var(--blood)','var(--bloodbg)')}${tube(VEN,'var(--blood)','var(--bloodbg)')}
+ ${tube(DIAL.slice(0,3),'var(--dial)','var(--waterbg)')}${tube(DIAL.slice(5),'var(--dial)','var(--waterbg)')}
+ ${tube(UFL,'var(--water)','var(--waterbg)')}
  ${d}
- <line x1="${mx}" y1="${cy+tubeH/2}" x2="${mx}" y2="236" stroke="var(--ink)" stroke-width="2"/>
- <rect x="${mx-38}" y="236" width="76" height="16" rx="4" fill="var(--ink)"/>
- <text x="${mx}" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
- <text x="${mx}" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${n} globules vus</text>
- <text x="${mx}" y="345" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>
- <text x="${mx}" y="320" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
- <text x="${mx}" y="${by-10}" text-anchor="middle" font-size="13" fill="var(--ink)">eau en excès dans le secteur plasmatique</text>
- <rect x="${bx}" y="${by}" width="${bw}" height="22" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/>
- <rect x="${vw>=0?zero:zero+vw}" y="${by+2}" width="${Math.abs(vw)}" height="18" rx="4" fill="${vw>=0?'var(--water)':'var(--blood)'}" opacity=".8"/>
- <line x1="${zero}" x2="${zero}" y1="${by-4}" y2="${by+26}" stroke="var(--ink)" stroke-width="2"/>
- <text x="${mx}" y="${by+46}" text-anchor="middle" font-size="18" font-weight="700" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx<0?'déficit ':''}${vx>=0?'+':''}${nf(vx,2)} L</text>
- ${S.sit?`<text x="${mx}" y="${by+66}" text-anchor="middle" font-size="13" fill="var(--warn)">assis : 0,3 L stagnent dans les jambes</text>`:''}
- <text x="550" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Rein</text>
- ${arrow(x1+2,cy,522,cy,Math.min(24,qf/45))}
- ${rate(526,60,48,150,qf,'UF horaire',true)}
- ${qf>20?arrow(596,190,656,190,Math.min(12,qf/70)):''}
- <text x="712" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Volume d'UF</text>
- ${tank(660,44,104,230,S.uf/1000,5,'volume d\'UF','var(--water)',`<line x1="654" x2="770" y1="${274-S.ufT/5*230}" y2="${274-S.ufT/5*230}" stroke="var(--blood)" stroke-width="2" stroke-dasharray="5 4"/><text x="650" y="${278-S.ufT/5*230}" text-anchor="end" font-size="12" font-weight="700" fill="var(--blood)">objectif</text>`)}
+ <text x="${X1+6}" y="${CY-36}" font-size="11" fill="var(--mut)">ligne artérielle</text>
+ <text x="${X1+6}" y="${CY+46}" font-size="11" fill="var(--mut)">ligne veineuse</text>
+ <rect x="${DZ.x}" y="${DZ.y}" width="${DZ.w}" height="${DZ.h}" rx="24" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>
+ <rect x="${DZ.x+4}" y="${DZ.y+12}" width="${DD-DZ.x-10}" height="${DZ.h-24}" rx="6" fill="var(--bloodbg)"/>
+ <rect x="${DD-2}" y="${DZ.y+12}" width="${DZ.x+DZ.w-DD-2}" height="${DZ.h-24}" rx="6" fill="var(--waterbg)"/>
+ <line x1="${(DB+DD)/2+5}" y1="${DZ.y+10}" x2="${(DB+DD)/2+5}" y2="${DZ.y+DZ.h-10}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="3 3"/>
+ ${[148,272].map(y=>`<rect x="${DZ.x-10}" y="${y-8}" width="12" height="16" rx="3" fill="var(--ink)"/><rect x="${DZ.x+DZ.w-2}" y="${y-8}" width="12" height="16" rx="3" fill="var(--ink)"/>`).join('')}
+ ${bl}${dl}${wd}
+ <rect x="${GN.x}" y="${GN.y}" width="${GN.w}" height="${GN.h}" rx="8" fill="var(--ink)"/>
+ <text x="${GX}" y="${GN.y+22}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--bg)">UF</text>
+ <text x="${GX}" y="${GN.y+38}" text-anchor="middle" font-size="10" fill="var(--bg)">pompe</text>
+ <text x="${DZ.x+DZ.w/2}" y="${DZ.y-14}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Rein artificiel</text>
+ <text x="${DZ.x+DZ.w/2}" y="${DZ.y+DZ.h+24}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--water)">UF ${Math.round(qf)} mL/h</text>
+ <text x="${DZ.x+DZ.w/2}" y="${DZ.y+DZ.h+42}" text-anchor="middle" font-size="11" fill="var(--mut)">sang ↓ · dialysat ↑</text>
+ <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
+ <text x="${GX}" y="292" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat</text>
+ <text x="${(GN.x+GN.w+TK.x)/2}" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--water)">eau retirée</text>
+ <text x="${GX}" y="${GN.y+GN.h+16}" text-anchor="middle" font-size="10" fill="var(--mut)">générateur</text>
+ <rect x="570" y="${CY-33}" width="70" height="18" rx="4" fill="var(--ink)"/>
+ <text x="605" y="${CY-20}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
+ <text x="605" y="${CY+6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${n} globules vus</text>
+ <text x="${MX}" y="334" text-anchor="middle" font-size="40" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
+ <text x="${MX}" y="358" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>
+ <text x="${MX}" y="${by-8}" text-anchor="middle" font-size="13" fill="var(--ink)"><tspan fill="var(--water)">●</tspan> eau en excès dans le secteur plasmatique</text>
+ <rect x="${bx}" y="${by}" width="${bw}" height="20" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/>
+ <rect x="${vw>=0?zero:zero+vw}" y="${by+2}" width="${Math.abs(vw)}" height="16" rx="4" fill="${vw>=0?'var(--water)':'var(--blood)'}" opacity=".8"/>
+ <line x1="${zero}" x2="${zero}" y1="${by-4}" y2="${by+24}" stroke="var(--ink)" stroke-width="2"/>
+ <text x="${MX}" y="${by+44}" text-anchor="middle" font-size="18" font-weight="700" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx<0?'déficit ':''}${vx>=0?'+':''}${nf(vx,2)} L</text>
+ ${S.sit?`<text x="${MX}" y="${by+64}" text-anchor="middle" font-size="13" fill="var(--warn)">assis : 0,3 L stagnent dans les jambes</text>`:''}
+ <text x="${TK.x+TK.w/2}" y="${TK.y-14}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Volume d'UF</text>
+ ${tank(TK.x,TK.y,TK.w,TK.h,S.uf/1000,5,'réservoir','var(--water)',`<line x1="${TK.x}" x2="${TK.x+TK.w}" y1="${TK.y+TK.h-S.ufT/5*TK.h}" y2="${TK.y+TK.h-S.ufT/5*TK.h}" stroke="var(--blood)" stroke-width="2" stroke-dasharray="5 4"/><text x="${TK.x+5}" y="${TK.y+TK.h-S.ufT/5*TK.h-4}" font-size="11" font-weight="700" fill="var(--blood)">objectif</text>`)}
  <g class="${mal?'urg':''}">
-  ${mal?`<rect x="626" y="340" width="150" height="80" rx="12" fill="var(--blood)"/>`:''}
-  <text x="712" y="360" text-anchor="middle" font-size="13" font-weight="700" fill="${mal?'#fff':'var(--mut)'}">${urg?'URGENCE':mal?'MALAISE':'PA · FC'}</text>
-  <text x="712" y="388" text-anchor="middle" font-size="24" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
-  <text x="712" y="410" text-anchor="middle" font-size="15" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
+  ${mal?`<rect x="845" y="370" width="150" height="80" rx="12" fill="var(--blood)"/>`:''}
+  <text x="920" y="390" text-anchor="middle" font-size="13" font-weight="700" fill="${mal?'#fff':'var(--mut)'}">${urg?'URGENCE':mal?'MALAISE':'PA · FC'}</text>
+  <text x="920" y="418" text-anchor="middle" font-size="24" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
+  <text x="920" y="440" text-anchor="middle" font-size="15" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
+// ---------- les « ? » du schéma (fixes : ils ne sont pas redessinés à chaque image)
+const QI={
+ ic:{x:126,y:44,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie.</p>`},
+ is:{x:24,y:146,l:'Le secteur interstitiel',side:'right',h:`<b>Le secteur interstitiel</b><p class="big">≈ 15 % du poids · ≈ 10 à 11 L pour 70 kg</p><p>L'eau autour des cellules, entre les organes et les vaisseaux : les trois quarts de l'eau extracellulaire.</p><p>C'est là que s'accumule la plus grande partie de la prise de poids entre deux séances : œdèmes des chevilles, des jambes, des poumons. Pour 3 kg pris, l'essentiel est ici, pas dans les vaisseaux.</p><p>Il rend son eau au plasma par le <b>refilling</b> : vite si l'albumine est bonne et la surcharge importante, lentement chez le diabétique, le dénutri, l'inflammatoire.</p>`},
+ pl:{x:470,y:94,l:'Le secteur plasmatique',side:'right',h:`<b>Le secteur plasmatique (intravasculaire)</b><p class="big">≈ 5 % du poids · ≈ 3 à 3,5 L de plasma pour 70 kg</p><p>Avec les globules, le volume sanguin fait ≈ 5 L (≈ 70 mL/kg).</p><p>C'est le seul secteur où la machine prend l'eau. Il ne garde qu'une petite part de la surcharge (ici quelques centaines de mL : les <span style="color:var(--water);font-weight:700">points bleus</span>). Sans refilling, 3 L d'UF le videraient de presque toute son eau : d'où le malaise.</p>`},
+ cap:{x:605,y:CY-54,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
+   <ul><li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
+    <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
+    <li><b>Haemo-Master</b> (Nikkiso) : infrarouge réfléchi par les globules. Il suit une courbe idéale propre au patient (pente et valeur finale tirées des séances précédentes), en jouant sur l'UF et/ou la conductivité.</li></ul>
+   <p class="hint">Le capteur ne voit que le sang de la ligne artérielle : il mesure une variation, pas le volume réel.</p>`}
+};
+let qOpen=null;
+$('qs').innerHTML=Object.entries(QI).map(([k,q])=>`<g class="qg" data-q="${k}" role="button" tabindex="0" aria-label="${q.l}" transform="translate(${q.x},${q.y})"><circle r="14" fill="var(--water)" stroke="var(--bg)" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">?</text></g>`).join('');
+function openQ(k){const b=$('bub');if(qOpen===k||!k){b.hidden=true;qOpen=null;return}qOpen=k;$('bubTx').innerHTML=QI[k].h;b.classList.toggle('right',QI[k].side==='right');b.hidden=false}
+$('qs').addEventListener('click',e=>{const g=e.target.closest('.qg');if(g)openQ(g.dataset.q)});
+$('qs').addEventListener('keydown',e=>{const g=e.target.closest('.qg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openQ(g.dataset.q)}});
+$('bubX').onclick=()=>openQ(null);
 function chart(svg,key,ymin,ymax,ticks,lines,unit){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
  const L=48,R=12,T=10,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
@@ -470,14 +467,14 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit){
  for(const l of lines){if(l.pts){g+=`<polyline points="${l.pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 5"/>`+(W>420?`<text x="${W-R-4}" y="${sy(l.pts[l.pts.length-1][1])+18}" text-anchor="end" font-size="12" fill="${l.c}">${l.t}</text>`:'');continue}
   if(l.v<ymin||l.v>ymax)continue;
   g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-width="2" stroke-dasharray="6 5"/>`+(W>420?`<text x="${l.left?L+6:W-R-4}" y="${sy(l.v)+(l.below?16:-6)}" text-anchor="${l.left?'start':'end'}" font-size="12" fill="${l.c}">${l.t}</text>`:'')}
- const pts=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
- g+=`<polyline points="${pts}" fill="none" stroke="${key==='r'?'var(--blood)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
+ const pl=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
+ g+=`<polyline points="${pl}" fill="none" stroke="${key==='r'?'var(--blood)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
  svg.innerHTML=g;
 }
 function render(){
  schema();
  const tv=tolVsr(),lines=[];
- if(P.mode==='auto'){const pts=[];for(let m=0;m<=P.dur;m+=5)pts.push([m,refAt(m)]);lines.push({pts,c:'var(--ink)',t:'courbe prévue → cible '+P.lim+' %'})}
+ if(P.mode==='auto'){const p=[];for(let m=0;m<=P.dur;m+=5)p.push([m,refAt(m)]);lines.push({pts:p,c:'var(--ink)',t:'courbe prévue → cible '+P.lim+' %'})}
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
  chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %');
  chart($('gPa'),'p',50,190,[60,100,140,180],[{v:90,c:'var(--blood)',t:'90 mmHg : malaise'}],'');
@@ -513,7 +510,7 @@ function script(dt){
 function loop(ts){
  const dt=Math.min(0.1,(ts-last)/1000);last=ts;
  if(run){if(sc&&!sc.done)script(dt);else if(!sc){acc+=dt*P.speed;let n=0;while(acc>0.25&&n<200){step(0.25);acc-=0.25;n++;if(Math.round(S.t*4)%2===0)snap();if(!run)break}}}
- render();requestAnimationFrame(loop);
+ animate(dt);render();requestAnimationFrame(loop);
 }
 // ---------- commandes
 $('bPlay').onclick=()=>{
@@ -542,12 +539,10 @@ function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).t
 for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
 seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);
-$('qCap').onclick=()=>$('bCap').hidden=!$('bCap').hidden;
-$('bCapX').onclick=()=>$('bCap').hidden=true;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bCap').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openQ(null)});
 $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
 function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
  if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
@@ -555,1291 +550,9 @@ function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
 $('eSit').onclick=()=>{S.sit=!S.sit;S.pv+=S.sit?-300:300;$('eSit').setAttribute('aria-pressed',S.sit)};
 $('eBolus').onclick=()=>{S.pv+=200;S.uf-=200};
-// test : joue un cas en entier sans affichage (avec la visite du médecin pour le cas 4)
-window.simCase=(c,ov)=>{loadCase(c);if(ov){Object.assign(P,ov);reset()}sc=null;const out=[];let maxQ=0,t60=null;
- while(!S.done){if(c==='sec'&&S.t>=25&&!S.doc){S.ufT=P.docUf;S.doc=true}step(0.25);maxQ=Math.max(maxQ,S.quf);if(Math.abs(S.t-60)<0.13)t60=[+vsr().toFixed(1),+(S.uf/1000).toFixed(2),Math.round(S.pas),Math.round(S.vc*100)];
-  if(Math.round(S.t*4)%120===0)out.push([Math.round(S.t),+vsr().toFixed(1),Math.round(S.pas),Math.round(S.quf),Math.round(S.qref),+(S.uf/1000).toFixed(2),Math.round(S.vc*100)])}
- const res={c,tol:+tolVsr().toFixed(1),t60,mal:S.malVsr===null?null:[+S.malVsr.toFixed(1),+(S.malUf/1000).toFixed(2)],end:[+vsr().toFixed(1),+(S.uf/1000).toFixed(2),Math.round(S.minPas),+(Math.max(0,S.is)/1000).toFixed(2),+((bv()-BVN)/1000).toFixed(2)],maxQ:Math.round(maxQ),trace:out};loadCase('libre');return res};
 loadCase('libre');requestAnimationFrame(t=>{last=t;loop(t)});
-
-}
-</script>
-<script>
-/* QR Code for JavaScript — Copyright (c) 2009 Kazuhiko Arase — MIT license. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
-var makeQR=(function(){var M={},C={};function R(n){n=n.replace("./","");if(C[n])return C[n].exports;var m={exports:{}};C[n]=m;M[n](m,m.exports,R);return m.exports}
-M["QRMode"]=function(module,exports,require){
-module.exports = {
-    MODE_NUMBER :       1 << 0,
-    MODE_ALPHA_NUM :    1 << 1,
-    MODE_8BIT_BYTE :    1 << 2,
-    MODE_KANJI :        1 << 3
-};
-
-};
-M["QRMath"]=function(module,exports,require){
-var QRMath = {
-
-	glog : function(n) {
-	
-		if (n < 1) {
-			throw new Error("glog(" + n + ")");
-		}
-		
-		return QRMath.LOG_TABLE[n];
-	},
-	
-	gexp : function(n) {
-	
-		while (n < 0) {
-			n += 255;
-		}
-	
-		while (n >= 256) {
-			n -= 255;
-		}
-	
-		return QRMath.EXP_TABLE[n];
-	},
-	
-	EXP_TABLE : new Array(256),
-	
-	LOG_TABLE : new Array(256)
-
-};
-	
-for (var i = 0; i < 8; i++) {
-	QRMath.EXP_TABLE[i] = 1 << i;
-}
-for (var i = 8; i < 256; i++) {
-	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
-		^ QRMath.EXP_TABLE[i - 5]
-		^ QRMath.EXP_TABLE[i - 6]
-		^ QRMath.EXP_TABLE[i - 8];
-}
-for (var i = 0; i < 255; i++) {
-	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
-}
-
-module.exports = QRMath;
-
-};
-M["QRMaskPattern"]=function(module,exports,require){
-module.exports = {
-	PATTERN000 : 0,
-	PATTERN001 : 1,
-	PATTERN010 : 2,
-	PATTERN011 : 3,
-	PATTERN100 : 4,
-	PATTERN101 : 5,
-	PATTERN110 : 6,
-	PATTERN111 : 7
-};
-
-};
-M["QRErrorCorrectLevel"]=function(module,exports,require){
-module.exports = {
-	L : 1,
-	M : 0,
-	Q : 3,
-	H : 2
-};
-
-
-};
-M["QR8bitByte"]=function(module,exports,require){
-var QRMode = require('./QRMode');
-
-function QR8bitByte(data) {
-	this.mode = QRMode.MODE_8BIT_BYTE;
-	this.data = data;
-}
-
-QR8bitByte.prototype = {
-
-	getLength : function() {
-		return this.data.length;
-	},
-	
-	write : function(buffer) {
-		for (var i = 0; i < this.data.length; i++) {
-			// not JIS ...
-			buffer.put(this.data.charCodeAt(i), 8);
-		}
-	}
-};
-
-module.exports = QR8bitByte;
-
-};
-M["QRBitBuffer"]=function(module,exports,require){
-function QRBitBuffer() {
-	this.buffer = [];
-	this.length = 0;
-}
-
-QRBitBuffer.prototype = {
-
-	get : function(index) {
-		var bufIndex = Math.floor(index / 8);
-		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
-	},
-	
-	put : function(num, length) {
-		for (var i = 0; i < length; i++) {
-			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
-		}
-	},
-	
-	getLengthInBits : function() {
-		return this.length;
-	},
-	
-	putBit : function(bit) {
-	
-		var bufIndex = Math.floor(this.length / 8);
-		if (this.buffer.length <= bufIndex) {
-			this.buffer.push(0);
-		}
-	
-		if (bit) {
-			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
-		}
-	
-		this.length++;
-	}
-};
-
-module.exports = QRBitBuffer;
-
-};
-M["QRPolynomial"]=function(module,exports,require){
-var QRMath = require('./QRMath');
-
-function QRPolynomial(num, shift) {
-	if (num.length === undefined) {
-		throw new Error(num.length + "/" + shift);
-	}
-
-	var offset = 0;
-
-	while (offset < num.length && num[offset] === 0) {
-		offset++;
-	}
-
-	this.num = new Array(num.length - offset + shift);
-	for (var i = 0; i < num.length - offset; i++) {
-		this.num[i] = num[i + offset];
-	}
-}
-
-QRPolynomial.prototype = {
-
-	get : function(index) {
-		return this.num[index];
-	},
-	
-	getLength : function() {
-		return this.num.length;
-	},
-	
-	multiply : function(e) {
-	
-		var num = new Array(this.getLength() + e.getLength() - 1);
-	
-		for (var i = 0; i < this.getLength(); i++) {
-			for (var j = 0; j < e.getLength(); j++) {
-				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
-			}
-		}
-	
-		return new QRPolynomial(num, 0);
-	},
-	
-	mod : function(e) {
-	
-		if (this.getLength() - e.getLength() < 0) {
-			return this;
-		}
-	
-		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
-	
-		var num = new Array(this.getLength() );
-		
-		for (var i = 0; i < this.getLength(); i++) {
-			num[i] = this.get(i);
-		}
-		
-		for (var x = 0; x < e.getLength(); x++) {
-			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
-		}
-	
-		// recursive call
-		return new QRPolynomial(num, 0).mod(e);
-	}
-};
-
-module.exports = QRPolynomial;
-
-};
-M["QRRSBlock"]=function(module,exports,require){
-var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
-
-function QRRSBlock(totalCount, dataCount) {
-	this.totalCount = totalCount;
-	this.dataCount  = dataCount;
-}
-
-QRRSBlock.RS_BLOCK_TABLE = [
-
-	// L
-	// M
-	// Q
-	// H
-
-	// 1
-	[1, 26, 19],
-	[1, 26, 16],
-	[1, 26, 13],
-	[1, 26, 9],
-	
-	// 2
-	[1, 44, 34],
-	[1, 44, 28],
-	[1, 44, 22],
-	[1, 44, 16],
-
-	// 3
-	[1, 70, 55],
-	[1, 70, 44],
-	[2, 35, 17],
-	[2, 35, 13],
-
-	// 4		
-	[1, 100, 80],
-	[2, 50, 32],
-	[2, 50, 24],
-	[4, 25, 9],
-	
-	// 5
-	[1, 134, 108],
-	[2, 67, 43],
-	[2, 33, 15, 2, 34, 16],
-	[2, 33, 11, 2, 34, 12],
-	
-	// 6
-	[2, 86, 68],
-	[4, 43, 27],
-	[4, 43, 19],
-	[4, 43, 15],
-	
-	// 7		
-	[2, 98, 78],
-	[4, 49, 31],
-	[2, 32, 14, 4, 33, 15],
-	[4, 39, 13, 1, 40, 14],
-	
-	// 8
-	[2, 121, 97],
-	[2, 60, 38, 2, 61, 39],
-	[4, 40, 18, 2, 41, 19],
-	[4, 40, 14, 2, 41, 15],
-	
-	// 9
-	[2, 146, 116],
-	[3, 58, 36, 2, 59, 37],
-	[4, 36, 16, 4, 37, 17],
-	[4, 36, 12, 4, 37, 13],
-	
-	// 10		
-	[2, 86, 68, 2, 87, 69],
-	[4, 69, 43, 1, 70, 44],
-	[6, 43, 19, 2, 44, 20],
-	[6, 43, 15, 2, 44, 16],
-
-	// 11
-	[4, 101, 81],
-	[1, 80, 50, 4, 81, 51],
-	[4, 50, 22, 4, 51, 23],
-	[3, 36, 12, 8, 37, 13],
-
-	// 12
-	[2, 116, 92, 2, 117, 93],
-	[6, 58, 36, 2, 59, 37],
-	[4, 46, 20, 6, 47, 21],
-	[7, 42, 14, 4, 43, 15],
-
-	// 13
-	[4, 133, 107],
-	[8, 59, 37, 1, 60, 38],
-	[8, 44, 20, 4, 45, 21],
-	[12, 33, 11, 4, 34, 12],
-
-	// 14
-	[3, 145, 115, 1, 146, 116],
-	[4, 64, 40, 5, 65, 41],
-	[11, 36, 16, 5, 37, 17],
-	[11, 36, 12, 5, 37, 13],
-
-	// 15
-	[5, 109, 87, 1, 110, 88],
-	[5, 65, 41, 5, 66, 42],
-	[5, 54, 24, 7, 55, 25],
-	[11, 36, 12],
-
-	// 16
-	[5, 122, 98, 1, 123, 99],
-	[7, 73, 45, 3, 74, 46],
-	[15, 43, 19, 2, 44, 20],
-	[3, 45, 15, 13, 46, 16],
-
-	// 17
-	[1, 135, 107, 5, 136, 108],
-	[10, 74, 46, 1, 75, 47],
-	[1, 50, 22, 15, 51, 23],
-	[2, 42, 14, 17, 43, 15],
-
-	// 18
-	[5, 150, 120, 1, 151, 121],
-	[9, 69, 43, 4, 70, 44],
-	[17, 50, 22, 1, 51, 23],
-	[2, 42, 14, 19, 43, 15],
-
-	// 19
-	[3, 141, 113, 4, 142, 114],
-	[3, 70, 44, 11, 71, 45],
-	[17, 47, 21, 4, 48, 22],
-	[9, 39, 13, 16, 40, 14],
-
-	// 20
-	[3, 135, 107, 5, 136, 108],
-	[3, 67, 41, 13, 68, 42],
-	[15, 54, 24, 5, 55, 25],
-	[15, 43, 15, 10, 44, 16],
-
-	// 21
-	[4, 144, 116, 4, 145, 117],
-	[17, 68, 42],
-	[17, 50, 22, 6, 51, 23],
-	[19, 46, 16, 6, 47, 17],
-
-	// 22
-	[2, 139, 111, 7, 140, 112],
-	[17, 74, 46],
-	[7, 54, 24, 16, 55, 25],
-	[34, 37, 13],
-
-	// 23
-	[4, 151, 121, 5, 152, 122],
-	[4, 75, 47, 14, 76, 48],
-	[11, 54, 24, 14, 55, 25],
-	[16, 45, 15, 14, 46, 16],
-
-	// 24
-	[6, 147, 117, 4, 148, 118],
-	[6, 73, 45, 14, 74, 46],
-	[11, 54, 24, 16, 55, 25],
-	[30, 46, 16, 2, 47, 17],
-
-	// 25
-	[8, 132, 106, 4, 133, 107],
-	[8, 75, 47, 13, 76, 48],
-	[7, 54, 24, 22, 55, 25],
-	[22, 45, 15, 13, 46, 16],
-
-	// 26
-	[10, 142, 114, 2, 143, 115],
-	[19, 74, 46, 4, 75, 47],
-	[28, 50, 22, 6, 51, 23],
-	[33, 46, 16, 4, 47, 17],
-
-	// 27
-	[8, 152, 122, 4, 153, 123],
-	[22, 73, 45, 3, 74, 46],
-	[8, 53, 23, 26, 54, 24],
-	[12, 45, 15, 28, 46, 16],
-
-	// 28
-	[3, 147, 117, 10, 148, 118],
-	[3, 73, 45, 23, 74, 46],
-	[4, 54, 24, 31, 55, 25],
-	[11, 45, 15, 31, 46, 16],
-
-	// 29
-	[7, 146, 116, 7, 147, 117],
-	[21, 73, 45, 7, 74, 46],
-	[1, 53, 23, 37, 54, 24],
-	[19, 45, 15, 26, 46, 16],
-
-	// 30
-	[5, 145, 115, 10, 146, 116],
-	[19, 75, 47, 10, 76, 48],
-	[15, 54, 24, 25, 55, 25],
-	[23, 45, 15, 25, 46, 16],
-
-	// 31
-	[13, 145, 115, 3, 146, 116],
-	[2, 74, 46, 29, 75, 47],
-	[42, 54, 24, 1, 55, 25],
-	[23, 45, 15, 28, 46, 16],
-
-	// 32
-	[17, 145, 115],
-	[10, 74, 46, 23, 75, 47],
-	[10, 54, 24, 35, 55, 25],
-	[19, 45, 15, 35, 46, 16],
-
-	// 33
-	[17, 145, 115, 1, 146, 116],
-	[14, 74, 46, 21, 75, 47],
-	[29, 54, 24, 19, 55, 25],
-	[11, 45, 15, 46, 46, 16],
-
-	// 34
-	[13, 145, 115, 6, 146, 116],
-	[14, 74, 46, 23, 75, 47],
-	[44, 54, 24, 7, 55, 25],
-	[59, 46, 16, 1, 47, 17],
-
-	// 35
-	[12, 151, 121, 7, 152, 122],
-	[12, 75, 47, 26, 76, 48],
-	[39, 54, 24, 14, 55, 25],
-	[22, 45, 15, 41, 46, 16],
-
-	// 36
-	[6, 151, 121, 14, 152, 122],
-	[6, 75, 47, 34, 76, 48],
-	[46, 54, 24, 10, 55, 25],
-	[2, 45, 15, 64, 46, 16],
-
-	// 37
-	[17, 152, 122, 4, 153, 123],
-	[29, 74, 46, 14, 75, 47],
-	[49, 54, 24, 10, 55, 25],
-	[24, 45, 15, 46, 46, 16],
-
-	// 38
-	[4, 152, 122, 18, 153, 123],
-	[13, 74, 46, 32, 75, 47],
-	[48, 54, 24, 14, 55, 25],
-	[42, 45, 15, 32, 46, 16],
-
-	// 39
-	[20, 147, 117, 4, 148, 118],
-	[40, 75, 47, 7, 76, 48],
-	[43, 54, 24, 22, 55, 25],
-	[10, 45, 15, 67, 46, 16],
-
-	// 40
-	[19, 148, 118, 6, 149, 119],
-	[18, 75, 47, 31, 76, 48],
-	[34, 54, 24, 34, 55, 25],
-	[20, 45, 15, 61, 46, 16]
-];
-
-QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
-	
-	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
-	
-	if (rsBlock === undefined) {
-		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
-	}
-
-	var length = rsBlock.length / 3;
-	
-	var list = [];
-	
-	for (var i = 0; i < length; i++) {
-
-		var count = rsBlock[i * 3 + 0];
-		var totalCount = rsBlock[i * 3 + 1];
-		var dataCount  = rsBlock[i * 3 + 2];
-
-		for (var j = 0; j < count; j++) {
-			list.push(new QRRSBlock(totalCount, dataCount) );	
-		}
-	}
-	
-	return list;
-};
-
-QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
-
-	switch(errorCorrectLevel) {
-	case QRErrorCorrectLevel.L :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
-	case QRErrorCorrectLevel.M :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
-	case QRErrorCorrectLevel.Q :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
-	case QRErrorCorrectLevel.H :
-		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
-	default :
-		return undefined;
-	}
-};
-
-module.exports = QRRSBlock;
-
-};
-M["QRUtil"]=function(module,exports,require){
-var QRMode = require('./QRMode');
-var QRPolynomial = require('./QRPolynomial');
-var QRMath = require('./QRMath');
-var QRMaskPattern = require('./QRMaskPattern');
-
-var QRUtil = {
-
-    PATTERN_POSITION_TABLE : [
-        [],
-        [6, 18],
-        [6, 22],
-        [6, 26],
-        [6, 30],
-        [6, 34],
-        [6, 22, 38],
-        [6, 24, 42],
-        [6, 26, 46],
-        [6, 28, 50],
-        [6, 30, 54],        
-        [6, 32, 58],
-        [6, 34, 62],
-        [6, 26, 46, 66],
-        [6, 26, 48, 70],
-        [6, 26, 50, 74],
-        [6, 30, 54, 78],
-        [6, 30, 56, 82],
-        [6, 30, 58, 86],
-        [6, 34, 62, 90],
-        [6, 28, 50, 72, 94],
-        [6, 26, 50, 74, 98],
-        [6, 30, 54, 78, 102],
-        [6, 28, 54, 80, 106],
-        [6, 32, 58, 84, 110],
-        [6, 30, 58, 86, 114],
-        [6, 34, 62, 90, 118],
-        [6, 26, 50, 74, 98, 122],
-        [6, 30, 54, 78, 102, 126],
-        [6, 26, 52, 78, 104, 130],
-        [6, 30, 56, 82, 108, 134],
-        [6, 34, 60, 86, 112, 138],
-        [6, 30, 58, 86, 114, 142],
-        [6, 34, 62, 90, 118, 146],
-        [6, 30, 54, 78, 102, 126, 150],
-        [6, 24, 50, 76, 102, 128, 154],
-        [6, 28, 54, 80, 106, 132, 158],
-        [6, 32, 58, 84, 110, 136, 162],
-        [6, 26, 54, 82, 110, 138, 166],
-        [6, 30, 58, 86, 114, 142, 170]
-    ],
-
-    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
-    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
-    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
-
-    getBCHTypeInfo : function(data) {
-        var d = data << 10;
-        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
-            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
-        }
-        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
-    },
-
-    getBCHTypeNumber : function(data) {
-        var d = data << 12;
-        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
-            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
-        }
-        return (data << 12) | d;
-    },
-
-    getBCHDigit : function(data) {
-
-        var digit = 0;
-
-        while (data !== 0) {
-            digit++;
-            data >>>= 1;
-        }
-
-        return digit;
-    },
-
-    getPatternPosition : function(typeNumber) {
-        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
-    },
-
-    getMask : function(maskPattern, i, j) {
-        
-        switch (maskPattern) {
-            
-        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
-        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
-        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
-        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
-        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
-        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
-        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
-        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
-
-        default :
-            throw new Error("bad maskPattern:" + maskPattern);
-        }
-    },
-
-    getErrorCorrectPolynomial : function(errorCorrectLength) {
-
-        var a = new QRPolynomial([1], 0);
-
-        for (var i = 0; i < errorCorrectLength; i++) {
-            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
-        }
-
-        return a;
-    },
-
-    getLengthInBits : function(mode, type) {
-
-        if (1 <= type && type < 10) {
-
-            // 1 - 9
-
-            switch(mode) {
-            case QRMode.MODE_NUMBER     : return 10;
-            case QRMode.MODE_ALPHA_NUM  : return 9;
-            case QRMode.MODE_8BIT_BYTE  : return 8;
-            case QRMode.MODE_KANJI      : return 8;
-            default :
-                throw new Error("mode:" + mode);
-            }
-
-        } else if (type < 27) {
-
-            // 10 - 26
-
-            switch(mode) {
-            case QRMode.MODE_NUMBER     : return 12;
-            case QRMode.MODE_ALPHA_NUM  : return 11;
-            case QRMode.MODE_8BIT_BYTE  : return 16;
-            case QRMode.MODE_KANJI      : return 10;
-            default :
-                throw new Error("mode:" + mode);
-            }
-
-        } else if (type < 41) {
-
-            // 27 - 40
-
-            switch(mode) {
-            case QRMode.MODE_NUMBER     : return 14;
-            case QRMode.MODE_ALPHA_NUM  : return 13;
-            case QRMode.MODE_8BIT_BYTE  : return 16;
-            case QRMode.MODE_KANJI      : return 12;
-            default :
-                throw new Error("mode:" + mode);
-            }
-
-        } else {
-            throw new Error("type:" + type);
-        }
-    },
-
-    getLostPoint : function(qrCode) {
-        
-        var moduleCount = qrCode.getModuleCount();
-        var lostPoint = 0;
-        var row = 0; 
-        var col = 0;
-
-        
-        // LEVEL1
-        
-        for (row = 0; row < moduleCount; row++) {
-
-            for (col = 0; col < moduleCount; col++) {
-
-                var sameCount = 0;
-                var dark = qrCode.isDark(row, col);
-
-                for (var r = -1; r <= 1; r++) {
-
-                    if (row + r < 0 || moduleCount <= row + r) {
-                        continue;
-                    }
-
-                    for (var c = -1; c <= 1; c++) {
-
-                        if (col + c < 0 || moduleCount <= col + c) {
-                            continue;
-                        }
-
-                        if (r === 0 && c === 0) {
-                            continue;
-                        }
-
-                        if (dark === qrCode.isDark(row + r, col + c) ) {
-                            sameCount++;
-                        }
-                    }
-                }
-
-                if (sameCount > 5) {
-                    lostPoint += (3 + sameCount - 5);
-                }
-            }
-        }
-
-        // LEVEL2
-
-        for (row = 0; row < moduleCount - 1; row++) {
-            for (col = 0; col < moduleCount - 1; col++) {
-                var count = 0;
-                if (qrCode.isDark(row,     col    ) ) count++;
-                if (qrCode.isDark(row + 1, col    ) ) count++;
-                if (qrCode.isDark(row,     col + 1) ) count++;
-                if (qrCode.isDark(row + 1, col + 1) ) count++;
-                if (count === 0 || count === 4) {
-                    lostPoint += 3;
-                }
-            }
-        }
-
-        // LEVEL3
-
-        for (row = 0; row < moduleCount; row++) {
-            for (col = 0; col < moduleCount - 6; col++) {
-                if (qrCode.isDark(row, col) && 
-                        !qrCode.isDark(row, col + 1) && 
-                         qrCode.isDark(row, col + 2) && 
-                         qrCode.isDark(row, col + 3) && 
-                         qrCode.isDark(row, col + 4) && 
-                        !qrCode.isDark(row, col + 5) && 
-                         qrCode.isDark(row, col + 6) ) {
-                    lostPoint += 40;
-                }
-            }
-        }
-
-        for (col = 0; col < moduleCount; col++) {
-            for (row = 0; row < moduleCount - 6; row++) {
-                if (qrCode.isDark(row, col) &&
-                        !qrCode.isDark(row + 1, col) &&
-                         qrCode.isDark(row + 2, col) &&
-                         qrCode.isDark(row + 3, col) &&
-                         qrCode.isDark(row + 4, col) &&
-                        !qrCode.isDark(row + 5, col) &&
-                         qrCode.isDark(row + 6, col) ) {
-                    lostPoint += 40;
-                }
-            }
-        }
-
-        // LEVEL4
-        
-        var darkCount = 0;
-
-        for (col = 0; col < moduleCount; col++) {
-            for (row = 0; row < moduleCount; row++) {
-                if (qrCode.isDark(row, col) ) {
-                    darkCount++;
-                }
-            }
-        }
-        
-        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
-        lostPoint += ratio * 10;
-
-        return lostPoint;       
-    }
-
-};
-
-module.exports = QRUtil;
-
-};
-M["index"]=function(module,exports,require){
-//---------------------------------------------------------------------
-// QRCode for JavaScript
-//
-// Copyright (c) 2009 Kazuhiko Arase
-//
-// URL: http://www.d-project.com/
-//
-// Licensed under the MIT license:
-//   http://www.opensource.org/licenses/mit-license.php
-//
-// The word "QR Code" is registered trademark of 
-// DENSO WAVE INCORPORATED
-//   http://www.denso-wave.com/qrcode/faqpatent-e.html
-//
-//---------------------------------------------------------------------
-// Modified to work in node for this project (and some refactoring)
-//---------------------------------------------------------------------
-
-var QR8bitByte = require('./QR8bitByte');
-var QRUtil = require('./QRUtil');
-var QRPolynomial = require('./QRPolynomial');
-var QRRSBlock = require('./QRRSBlock');
-var QRBitBuffer = require('./QRBitBuffer');
-
-function QRCode(typeNumber, errorCorrectLevel) {
-	this.typeNumber = typeNumber;
-	this.errorCorrectLevel = errorCorrectLevel;
-	this.modules = null;
-	this.moduleCount = 0;
-	this.dataCache = null;
-	this.dataList = [];
-}
-
-QRCode.prototype = {
-	
-	addData : function(data) {
-		var newData = new QR8bitByte(data);
-		this.dataList.push(newData);
-		this.dataCache = null;
-	},
-	
-	isDark : function(row, col) {
-		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
-			throw new Error(row + "," + col);
-		}
-		return this.modules[row][col];
-	},
-
-	getModuleCount : function() {
-		return this.moduleCount;
-	},
-	
-	make : function() {
-		// Calculate automatically typeNumber if provided is < 1
-		if (this.typeNumber < 1 ){
-			var typeNumber = 1;
-			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
-				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
-
-				var buffer = new QRBitBuffer();
-				var totalDataCount = 0;
-				for (var i = 0; i < rsBlocks.length; i++) {
-					totalDataCount += rsBlocks[i].dataCount;
-				}
-
-				for (var x = 0; x < this.dataList.length; x++) {
-					var data = this.dataList[x];
-					buffer.put(data.mode, 4);
-					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
-					data.write(buffer);
-				}
-				if (buffer.getLengthInBits() <= totalDataCount * 8)
-					break;
-			}
-			this.typeNumber = typeNumber;
-		}
-		this.makeImpl(false, this.getBestMaskPattern() );
-	},
-	
-	makeImpl : function(test, maskPattern) {
-		
-		this.moduleCount = this.typeNumber * 4 + 17;
-		this.modules = new Array(this.moduleCount);
-		
-		for (var row = 0; row < this.moduleCount; row++) {
-			
-			this.modules[row] = new Array(this.moduleCount);
-			
-			for (var col = 0; col < this.moduleCount; col++) {
-				this.modules[row][col] = null;//(col + row) % 3;
-			}
-		}
-	
-		this.setupPositionProbePattern(0, 0);
-		this.setupPositionProbePattern(this.moduleCount - 7, 0);
-		this.setupPositionProbePattern(0, this.moduleCount - 7);
-		this.setupPositionAdjustPattern();
-		this.setupTimingPattern();
-		this.setupTypeInfo(test, maskPattern);
-		
-		if (this.typeNumber >= 7) {
-			this.setupTypeNumber(test);
-		}
-	
-		if (this.dataCache === null) {
-			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
-		}
-	
-		this.mapData(this.dataCache, maskPattern);
-	},
-
-	setupPositionProbePattern : function(row, col)  {
-		
-		for (var r = -1; r <= 7; r++) {
-			
-			if (row + r <= -1 || this.moduleCount <= row + r) continue;
-			
-			for (var c = -1; c <= 7; c++) {
-				
-				if (col + c <= -1 || this.moduleCount <= col + c) continue;
-				
-				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
-                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
-                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
-					this.modules[row + r][col + c] = true;
-				} else {
-					this.modules[row + r][col + c] = false;
-				}
-			}		
-		}		
-	},
-	
-	getBestMaskPattern : function() {
-	
-		var minLostPoint = 0;
-		var pattern = 0;
-	
-		for (var i = 0; i < 8; i++) {
-			
-			this.makeImpl(true, i);
-	
-			var lostPoint = QRUtil.getLostPoint(this);
-	
-			if (i === 0 || minLostPoint >  lostPoint) {
-				minLostPoint = lostPoint;
-				pattern = i;
-			}
-		}
-	
-		return pattern;
-	},
-	
-	createMovieClip : function(target_mc, instance_name, depth) {
-	
-		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
-		var cs = 1;
-	
-		this.make();
-
-		for (var row = 0; row < this.modules.length; row++) {
-			
-			var y = row * cs;
-			
-			for (var col = 0; col < this.modules[row].length; col++) {
-	
-				var x = col * cs;
-				var dark = this.modules[row][col];
-			
-				if (dark) {
-					qr_mc.beginFill(0, 100);
-					qr_mc.moveTo(x, y);
-					qr_mc.lineTo(x + cs, y);
-					qr_mc.lineTo(x + cs, y + cs);
-					qr_mc.lineTo(x, y + cs);
-					qr_mc.endFill();
-				}
-			}
-		}
-		
-		return qr_mc;
-	},
-
-	setupTimingPattern : function() {
-		
-		for (var r = 8; r < this.moduleCount - 8; r++) {
-			if (this.modules[r][6] !== null) {
-				continue;
-			}
-			this.modules[r][6] = (r % 2 === 0);
-		}
-	
-		for (var c = 8; c < this.moduleCount - 8; c++) {
-			if (this.modules[6][c] !== null) {
-				continue;
-			}
-			this.modules[6][c] = (c % 2 === 0);
-		}
-	},
-	
-	setupPositionAdjustPattern : function() {
-	
-		var pos = QRUtil.getPatternPosition(this.typeNumber);
-		
-		for (var i = 0; i < pos.length; i++) {
-		
-			for (var j = 0; j < pos.length; j++) {
-			
-				var row = pos[i];
-				var col = pos[j];
-				
-				if (this.modules[row][col] !== null) {
-					continue;
-				}
-				
-				for (var r = -2; r <= 2; r++) {
-				
-					for (var c = -2; c <= 2; c++) {
-					
-						if (Math.abs(r) === 2 || 
-                            Math.abs(c) === 2 ||
-                            (r === 0 && c === 0) ) {
-							this.modules[row + r][col + c] = true;
-						} else {
-							this.modules[row + r][col + c] = false;
-						}
-					}
-				}
-			}
-		}
-	},
-	
-	setupTypeNumber : function(test) {
-	
-		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
-        var mod;
-	
-		for (var i = 0; i < 18; i++) {
-			mod = (!test && ( (bits >> i) & 1) === 1);
-			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
-		}
-	
-		for (var x = 0; x < 18; x++) {
-			mod = (!test && ( (bits >> x) & 1) === 1);
-			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
-		}
-	},
-	
-	setupTypeInfo : function(test, maskPattern) {
-	
-		var data = (this.errorCorrectLevel << 3) | maskPattern;
-		var bits = QRUtil.getBCHTypeInfo(data);
-        var mod;
-	
-		// vertical		
-		for (var v = 0; v < 15; v++) {
-	
-			mod = (!test && ( (bits >> v) & 1) === 1);
-	
-			if (v < 6) {
-				this.modules[v][8] = mod;
-			} else if (v < 8) {
-				this.modules[v + 1][8] = mod;
-			} else {
-				this.modules[this.moduleCount - 15 + v][8] = mod;
-			}
-		}
-	
-		// horizontal
-		for (var h = 0; h < 15; h++) {
-	
-			mod = (!test && ( (bits >> h) & 1) === 1);
-			
-			if (h < 8) {
-				this.modules[8][this.moduleCount - h - 1] = mod;
-			} else if (h < 9) {
-				this.modules[8][15 - h - 1 + 1] = mod;
-			} else {
-				this.modules[8][15 - h - 1] = mod;
-			}
-		}
-	
-		// fixed module
-		this.modules[this.moduleCount - 8][8] = (!test);
-	
-	},
-	
-	mapData : function(data, maskPattern) {
-		
-		var inc = -1;
-		var row = this.moduleCount - 1;
-		var bitIndex = 7;
-		var byteIndex = 0;
-		
-		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
-	
-			if (col === 6) col--;
-	
-			while (true) {
-	
-				for (var c = 0; c < 2; c++) {
-					
-					if (this.modules[row][col - c] === null) {
-						
-						var dark = false;
-	
-						if (byteIndex < data.length) {
-							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
-						}
-	
-						var mask = QRUtil.getMask(maskPattern, row, col - c);
-	
-						if (mask) {
-							dark = !dark;
-						}
-						
-						this.modules[row][col - c] = dark;
-						bitIndex--;
-	
-						if (bitIndex === -1) {
-							byteIndex++;
-							bitIndex = 7;
-						}
-					}
-				}
-								
-				row += inc;
-	
-				if (row < 0 || this.moduleCount <= row) {
-					row -= inc;
-					inc = -inc;
-					break;
-				}
-			}
-		}
-		
-	}
-
-};
-
-QRCode.PAD0 = 0xEC;
-QRCode.PAD1 = 0x11;
-
-QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
-	
-	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
-	
-	var buffer = new QRBitBuffer();
-	
-	for (var i = 0; i < dataList.length; i++) {
-		var data = dataList[i];
-		buffer.put(data.mode, 4);
-		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
-		data.write(buffer);
-	}
-
-	// calc num max data.
-	var totalDataCount = 0;
-	for (var x = 0; x < rsBlocks.length; x++) {
-		totalDataCount += rsBlocks[x].dataCount;
-	}
-
-	if (buffer.getLengthInBits() > totalDataCount * 8) {
-		throw new Error("code length overflow. (" + 
-            buffer.getLengthInBits() + 
-            ">" +  
-            totalDataCount * 8 + 
-            ")");
-	}
-
-	// end code
-	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
-		buffer.put(0, 4);
-	}
-
-	// padding
-	while (buffer.getLengthInBits() % 8 !== 0) {
-		buffer.putBit(false);
-	}
-
-	// padding
-	while (true) {
-		
-		if (buffer.getLengthInBits() >= totalDataCount * 8) {
-			break;
-		}
-		buffer.put(QRCode.PAD0, 8);
-		
-		if (buffer.getLengthInBits() >= totalDataCount * 8) {
-			break;
-		}
-		buffer.put(QRCode.PAD1, 8);
-	}
-
-	return QRCode.createBytes(buffer, rsBlocks);
-};
-
-QRCode.createBytes = function(buffer, rsBlocks) {
-
-	var offset = 0;
-	
-	var maxDcCount = 0;
-	var maxEcCount = 0;
-	
-	var dcdata = new Array(rsBlocks.length);
-	var ecdata = new Array(rsBlocks.length);
-	
-	for (var r = 0; r < rsBlocks.length; r++) {
-
-		var dcCount = rsBlocks[r].dataCount;
-		var ecCount = rsBlocks[r].totalCount - dcCount;
-
-		maxDcCount = Math.max(maxDcCount, dcCount);
-		maxEcCount = Math.max(maxEcCount, ecCount);
-		
-		dcdata[r] = new Array(dcCount);
-		
-		for (var i = 0; i < dcdata[r].length; i++) {
-			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
-		}
-		offset += dcCount;
-		
-		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
-		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
-
-		var modPoly = rawPoly.mod(rsPoly);
-		ecdata[r] = new Array(rsPoly.getLength() - 1);
-		for (var x = 0; x < ecdata[r].length; x++) {
-            var modIndex = x + modPoly.getLength() - ecdata[r].length;
-			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
-		}
-
-	}
-	
-	var totalCodeCount = 0;
-	for (var y = 0; y < rsBlocks.length; y++) {
-		totalCodeCount += rsBlocks[y].totalCount;
-	}
-
-	var data = new Array(totalCodeCount);
-	var index = 0;
-
-	for (var z = 0; z < maxDcCount; z++) {
-		for (var s = 0; s < rsBlocks.length; s++) {
-			if (z < dcdata[s].length) {
-				data[index++] = dcdata[s][z];
-			}
-		}
-	}
-
-	for (var xx = 0; xx < maxEcCount; xx++) {
-		for (var t = 0; t < rsBlocks.length; t++) {
-			if (xx < ecdata[t].length) {
-				data[index++] = ecdata[t][xx];
-			}
-		}
-	}
-
-	return data;
-
-};
-
-module.exports = QRCode;
-
-};
-var QR=R("index"),ECL=R("QRErrorCorrectLevel");return function(text,px){var q=new QR(-1,ECL.M);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(px||180)+'" height="'+(px||180)+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}})();
-</script>
-<script>
-{
-const $=id=>document.getElementById(id);
-const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
-function getSes(){let s;try{s=localStorage.getItem('istat-ses')}catch(e){}if(!s){s=newCode();try{localStorage.setItem('istat-ses',s)}catch(e){}}return s}
-function gameUrl(){return new URL('jeu-istat.html',location.href.split('#')[0].split('?')[0]).href+'?s='+getSes()}
-function newSession(){const s=newCode();try{localStorage.setItem('istat-ses',s)}catch(e){}if(window.ISTAT&&window.ISTAT.onChange)window.ISTAT.onChange(s);if(!$('qrov').hidden)fillOv();return s}
-function fillOv(){const u=gameUrl();$('qbig').innerHTML=makeQR(u,600);$('qcode').textContent='Session '+getSes();$('qurl').textContent=u}
-let lastFocus=null;
-function openOv(){lastFocus=document.activeElement;fillOv();$('qrov').hidden=false;$('qclose').focus()}
-function closeOv(){$('qrov').hidden=true;if(lastFocus)lastFocus.focus()}
-$('tnq').onclick=openOv;$('qclose').onclick=closeOv;$('qnew').onclick=newSession;
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qrov').hidden)closeOv()});
+// menu
 $('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};
-window.ISTAT=Object.assign(window.ISTAT||{},{getSes,newSession,gameUrl,openOv});
 const nv=document.querySelector('.topnav');const setH=()=>document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');new ResizeObserver(setH).observe(nv);setH();
 }
 </script>

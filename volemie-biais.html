@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volémie : biais et limites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Même charte que la page Volémie / UF : blanc, encre bleu nuit, rouge sang, bleu eau ; Atkinson Hyperlegible */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
+--line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
+--blood:light-dark(#c62828,#ff6b6b);--water:light-dark(#2f7fd1,#6fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,32px) max(2.4vw,16px);max-width:1600px;margin:auto}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 18px}
+h2{font-size:24px;margin:30px 0 10px}
+.sub{color:var(--mut);margin:0 0 14px;max-width:90ch}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 32px;padding:0;margin:0;list-style:none}
+@media(min-width:1300px){.limits{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}}
+.limits li{padding:10px 0;border-top:1px solid var(--line)}
+.limits b{display:block}
+.limits .nb{display:block;color:var(--water);font-weight:700;font-size:19px;margin:2px 0}
+.limits li.key{border-top:3px solid var(--blood)}
+.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.prof{grid-template-columns:minmax(0,1fr)}}
+.pc{background:var(--panel);border-radius:14px;padding:14px}.pc svg{width:100%;max-width:280px;height:auto;display:block;margin-bottom:6px}.pc b{display:block;font-size:18px}
+.src{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 14px;margin:14px 0 0;font-size:15px}
+.src a{color:var(--water);font-weight:700}
+.hint{font-size:14px;color:var(--mut)}
+a:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+/* barre de menu commune */
+.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:#13212c;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;min-height:56px}
+.topnav a{color:#fff;text-decoration:none}
+.topnav .brand{font-weight:700;font-size:17px;margin-right:6px;white-space:nowrap}
+.tnl{display:flex;gap:4px;flex-wrap:wrap}
+.tnl a{padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;min-height:40px;display:flex;align-items:center}
+.tnl a:hover,.tnl a:focus-visible{background:#2a3a46;outline:none}
+.tnl a[aria-current=page]{background:#fff;color:#13212c}
+.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center}
+.tnq{margin-left:auto;background:#c62828;border-color:#c62828}
+.tnb{display:none}
+.tnb:focus-visible,.tnq:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
+@media(max-width:820px){.tnb{display:inline-flex}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
+ .topnav{gap:6px}.topnav .brand{font-size:15px}.tnx{display:none}.tnb,.tnq{padding:8px 10px;font-size:15px}}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Menu du site">
+ <a class="brand" href="index.html">Urgences en dialyse</a>
+ <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
+ <div class="tnl" id="tnl"><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html" aria-current="page">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">i-STAT</a></div>
+ <a class="tnq" href="istat.html#qr">QR code<span class="tnx">&nbsp;du jeu</span></a>
+</nav>
+
+<div class="band">
+<h1>Volémie : les secteurs, les biais, les profils</h1>
+
+<h2 style="margin-top:0">Les trois secteurs de l'eau</h2>
+<p class="sub">Ordres de grandeur pour un adulte de 70 kg : l'eau représente environ 60 % du poids, soit ≈ 42 L.</p>
+<ul class="limits">
+ <li><b>Le secteur intracellulaire</b><span class="nb">≈ 40 % du poids · ≈ 28 L</span>L'eau à l'intérieur même des cellules : les deux tiers de l'eau du corps. Elle se déplace en dernier, selon la concentration du sang (osmose) : des cellules vers le secteur interstitiel, puis vers le secteur plasmatique.</li>
+ <li><b>Le secteur interstitiel</b><span class="nb">≈ 15 % du poids · ≈ 10 à 11 L</span>L'eau qui entoure les cellules et remplit l'espace entre les organes et les vaisseaux. En cas de surcharge, l'excès d'eau s'y accumule massivement : œdèmes des jambes, des chevilles, ou des poumons.</li>
+ <li><b>Le secteur plasmatique (intravasculaire)</b><span class="nb">≈ 5 % du poids · ≈ 3 à 3,5 L de plasma</span>L'eau contenue dans les vaisseaux sanguins. Avec les globules, le volume sanguin fait ≈ 5 L. C'est le seul secteur où la machine de dialyse peut pomper l'eau directement pendant la séance.</li>
+ <li class="key"><b>Le chemin de l'eau pendant l'UF</b>Cellules → secteur interstitiel → secteur plasmatique → rein artificiel. La machine ne retire que du plasma : tout le reste doit d'abord venir jusqu'aux vaisseaux (refilling).</li>
+</ul>
+
+<h2>Les biais et les limites à retenir</h2>
+<ul class="limits">
+ <li><b>Une mesure relative</b>Le VSR compare au branchement. Il ne dit pas si le patient est arrivé en surcharge ou déjà sec.</li>
+ <li><b>VSR bas ≠ danger, VSR haut ≠ sécurité</b>Un VSR bas peut être bien toléré par un patient qui refille bien. Un patient âgé ou sec peut faire une syncope à VSR haut, et l'HTA de départ rassure à tort. Un malaise peut survenir quels que soient les chiffres.</li>
+ <li><b>L'auto ne fait pas perdre plus</b>Il suit une cible.</li>
+ <li><b>La cible dépend de la perte prévue</b>Le ΔVSR critique se construit patient par patient, en fonction de la perte de poids (AFIDTN, Hémoscan/Hémocontrol).</li>
+ <li><b>Le patient avant la machine</b>La connaissance du patient et la clinique comptent autant que la connaissance de l'outil de mesure et de ses limites.</li>
+ <li><b>Une pente propre à chaque patient</b>On compare la pente (% de VSR perdu par litre d'UF) à celle de ses séances habituelles.</li>
+ <li><b>Le VSR affiché n'est pas la vraie volémie</b>Le capteur ne voit que le sang de la ligne artérielle, celui des gros vaisseaux. La variation affichée ne suit pas celle du volume sanguin réel par une règle de trois, et l'écart varie d'un patient à l'autre et d'une étude à l'autre.</li>
+ <li><b>L'anémie et l'hémoglobine</b>Une Hb basse peut venir d'une vraie anémie ou d'une dilution : le VSR ne fait pas la différence. Une transfusion, un saignement ou une hémolyse pendant la séance changent l'Hb et faussent la courbe. La valeur d'Hb du capteur peut s'écarter du labo : seule sa variation compte.</li>
+ <li><b>Ce qui fausse la courbe</b>Bolus, perfusion, posture assise ; et repas, anaphylaxie, sepsis font chuter la PA sans bouger la courbe.</li>
+ <li class="key"><b>Des non-répondeurs</b>Chez un patient de l'étude AFIDTN, aucune amélioration avec l'hémocontrôle : 2 à 3 hypotensions par séance ou plus. La machine ne remplace pas la clinique.</li>
+</ul>
+
+<h2>Les profils patients (étude AFIDTN, Hémoscan / Hémocontrol)</h2>
+<p class="sub">Pour chaque patient, on relève la baisse du volume plasmatique (ΔVP) en fin de séance, ou au premier épisode d'hypotension, et on la met en face de la perte de poids totale (PPT). Trois profils apparaissent.</p>
+<div class="prof">
+ <div class="pc"><svg viewBox="0 0 160 100" role="img" aria-label="Profil en droite"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><line x1="25" y1="78" x2="145" y2="18" stroke="var(--blood)" stroke-width="3"/><circle cx="40" cy="72" r="4" fill="var(--ink)"/><circle cx="62" cy="58" r="4" fill="var(--ink)"/><circle cx="85" cy="50" r="4" fill="var(--ink)"/><circle cx="108" cy="36" r="4" fill="var(--ink)"/><circle cx="130" cy="27" r="4" fill="var(--ink)"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
+  <b>35 % : une droite</b>Le ΔVP critique suit la perte de poids de façon régulière. On calcule la cible avec l'équation de la droite.</div>
+ <div class="pc"><svg viewBox="0 0 160 100" role="img" aria-label="Profil en courbe"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><path d="M25 80 Q90 70 145 14" fill="none" stroke="var(--blood)" stroke-width="3"/><circle cx="45" cy="76" r="4" fill="var(--ink)"/><circle cx="70" cy="70" r="4" fill="var(--ink)"/><circle cx="95" cy="57" r="4" fill="var(--ink)"/><circle cx="118" cy="40" r="4" fill="var(--ink)"/><circle cx="138" cy="21" r="4" fill="var(--ink)"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
+  <b>40 % : une courbe</b>Le ΔVP s'accélère pour les grosses pertes. Une droite donnerait des cibles trop basses pour les PPT élevées.</div>
+ <div class="pc"><svg viewBox="0 0 160 100" role="img" aria-label="Pas de lien"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><circle cx="40" cy="40" r="4" fill="var(--ink)"/><circle cx="58" cy="70" r="4" fill="var(--ink)"/><circle cx="80" cy="30" r="4" fill="var(--ink)"/><circle cx="96" cy="62" r="4" fill="var(--ink)"/><circle cx="118" cy="45" r="4" fill="var(--ink)"/><circle cx="135" cy="66" r="4" fill="var(--ink)"/><line x1="25" y1="52" x2="145" y2="52" stroke="var(--blood)" stroke-width="3" stroke-dasharray="6 5"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
+  <b>25 % : pas de lien</b>La même perte donne des ΔVP différents. On prend la moyenne des rapports ΔVP / PPT observés.</div>
+</div>
+<p class="src"><span>📄 L'étude : C. Huard et coll., Dr B. Perrone, service de dialyse de Pontoise, « Hémoscan® et Hémocontrol® en pratique courante », revue AFIDTN n° 62, décembre 2001 (12 patients).</span><a href="https://www.afidtn.com/medias/annuaire_bibliographie/771_template.pdf" target="_blank" rel="noopener">Lire l'article (PDF)</a></p>
+<p class="hint" style="margin-top:14px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Le fonctionnement exact de la régulation dépend du générateur.</p>
+</div>
+<script>
+{const $=id=>document.getElementById(id);
+$('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};}
+</script>
+</body>
+</html>
