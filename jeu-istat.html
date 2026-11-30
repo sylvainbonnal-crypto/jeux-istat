@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hype
 main{max-width:560px;margin:auto;padding:16px max(4vw,14px) 40px}
 h1{font-size:28px;line-height:1.1;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 14px;font-size:15px}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
 button{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 10px}
 button:focus-visible{outline:3px solid var(--base);outline-offset:2px}
 .chips button{font-weight:700;font-size:18px}
@@ -62,7 +62,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 <body>
 <main>
 <h1>Jeu i-STAT</h1>
-<p class="sub">4 patients dialysés, 4 tickets. Trouvez ce qui se passe. Besoin d'aide ? Retrouvez le ticket sur la balance avec les curseurs.</p>
+<p class="sub">5 patients dialysés, 5 tickets. Trouvez ce qui se passe. Besoin d'aide ? Retrouvez le ticket sur la balance avec les curseurs.</p>
 <div class="who" id="who" hidden>
  <form id="wf"><label for="wn">Votre prénom (ou nom d'équipe)</label><div class="wr"><input id="wn" maxlength="20" autocomplete="off" required><button>OK</button></div></form>
  <p id="wd" hidden></p>
@@ -123,13 +123,15 @@ const TK=[
  {k:'C',n:'Mme B',ctx:'Toux, fièvre à 39 °C, crachats depuis 2 jours. FR 30/min, PA 85/50, marbrures aux genoux.',c:42,b:18,k2:5.0,l:4.5,o2:56,sat:88,lung:'pneu',dx:'seps',
   why:'Choc septique sur pneumonie : les tissus manquent d\'oxygène et fabriquent des lactates, qui consomment le bicarbonate. Elle respire vite, mais ses poumons malades n\'arrivent pas à baisser le CO₂ : pas de compensation, le pH baisse.',hint:'Regardez les lactates. Et le CO₂ a-t-il baissé pour compenser ?'},
  {k:'D',n:'M. P',ctx:'C\'est lundi, pas de dialyse depuis vendredi. Faiblesse des jambes, pouls lent à 40/min, malaise ce matin. FR 20/min, respiration un peu ample.',c:32,b:15,k2:7.2,l:1.2,o2:94,sat:97,lung:'sain',dx:'hk',
-  why:'Trois jours sans dialyse : les acides et le potassium se sont accumulés. Acidose métabolique, que la respiration compense un peu (CO₂ à 32). K⁺ à 7,2 avec un pouls lent : hyperkaliémie menaçante. ECG, brancher vite.',hint:'Regardez le potassium et le pouls.'}
+  why:'Trois jours sans dialyse : les acides et le potassium se sont accumulés. Acidose métabolique, que la respiration compense un peu (CO₂ à 32). K⁺ à 7,2 avec un pouls lent : hyperkaliémie menaçante. ECG, brancher vite.',hint:'Regardez le potassium et le pouls.'},
+ {k:'E',n:'Mme L',ctx:'Angoissée au branchement, peur de la ponction. Fourmillements des mains et autour de la bouche, FR 25/min, PA 150/85. Poumons libres.',c:26,b:23,k2:3.9,l:1.0,o2:100,sat:99,lung:'sain',dx:'ang',
+  why:'Elle respire trop vite et souffle son CO₂ : le pH monte. Alcalose respiratoire, mais oxygène normal et poumons sains : ce n\'est pas un OAP. Les fourmillements viennent de la baisse du calcium ionisé. Rassurer, faire ralentir la respiration.',hint:'Le CO₂ est bas comme dans le ticket A… mais regardez l\'oxygène.'}
 ];
 let cur=0;let solved=new Set();
 try{solved=new Set(JSON.parse(localStorage.getItem('istat-jeu2')||'[]'))}catch(e){}
 const save=()=>{try{localStorage.setItem('istat-jeu2',JSON.stringify([...solved]))}catch(e){}};
 function chips(){$('chips').innerHTML=TK.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${solved.has(t.k)?'ok':''}">${t.k}</button>`).join('');
- $('score').textContent=solved.size+' / 4 trouvés'+(solved.size===4?' : bravo !':'')}
+ $('score').textContent=solved.size+' / '+TK.length+' trouvés'+(solved.size===TK.length?' : bravo !':'')}
 function rowsOf(t){const p=ph(t.b,t.c);
  return [['pH',nf(p,2),p<7.35?'hi':p>7.45?'lo':''],['PCO₂',t.c+' mmHg',t.c>45?'hi':t.c<35?'lo':''],['PO₂',t.o2+' mmHg',t.o2<80?'hi':''],['HCO₃',t.b+' mmol/L',t.b<22?'hi':t.b>26?'lo':''],['SatO₂',t.sat+' %',t.sat<95?'hi':''],['K⁺',nf(t.k2,1),t.k2>5?'hi':t.k2<3.5?'lo':''],['Lactates',nf(t.l,1),t.l>=2?'hi':'']]}
 function ticket(){const t=TK[cur];

@@ -23,8 +23,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1360px;margin:auto}
 h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 16px;max-width:80ch}
-.cases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-@media(max-width:900px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.cpick label{font-weight:700}
+.cpick select{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 320px;max-width:640px}
+.cpick select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 .cases button{text-align:left;min-height:64px}
 .cases button small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
 .cases button[aria-pressed=true] small{color:inherit;opacity:.8}
@@ -121,15 +122,16 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 
 <div class="band">
 <h1>Volémie en dialyse : ce que voit la machine pendant l'UF</h1>
-<p class="sub">Une UF franche au début crée une légère hémoconcentration et retire l'eau en excès des vaisseaux : c'est ce qui attire l'eau des tissus (refilling). On reste ensuite proche de la physiologie du patient, et on finit par une UF douce quand les tissus ont moins à rendre. Le capteur voit les globules se serrer : le volume sanguin relatif (VSR, 100 % au branchement) baisse.</p>
 
-<div class="cases" id="cases">
- <button data-c="ideal">Cas 1 · La séance idéale<small>cible 82 % pour 3 L</small></button>
- <button data-c="nonref">Cas 2 · Il ne refille pas<small>diabétique, albumine basse</small></button>
- <button data-c="bride">Cas 3 · L'hémocontrôle pour perdre plus<small>très hémodilué : cible atteinte, objectif non</small></button>
- <button data-c="sec">Cas 4 · Âgé, BPCO, hypertendu<small>UF passée de 0,5 à 1,5 L : syncope à VSR haut</small></button>
- <button data-c="libre" aria-pressed="true">Mode libre<small>réglez tout vous-même</small></button>
-</div>
+
+<div class="cpick"><label for="caseSel">Cas clinique</label>
+ <select id="caseSel">
+  <option value="libre">Mode libre : réglez tout vous-même</option>
+  <option value="ideal">Cas 1 · La séance idéale (cible 82 % pour 3 L)</option>
+  <option value="nonref">Cas 2 · Il ne refille pas (diabétique, albumine basse)</option>
+  <option value="bride">Cas 3 · L'hémocontrôle pour perdre plus (très hémodilué)</option>
+  <option value="sec">Cas 4 · Âgé, BPCO, hypertendu (UF passée de 0,5 à 1,5 L)</option>
+ </select></div>
 <div class="brief" id="brief"></div>
 
 <div class="dock">
@@ -486,11 +488,11 @@ function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).t
 for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
 seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);
-seg('cases',v=>loadCase(v));
+$('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';$('bSkip').textContent=pas?'⏩ Phase suivante':'⏩ Passer';if(sc&&sc.phase==='hold')$('capTag').textContent='Phase '+(sc.i+1)+'/'+SCRIPTS[cas].length+(pas?' · ⏩ pour continuer':'')});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
-function loadCase(c){cas=c;delete P.docAt;delete P.docUf;Object.assign(P,{steep:9,vary:0,share:SHARE},CASES[c].p);$('brief').innerHTML='<b></b><br><span></span>';$('brief').querySelector('b').textContent=CASES[c].t;$('brief').querySelector('span').textContent=CASES[c].d;syncUI();reset()}
+function loadCase(c){cas=c;$('caseSel').value=c;delete P.docAt;delete P.docUf;Object.assign(P,{steep:9,vary:0,share:SHARE},CASES[c].p);$('brief').innerHTML='<b></b><br><span></span>';$('brief').querySelector('b').textContent=CASES[c].t;$('brief').querySelector('span').textContent=CASES[c].d;syncUI();reset()}
 function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
 $('eSit').onclick=()=>{S.sit=!S.sit;S.pv+=S.sit?-300:300;$('eSit').setAttribute('aria-pressed',S.sit)};

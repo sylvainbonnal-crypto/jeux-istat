@@ -45,6 +45,7 @@ input[type=range]{width:100%;height:34px}
 .cz{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:stretch}
 .comp .cz{flex:1 1 220px}
 .dn .q,.up .q,.comp .q{border-left:1px solid var(--line)}
+.dn button[aria-pressed=true]{border-left-color:var(--acid)}.up button[aria-pressed=true]{border-left-color:var(--base)}
 .q{padding:0;font-weight:700;font-size:20px;border-radius:10px;text-align:center}
 .q[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .qx{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.5}
@@ -54,7 +55,8 @@ input[type=range]{width:100%;height:34px}
 .fr{stroke-dasharray:6 6;animation:flowR .8s linear infinite}.fl{stroke-dasharray:6 6;animation:flowL .8s linear infinite}
 @media (prefers-reduced-motion:reduce){.fr,.fl{animation:none}}
 .mid h3{font-size:17px;margin:0 0 6px;color:#7b3fb3}.krow{margin-top:6px}.krow>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.krow .interp{font-size:15px}
-.causes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.causes button[aria-pressed=true] small{color:inherit;opacity:.85}
+.col button[aria-pressed=true],.causes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.col button[aria-pressed=true] small,.causes button[aria-pressed=true] small{color:inherit;opacity:.85}
+.col button[aria-pressed=true]::after{content:' ✓';font-weight:700}
 .comp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.comp button[aria-pressed=true] small{color:inherit;opacity:.85}
 @media(max-width:1000px){.causes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.causes .mid{grid-column:1/-1;order:-1}}
 @media(max-width:700px){.causes{grid-template-columns:minmax(0,1fr)}}
@@ -238,7 +240,9 @@ const TK=[
  {n:'C · Mme B',ctx:'Toux, fièvre à 39 °C, crachats depuis 2 jours. FR 30/min, PA 85/50, marbrures aux genoux.',c:42,b:18,k:5.0,x:[['PO₂','56 mmHg','hi'],['SatO₂','88 %','hi'],['K⁺','5,0',''],['Lactates','4,5','hi']],
   a:'<b>Sepsis décompensé : acidose lactique non compensée.</b> Les lactates consomment le bicarbonate. Elle respire vite, mais ses poumons malades n\'arrivent pas à baisser le CO₂ : pas de compensation, le pH baisse.'},
  {n:'D · M. P',ctx:'C\'est lundi, pas de dialyse depuis vendredi. Faiblesse des jambes, pouls lent à 40/min, malaise ce matin. FR 20/min, respiration un peu ample.',c:32,b:15,k:7.2,x:[['PO₂','94 mmHg',''],['SatO₂','97 %',''],['K⁺','7,2','hi'],['Lactates','1,2','']],
-  a:'<b>Hyperkaliémie du lundi : acidose métabolique, en partie compensée.</b> Trois jours sans dialyse : acides et potassium accumulés. K⁺ à 7,2 avec un pouls lent : ECG, brancher vite.'}
+  a:'<b>Hyperkaliémie du lundi : acidose métabolique, en partie compensée.</b> Trois jours sans dialyse : acides et potassium accumulés. K⁺ à 7,2 avec un pouls lent : ECG, brancher vite.'},
+ {n:'E · Mme L',ctx:'Angoissée au branchement, peur de la ponction. Fourmillements des mains et autour de la bouche, FR 25/min, PA 150/85. Poumons libres.',c:26,b:23,k:3.9,x:[['PO₂','100 mmHg',''],['SatO₂','99 %',''],['K⁺','3,9',''],['Lactates','1,0','']],
+  a:'<b>Crise de panique : alcalose respiratoire.</b> Elle respire trop vite et souffle son CO₂ : le pH monte. Oxygène normal, poumons sains : ce n\'est pas un OAP. Les fourmillements viennent de la baisse du calcium ionisé. Rassurer, faire ralentir la respiration.'}
 ];
 const NORM={'pH':'7,35–7,45','PCO₂':'35–45','PO₂':'80–100','HCO₃':'22–26','SatO₂':'95–100 %','K⁺':'3,5–5,0','Lactates':'< 2'};
 function classify(c,b){
