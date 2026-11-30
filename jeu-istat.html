@@ -52,6 +52,10 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .fb{margin-top:10px;font-size:16px}.fb b{display:block}
 .score{margin-top:16px;font-weight:700;text-align:center}
 .hint{font-size:13px;color:var(--mut)}
+.who{background:var(--panel);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.who label{font-weight:700;font-size:15px}.wr{display:flex;gap:8px;margin-top:4px}.wr input{flex:1;font:inherit;font-size:17px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:var(--bg);color:var(--ink)}
+.who p{margin:0}#fbS{margin:8px 0 0;font-size:14px}#fbS.ok{color:var(--ok)}#fbS.bad{color:var(--acid);font-weight:700}.who .st{font-size:14px;color:var(--mut);margin-top:4px}.who .st.ok{color:var(--ok)}.who .st.bad{color:var(--acid);font-weight:700}
+.who button.lk{border:0;background:none;color:var(--base);text-decoration:underline;min-height:32px;padding:0 4px}
 .rz{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 16px}.rz button[data-armed]{background:var(--acid);color:#fff;border-color:var(--acid)}
 </style>
 </head>
@@ -59,6 +63,11 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 <main>
 <h1>Jeu i-STAT</h1>
 <p class="sub">4 patients dialysés, 4 tickets. Trouvez ce qui se passe. Besoin d'aide ? Retrouvez le ticket sur la balance avec les curseurs.</p>
+<div class="who" id="who" hidden>
+ <form id="wf"><label for="wn">Votre prénom (ou nom d'équipe)</label><div class="wr"><input id="wn" maxlength="20" autocomplete="off" required><button>OK</button></div></form>
+ <p id="wd" hidden></p>
+ <p class="st" id="st" aria-live="polite"></p>
+</div>
 <div class="chips" id="chips"></div>
 <article class="tk" id="tk"></article>
 
@@ -87,6 +96,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
  <summary>Votre diagnostic</summary>
  <div class="dx" id="dx"></div>
  <div class="fb" id="fb" aria-live="polite"></div>
+ <p class="st" id="fbS"></p>
 </details>
 <p class="score" id="score"></p>
 <div class="rz"><button id="rz">↺ Remettre le jeu à zéro</button><span class="hint" id="rzc"></span></div>
@@ -159,10 +169,26 @@ $('sF').oninput=bal;$('sB').oninput=bal;$('sK').oninput=bal;
 $('dx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TK[cur],ok=b.dataset.d===t.dx;
  b.classList.add(ok?'good':'bad');const fb=$('fb');fb.innerHTML='<b></b><span></span>';
  fb.querySelector('b').textContent=ok?'Bravo !':'Pas tout à fait. Indice :';fb.querySelector('span').textContent=ok?t.why:t.hint;
- if(ok){solved.add(t.k);save();chips()}});
+ if(ok){solved.add(t.k);save();chips();send(t.k)}});
 $('rz').onclick=()=>{const b=$('rz');
  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer : tout effacer';$('rzc').textContent='Touchez encore pour confirmer.';setTimeout(()=>{delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';$('rzc').textContent=''},4000);return}
  delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';solved.clear();save();cur=0;chips();ticket();$('aide').open=false;$('rzc').textContent='Jeu remis à zéro.';scrollTo({top:0,behavior:'smooth'})};
+// ---------- suivi en direct (ntfy.sh)
+const SES=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12);
+const TOPIC=SES?'istat-dialyse-'+SES.toLowerCase():null;
+let me={id:Math.random().toString(36).slice(2,10),n:''};
+try{const m=JSON.parse(localStorage.getItem('istat-me')||'null');if(m&&m.id)me=m}catch(e){}
+const saveMe=()=>{try{localStorage.setItem('istat-me',JSON.stringify(me))}catch(e){}};
+const st=(t,c)=>{$('st').textContent=t;$('st').className='st '+(c||'');const f=$('fbS');if(f){f.textContent=t;f.className='st '+(c||'')}};
+function whoView(){if(!TOPIC)return;$('who').hidden=false;const has=!!me.n;$('wf').hidden=has;$('wd').hidden=!has;
+ if(has){$('wd').innerHTML='Joueur : <b></b> <button class="lk" type="button" id="wc">changer</button>';$('wd').querySelector('b').textContent=me.n;$('wc').onclick=()=>{me.n='';saveMe();whoView()}}
+ else st('Entrez votre prénom pour que vos réponses s\'affichent sur l\'écran du formateur.')}
+function send(t){if(!TOPIC||!me.n)return;
+ fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify({id:me.id,n:me.n,t:t||null})})
+  .then(r=>{if(!r.ok)throw 0;st(t?'Ticket '+t+' envoyé au formateur ✓':'Connecté à l\'écran du formateur ✓','ok')})
+  .catch(()=>st(t?'Envoi impossible : montrez votre écran au formateur.':'Pas de connexion avec l\'écran du formateur : jouez quand même, et montrez votre écran.','bad'))}
+$('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wn').value.trim().slice(0,20);if(!v)return;me.n=v;saveMe();whoView();send(null);[...solved].forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))});
+whoView();if(TOPIC&&me.n)send(null);
 chips();ticket();
 }
 </script>

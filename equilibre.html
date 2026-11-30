@@ -14,7 +14,7 @@
    LAYOUT: balance + aiguille en tête ; curseurs ; boutons "fait baisser / fait monter" ; compensation ; tickets i-STAT des cas du cours */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
---line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
+--line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);--flash:light-dark(#d9f5e5,#1c3a2a);
 --acid:light-dark(#d6452b,#ff7a5c);--acidbg:light-dark(#fde8e3,#3b1d17);
 --base:light-dark(#2563c9,#6fa8ff);--basebg:light-dark(#e1ebfb,#172a47);
 --ok:light-dark(#1f8a55,#5fd39a);--paper:light-dark(#fffdf6,#1d2a33)}
@@ -107,6 +107,11 @@ button small{display:block;color:var(--mut);font-size:13px}
 .cA label{font-size:14px;margin-top:8px}.cA input[type=range]{height:28px}.cA .hint{font-size:12px}
 .mid{padding:12px}.mid h3{font-size:15px}.mid .interp{font-size:14px}.mid .msg{font-size:15px;margin:6px 0 0}
 .fold{margin-top:14px}
+.live{margin:6px 0 14px}.lh{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:8px}.lh button{margin-left:auto}
+.lt{width:100%;border-collapse:collapse;font-size:16px}.lt th,.lt td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:center}.lt th:first-child,.lt td:first-child{text-align:left}
+.lt td.y{color:var(--ok);font-weight:700;font-size:20px}.lt tfoot td{font-weight:700;border-bottom:0}
+.lv-new{animation:fl 1.2s ease}@keyframes fl{0%{background:var(--flash)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.lv-new{animation:none}}
 .qrc{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:6px 0 16px}#qr{background:#fff;padding:8px;border-radius:10px;line-height:0}.fold summary{cursor:pointer;font-weight:700;font-size:18px;min-height:32px}
 .fold .comp{margin-top:10px}
 </style>
@@ -176,6 +181,10 @@ button small{display:block;color:var(--mut);font-size:13px}
 
 <section id="vIs" hidden>
 <h2 style="font-size:24px;margin:6px 0">Les tickets i-STAT des cas du cours</h2>
+<div class="live card" id="live">
+ <div class="lh"><b style="font-size:20px">Suivi en direct</b><span class="hint" id="lvS"></span><button id="lvN">Nouvelle session</button></div>
+ <div id="lvT"></div>
+</div>
 <div class="qrc card">
  <div id="qr"></div>
  <div><b style="font-size:20px">Le jeu sur téléphone</b>
@@ -1665,7 +1674,28 @@ addEventListener('hashchange',route);route();
 const GH=/github\.io$/.test(location.hostname)||location.protocol==='file:';
 const GAME=GH?new URL('jeu-istat.html',location.href).href:'https://claude.ai/artifact/K2emKCc9ddDKhgfcPrjzhW';
 $('qrUrl').textContent=GAME;$('qrNote').textContent=GH?'Adresse calculée automatiquement à partir de cette page.':'Pour qu\'ils puissent l\'ouvrir, partagez d\'abord la page du jeu depuis claude.ai.';
-try{$('qr').innerHTML=makeQR(GAME,180)}catch(e){$('qr').textContent='QR indisponible'}
+// session et suivi en direct
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
+let SES;try{SES=localStorage.getItem('istat-ses')}catch(e){}if(!SES){SES=newCode();try{localStorage.setItem('istat-ses',SES)}catch(e){}}
+const players=new Map();let es=null;
+function drawLive(){const T=['A','B','C','D'];const box=$('lvT');box.innerHTML='';
+ if(!GH){box.textContent='Le suivi en direct fonctionne sur la version GitHub du site (ici, la page ne peut pas se connecter).';return}
+ if(!players.size){box.textContent='En attente des participants… (session '+SES+')';return}
+ const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Participant',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
+ const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow();r.insertCell().textContent=p.n;for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
+ const f=tb.createTFoot().insertRow();f.insertCell().textContent=players.size+' participant'+(players.size>1?'s':'');for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
+ box.appendChild(tb)}
+function connect(){if(!GH)return drawLive();if(es)es.close();players.clear();drawLive();
+ const topic='istat-dialyse-'+SES.toLowerCase();$('lvS').textContent='Session '+SES+' · connexion…';
+ try{es=new EventSource('https://ntfy.sh/'+topic+'/sse?since=all')}catch(e){$('lvS').textContent='Session '+SES+' · connexion impossible';return}
+ es.onopen=()=>$('lvS').textContent='Session '+SES+' · connecté';
+ es.onerror=()=>$('lvS').textContent='Session '+SES+' · reconnexion…';
+ es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}
+  if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
+  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(['A','B','C','D'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
+function setQR(){const url=GH?GAME+'?s='+SES:GAME;$('qrUrl').textContent=url;try{$('qr').innerHTML=makeQR(url,180)}catch(e){$('qr').textContent='QR indisponible'}}
+$('lvN').onclick=()=>{SES=newCode();try{localStorage.setItem('istat-ses',SES)}catch(e){}setQR();connect()};
+setQR();connect();
 
 balance();
 }
