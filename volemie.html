@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volémie en dialyse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinique, calme, pédagogique — pour une salle de formation infirmière
+   IDEA: la planche d'un cours de physiologie qui s'anime, branchée sur l'écran du générateur
+   PICTURE: tissus → jauge refilling → vaisseau (globules, capteur, VSR) → rein (jauge UF horaire) → volume d'UF + PA
+   COLOUR and TYPE: blanc, encre bleu nuit, rouge sang, bleu eau, orange = tolérance ; Atkinson Hyperlegible
+   LAYOUT: cas ; commandes + barre de temps ; légende de pause ; schéma + courbes ; chiffres ; réglages ; limites */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
+--line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
+--blood:light-dark(#c62828,#ff6b6b);--bloodbg:light-dark(#fbe9e9,#3a1e22);--water:light-dark(#2f7fd1,#6fb2ff);--waterbg:light-dark(#dcecfb,#173149);
+--warn:light-dark(#c96a00,#ffb347);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1360px;margin:auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 16px;max-width:80ch}
+.cases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cases button{text-align:left;min-height:64px}
+.cases button small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.cases button[aria-pressed=true] small{color:inherit;opacity:.8}
+.brief{background:var(--panel);border-radius:14px;padding:12px 16px;margin:12px 0 14px;border-left:5px solid var(--ink)}
+.brief b{font-size:17px}
+.dock{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 0 10px}
+.play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.play .main{background:var(--blood);color:#fff;border-color:var(--blood);font-weight:700;min-width:150px}
+.tb{position:relative;height:30px;border-radius:15px;background:var(--panel);overflow:hidden;cursor:pointer}
+.tb i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:15px 0 0 15px;pointer-events:none}
+.tb span{position:absolute;top:0;height:100%;border-left:2px solid var(--line);font-size:12px;color:var(--mut);padding:6px 0 0 5px;pointer-events:none}
+.tbl{display:flex;justify-content:space-between;font-size:14px;margin-top:4px;color:var(--mut)}.tbl b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.caption{min-height:64px;background:var(--ink);color:var(--bg);border-radius:14px;padding:14px 18px;font-size:clamp(17px,1.8vw,21px);font-weight:700;line-height:1.35;margin:0 0 14px;display:flex;align-items:center;gap:14px}
+.caption[hidden]{display:none}
+.caption .tag{flex:none;font-size:13px;background:var(--blood);color:#fff;border-radius:8px;padding:4px 8px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+@media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:14px;padding:14px}
+.card h2{font-size:17px;margin:0 0 6px}
+#schema{width:100%;height:auto;display:block}
+.fig{position:relative;height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.small{height:150px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st{background:var(--panel);border-radius:12px;padding:10px 12px}
+.st b{display:block;font-size:clamp(19px,2.2vw,27px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st span{font-size:13px;color:var(--mut)}
+.st.alert{outline:2px solid var(--blood)}
+.st.urg{background:var(--blood);color:#fff}.st.urg span{color:#fff}
+.urg{animation:blink .9s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.urg{animation:none;outline:4px solid var(--blood)}}
+.msg{min-height:28px;font-weight:700;margin:6px 0 14px;font-size:17px}
+.msg.bad{color:var(--blood)}.msg.good{color:var(--ok)}.msg.warn{color:var(--warn)}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;margin:10px 0 2px}
+label output{float:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--water)}
+.hint{font-size:13px;color:var(--mut);margin:2px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.secret{border-left:4px solid var(--warn)}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;padding:0;margin:0;list-style:none}
+@media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}}
+.limits li{padding:8px 0;border-top:1px solid var(--line)}
+.limits b{display:block}
+.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:760px){.prof{grid-template-columns:minmax(0,1fr)}}
+.pc{background:var(--panel);border-radius:14px;padding:14px}.pc svg{width:100%;max-width:240px;height:auto;display:block;margin-bottom:6px}.pc b{display:block;font-size:17px}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Volémie en dialyse : ce que voit la machine pendant l'UF</h1>
+<p class="sub">Une UF franche au début crée une légère hémoconcentration et retire l'eau en excès des vaisseaux : c'est ce qui attire l'eau des tissus (refilling). On reste ensuite proche de la physiologie du patient, et on finit par une UF douce quand les tissus ont moins à rendre. Le capteur voit les globules se serrer : le volume sanguin relatif (VSR, 100 % au branchement) baisse.</p>
+
+<div class="cases" id="cases">
+ <button data-c="ideal">Cas 1 · La séance idéale<small>cible 82 % pour 3 L</small></button>
+ <button data-c="nonref">Cas 2 · Il ne refille pas<small>diabétique, albumine basse</small></button>
+ <button data-c="bride">Cas 3 · L'hémocontrôle pour perdre plus<small>très hémodilué : cible atteinte, objectif non</small></button>
+ <button data-c="sec">Cas 4 · Âgé, BPCO, hypertendu<small>UF passée de 0,5 à 1,5 L : syncope à VSR haut</small></button>
+ <button data-c="libre" aria-pressed="true">Mode libre<small>réglez tout vous-même</small></button>
+</div>
+<div class="brief" id="brief"></div>
+
+<div class="dock">
+ <div class="play">
+  <button class="main" id="bPlay">▶ Lancer</button>
+  <button id="bBack" title="Revenir en arrière">⏪ Reculer</button>
+  <button id="bSkip" title="Passer à la suite (flèche droite)">⏩ Passer</button>
+  <button id="bReset">Recommencer</button>
+  <div class="seg" id="lect"><button data-v="auto" aria-pressed="true">Lecture automatique</button><button data-v="pas">Phase par phase</button></div>
+  <span class="hint" id="spLab">Vitesse</span>
+  <div class="seg" id="speed"><button data-v="2">×1</button><button data-v="4" aria-pressed="true">×2</button><button data-v="8">×4</button></div>
+ </div>
+ <div class="tb" id="tb" title="Cliquez pour revenir à ce moment"></div>
+ <div class="tbl"><span>Temps de séance · clic sur la barre : revenir à ce moment · clavier : ← reculer, → suite, espace pause</span><b id="tbT">0 h 00 / 4 h 00</b></div>
+</div>
+<div class="caption" id="cap" hidden><span class="tag" id="capTag">Pause</span><span id="capTx"></span></div>
+
+<div class="top">
+ <div class="card">
+  <h2>Ce qui se passe dans le patient</h2>
+  <svg id="schema" viewBox="0 0 780 420" role="img" aria-label="Schéma tissus, refilling, vaisseau, capteur, rein artificiel, volume d'UF"></svg>
+ </div>
+ <div class="card">
+  <h2>Écran du générateur</h2>
+  <div class="fig"><svg id="gRbv"></svg></div>
+  <div class="fig small"><svg id="gPa"></svg></div>
+ </div>
+</div>
+
+<div class="stats">
+ <div class="st"><span>UF horaire</span><b id="sQ">0 mL/h</b></div>
+ <div class="st"><span>Refilling</span><b id="sRf">0 mL/h</b></div>
+ <div class="st"><span>Volume d'UF</span><b id="sUF">0,0 L</b></div>
+ <div class="st" id="cR"><span>VSR</span><b id="sR">100 %</b></div>
+ <div class="st"><span>Pente</span><b id="sS">–</b></div>
+ <div class="st" id="cP"><span>PA · FC</span><b id="sP">140/77 · 75</b></div>
+</div>
+<p class="msg" id="msg" aria-live="polite"></p>
+
+<div class="ctl">
+ <div class="card">
+  <h2>Ce qu'on donne à la machine</h2>
+  <label>Perte de poids prescrite <output id="oUF"></output></label>
+  <input type="range" id="iUF" min="0.5" max="5" step="0.1">
+  <label>Durée de séance <output id="oD"></output></label>
+  <input type="range" id="iD" min="180" max="300" step="30">
+  <label>Mode</label>
+  <div class="seg" id="mode"><button data-v="man">UF fixe</button><button data-v="auto">Régulation auto (BVM / hémocontrôle)</button></div>
+  <label>Cible VSR de fin de séance <output id="oL"></output></label>
+  <input type="range" id="iL" min="75" max="98" step="1">
+  <p class="hint">En auto, la machine suit une courbe prévue du branchement jusqu'à la cible : UF forte au début, douce à la fin. Elle adapte l'UF horaire (0 à 1,5 L/h) selon le refilling.</p>
+ </div>
+ <div class="card secret">
+  <h2>Ce que la machine ne sait pas</h2>
+  <label>Surcharge réelle du patient <output id="oS"></output></label>
+  <input type="range" id="iS" min="0" max="5" step="0.1">
+  <label>Capacité de refilling</label>
+  <div class="seg" id="ref"><button data-v="0.12">Très bonne</button><button data-v="0.06">Bonne</button><button data-v="0.02">Moyenne</button><button data-v="0.010">Faible</button></div>
+  <label>Réserve du patient <output id="oC"></output></label>
+  <input type="range" id="iC" min="0" max="14" step="1">
+  <p class="hint">Baisse de volume sanguin tolérée sous son volume normal. Faible chez le sujet âgé, cardiaque, dysautonome.</p>
+  <label>PA systolique au branchement <output id="oP"></output></label>
+  <input type="range" id="iP" min="100" max="190" step="5">
+  <label>Tachycardie de compensation</label>
+  <div class="seg" id="fcc"><button data-v="1">Normale</button><button data-v="0.25">Faible (âgé, bêtabloquant)</button></div>
+ </div>
+ <div class="card">
+  <h2>Pendant la séance</h2>
+  <div class="seg">
+   <button id="eStop" aria-pressed="false">Arrêt de l'UF</button>
+   <button id="eTrend" aria-pressed="false">Trendelenburg</button>
+   <button id="eBolus">Bolus 200 mL</button>
+   <button id="eSit" aria-pressed="false">Patient assis</button>
+   <button id="eMeal" aria-pressed="false">Repas</button>
+   <button id="eVaso" aria-pressed="false">Vasoplégie (sepsis, anaphylaxie)</button>
+  </div>
+  <p class="hint">Assis : du sang reste dans les jambes, la courbe baisse sans UF supplémentaire. Repas, vasoplégie : la PA chute sans que la courbe bouge.</p>
+ </div>
+</div>
+</div>
+
+<div class="band">
+<h2 style="font-size:24px;margin:0 0 10px">Les biais et les limites à retenir</h2>
+<ul class="limits">
+ <li><b>Une mesure relative</b>Le VSR compare au branchement. Il ne dit pas si le patient est arrivé en surcharge ou déjà sec.</li>
+ <li><b>Un VSR haut ne veut pas dire « sans risque »</b>Un patient âgé ou sec part d'un volume normal : quelques % suffisent pour la syncope, et l'HTA de départ rassure à tort.</li>
+ <li><b>L'auto ne fait pas perdre plus</b>Il suit une cible. Si la cible vient de séances à petite perte, il bride la vraie surcharge.</li>
+ <li><b>La cible dépend de la perte prévue</b>Le ΔVSR critique se construit patient par patient, en fonction de la perte de poids (AFIDTN, Hémoscan/Hémocontrol).</li>
+ <li><b>Une pente propre à chaque patient</b>On compare la pente (% de VSR perdu par litre d'UF) à celle de ses séances habituelles.</li>
+ <li><b>Ce qui fausse la courbe</b>Bolus, perfusion, posture assise ; et repas, anaphylaxie, sepsis font chuter la PA sans bouger la courbe.</li>
+</ul>
+<h2 style="font-size:24px;margin:26px 0 6px">Les profils patients (étude AFIDTN, Hémoscan / Hémocontrol)</h2>
+<p class="sub">Pour chaque patient, on relève la baisse du volume plasmatique (ΔVP) en fin de séance, ou au premier épisode d'hypotension, et on la met en face de la perte de poids totale (PPT). Trois profils apparaissent.</p>
+<div class="prof">
+ <div class="pc"><svg viewBox="0 0 160 100"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><line x1="25" y1="78" x2="145" y2="18" stroke="var(--blood)" stroke-width="3"/><circle cx="40" cy="72" r="4" fill="var(--ink)"/><circle cx="62" cy="58" r="4" fill="var(--ink)"/><circle cx="85" cy="50" r="4" fill="var(--ink)"/><circle cx="108" cy="36" r="4" fill="var(--ink)"/><circle cx="130" cy="27" r="4" fill="var(--ink)"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
+  <b>35 % : une droite</b>Le ΔVP critique suit la perte de poids de façon régulière. On calcule la cible avec l'équation de la droite.</div>
+ <div class="pc"><svg viewBox="0 0 160 100"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><path d="M25 80 Q90 70 145 14" fill="none" stroke="var(--blood)" stroke-width="3"/><circle cx="45" cy="76" r="4" fill="var(--ink)"/><circle cx="70" cy="70" r="4" fill="var(--ink)"/><circle cx="95" cy="57" r="4" fill="var(--ink)"/><circle cx="118" cy="40" r="4" fill="var(--ink)"/><circle cx="138" cy="21" r="4" fill="var(--ink)"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
+  <b>40 % : une courbe</b>Le ΔVP s'accélère pour les grosses pertes. Une droite donnerait des cibles trop basses pour les PPT élevées.</div>
+ <div class="pc"><svg viewBox="0 0 160 100"><line x1="20" y1="85" x2="150" y2="85" stroke="var(--line)" stroke-width="2"/><line x1="20" y1="85" x2="20" y2="8" stroke="var(--line)" stroke-width="2"/><circle cx="40" cy="40" r="4" fill="var(--ink)"/><circle cx="58" cy="70" r="4" fill="var(--ink)"/><circle cx="80" cy="30" r="4" fill="var(--ink)"/><circle cx="96" cy="62" r="4" fill="var(--ink)"/><circle cx="118" cy="45" r="4" fill="var(--ink)"/><circle cx="135" cy="66" r="4" fill="var(--ink)"/><line x1="25" y1="52" x2="145" y2="52" stroke="var(--blood)" stroke-width="3" stroke-dasharray="6 5"/><text x="150" y="98" text-anchor="end" font-size="10" fill="var(--mut)">PPT</text><text x="24" y="12" font-size="10" fill="var(--mut)">ΔVP</text></svg>
+  <b>25 % : pas de lien</b>La même perte donne des ΔVP différents. On prend la moyenne des rapports ΔVP / PPT observés.</div>
+</div>
+<ul class="limits" style="margin-top:14px">
+ <li><b>En mode manuel</b>À chaque alarme, baisser la cible de 2 % si l'hémodynamique est stable. Si elle ne l'est pas : arrêt de l'UF 15 minutes et perte prescrite réduite de 10 %.</li>
+ <li><b>En rétro-contrôle</b>Courbe « en avance » (forte surcharge) : cible +2 % et perte +10 %. Courbe « en retard » (faible surcharge) : cible −2 % et perte −10 %. Répété sur plusieurs séances, cela fait évoluer le poids sec.</li>
+ <li><b>Un outil qui s'apprend</b>Le profil devient fiable avec le nombre de séances, surtout des séances à forte perte de poids.</li>
+ <li><b>Des non-répondeurs</b>Chez un patient de l'étude, aucune amélioration : 2 à 3 hypotensions par séance ou plus. La machine ne remplace pas la clinique.</li>
+</ul>
+<p class="hint" style="margin-top:14px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Le fonctionnement exact de la régulation dépend du générateur.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>v.toFixed(d).replace('.',',');
+const BVN=5000,H0=0.33,SHARE=0.35,QMAX=25; // volume sanguin normal, Ht, part vasculaire de la surcharge, UF max 1,5 L/h (en mL/min)
+const SCRIPTS={
+ ideal:[
+  {to:0,say:'Mme G. arrive avec 3 L de trop, dont environ 1 L dans les vaisseaux. Cible : VSR 82 % pour 3 L.',hold:4},
+  {to:40,v:8,say:'UF forte au début : on retire l\'eau en excès des vaisseaux. Le sang se concentre un peu, et c\'est ce qui attire l\'eau des tissus : le refilling monte.',hold:5},
+  {to:150,v:28,say:'Le refilling varie (position, digestion…) : la machine suit sa courbe prévue et adapte l\'UF horaire en permanence.',hold:5},
+  {to:'end',v:35,pre:'UF douce en fin de séance, quand les tissus ont moins à rendre.',say:()=>'UF douce en fin de séance, quand les tissus ont moins à rendre. Fin : '+nf(S.uf/1000)+' L, VSR '+nf(vsr(),0)+' %, PA stable.',hold:5}],
+ nonref:[
+  {to:0,say:'M. D. : même surcharge, même prescription, en UF fixe. Mais il est diabétique, albumine basse : ses tissus rendent mal l\'eau.',hold:4},
+  {to:30,v:8,say:'Le refilling reste bas alors que l\'UF tourne à plein : le VSR chute vite et le réservoir des tissus reste plein.',hold:5},
+  {to:'sync',v:10,pre:'Le VSR continue de chuter : le sang se vide plus vite que le refilling…',say:()=>'Syncope à VSR '+nf(S.syncVsr,0)+' % après '+nf(S.uf/1000)+' L ! Le sang s\'est vidé plus vite que le refilling.',hold:5},
+  {act:'rescue',to:'+25',v:6,say:'Arrêt UF, Trendelenburg, bolus : le refilling continue, le VSR remonte, la PA revient.',hold:4}],
+ bride:[
+  {to:0,say:'M. R. arrive très hémodilué : sur 4,5 L de surcharge, environ 1,3 L sont dans les vaisseaux. Le sang dilué attire mal l\'eau des tissus (albumine basse). Cible VSR 82 %, 4 L prescrits.',hold:6},
+  {to:45,v:8,say:'Le refilling est faible : le VSR descend vite vers la cible. La machine suit sa courbe et baisse déjà l\'UF horaire.',hold:4.5},
+  {to:150,v:30,pre:'La cible approche : la machine ralentit l\'UF. Regardez ce qui reste dans les tissus et dans les vaisseaux.',say:()=>'VSR à '+nf(vsr(),0)+' % : la cible approche, la machine ralentit l\'UF. Les vaisseaux sont presque revenus à la normale (+'+nf((bv()-BVN)/1000,1)+' L), mais les tissus gardent encore '+nf(Math.max(0,S.is)/1000,1)+' L d\'eau.',hold:5.5},
+  {to:'end',v:40,pre:'Fin de séance : l\'UF reste bridée par la cible.',say:()=>'Fin : '+nf(S.uf/1000)+' L sur 4 L. VSR 82 % atteint, PA parfaite, mais il repart en surcharge : '+nf(Math.max(0,S.is)/1000,1)+' L dans les tissus et +'+nf((bv()-BVN)/1000,2)+' L dans les vaisseaux. Risque d\'OAP. L\'hémocontrôle ne fait pas perdre plus.',hold:6}],
+ sec:[
+  {to:0,say:'M. B., 82 ans, BPCO, bêtabloqué. Il n\'a pris que 0,5 L : on programme 0,5 L. PA 170, il tousse ; BNP 500 en baisse.',hold:6},
+  {to:25,v:5,say:'Début de séance : 0,5 L programmés, l\'UF horaire est faible. Le VSR bouge à peine, la PA reste à 170.',hold:5},
+  {act:'doc',to:'sync',v:10,pre:'Visite du médecin : il voit la PA à 170 et la toux, pense surcharge et passe l\'UF de 0,5 à 1,5 L. L\'UF horaire est multipliée… regardez le VSR.',say:()=>'Syncope à VSR '+nf(S.syncVsr,0)+' % après '+nf(S.uf/1000)+' L ! Il n\'avait pas d\'eau en excès dans les vaisseaux, pas de réserve, pas de tachycardie (âge, bêtabloquant). L\'HTA et la toux n\'étaient pas une surcharge.',hold:7},
+  {act:'rescue',to:'+20',v:5,say:'Urgence : arrêt UF, Trendelenburg, remplissage, appel médecin. Dans le cas réel, ce patient a dû être massé.',hold:5}]
+};
+const CASES={
+ ideal:{t:'Cas 1 · La séance idéale',d:'Mme G., 3 L de prise de poids, bien tolérée d\'habitude. Mesures calibrées sur ses séances : cible VSR 82 % pour 3 L. Régulation auto.',
+  p:{uf:3,dur:240,mode:'auto',lim:82,sur:3,k:0.06,res:6,pas0:150,fc0:78,fcc:1,vary:1}},
+ nonref:{t:'Cas 2 · Le patient qui ne refille pas',d:'M. D., diabétique, albumine basse. Même prise de poids, même prescription, en UF fixe.',
+  p:{uf:3,dur:240,mode:'man',lim:82,sur:3,k:0.010,res:4,pas0:145,fc0:82,fcc:1,vary:0}},
+ bride:{t:'Cas 3 · L\'hémocontrôle « pour perdre plus » chez un patient très surchargé',d:'M. R., 4,5 L de surcharge réelle, œdèmes, albumine basse. Très hémodilué : une grosse part de sa surcharge est dans les vaisseaux. On met l\'hémocontrôle avec la même cible que tout le monde, VSR 82 %, et on prescrit 4 L.',
+  p:{uf:4,dur:240,mode:'auto',lim:82,sur:4.5,k:0.015,res:10,pas0:155,fc0:80,fcc:1,vary:0,share:0.285}},
+ sec:{t:'Cas 4 · Âgé, BPCO, hypertendu : syncope à VSR haut',d:'M. B., 82 ans, BPCO, bêtabloqué. Il n\'a pris que 0,5 L : on programme 0,5 L. PA 170 au branchement, il tousse ; BNP 500, en baisse. Le médecin passe en début de séance.',
+  p:{uf:0.5,dur:240,mode:'man',lim:88,sur:0.5,k:0.12,res:0,pas0:170,fc0:62,fcc:0.25,vary:0,share:0.1,docUf:1.5}},
+ libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance.',
+  p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0}}
+};
+let cas='libre';
+const P={speed:4,...CASES.libre.p};
+let S,hist,run=false,last=0,acc=0,sc=null,snaps=[],pas=false;
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
+const dots=Array.from({length:100},()=>({x:rnd(),y:rnd()}));
+const SH=()=>P.share||SHARE;
+const BV0=()=>BVN+SH()*P.sur*1000;
+// courbe VSR prévue (mode auto) : descente franche au début, douce à la fin
+const TAU=0.3,refAt=t=>{const x=Math.min(1,Math.max(0,t/P.dur));return 100-(100-P.lim)*(1-Math.exp(-x/TAU))/(1-Math.exp(-1/TAU))};
+function reset(){
+ const bv0=BV0();
+ S={ufT:P.uf,t:0,rbc:bv0*H0,pv:bv0*(1-H0),bv0,is:P.sur*1000*(1-SH()),uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,snapK:-1};
+ hist=[];snaps=[];run=false;sc=null;$('cap').hidden=true;$('bPlay').textContent='▶ Lancer';
+ syncToggles();setMsg('','');snap();render();
+}
+const bv=()=>S.pv+S.rbc;
+const vsr=()=>bv()/S.bv0*100;
+const tolVsr=()=>BVN*(1-P.res/100)/S.bv0*100;
+function step(dt){
+ if(S.done)return;
+ const k2=Math.floor(S.t/2);if(k2!==S.snapK){S.snapK=k2;saveSnap(false)}
+ if(P.docAt!==undefined&&!S.doc&&S.t>=P.docAt){S.doc=true;S.ufT=P.docUf}
+ const target=S.ufT*1000,remain=Math.max(0,target-S.uf),r=vsr(),tl=Math.max(1,P.dur-S.t);
+ let q=0;
+ if(!S.stop&&remain>0&&S.t<P.dur){
+  if(P.mode==='man')q=remain/tl;
+  else{const ref=refAt(S.t),dref=refAt(S.t+1)-ref;q=Math.max(0,S.qref/60)+(-dref+0.2*(r-ref))*S.bv0/100;}
+  q=Math.max(0,Math.min(QMAX,q,remain/dt));
+ }
+ const E=(bv()-BVN)+S.is, bveq=BVN+SH()*E-(S.sit?300:0);
+ let k=P.k*(1+P.vary*(0.35*Math.sin(S.t/22)+0.2*Math.sin(S.t/7.3+1)));
+ if(S.is<=0)k*=0.3;
+ const qr=k*(bveq-bv());
+ S.pv+=(qr-q)*dt;S.is-=qr*dt;S.uf+=q*dt;S.t+=dt;S.quf=q*60;S.qref=qr*60;
+ const eff=bv()+(S.trend?250:0);
+ const d=(BVN-eff)/BVN*100, x=d-P.res;
+ const drop=x<-3?0:(x+3)**1.5*(P.steep||9);
+ const pas=Math.max(55,P.pas0-drop-(S.meal?18:0)-(S.vaso?45:0));
+ S.pas+=(pas-S.pas)*Math.min(1,dt*0.5);
+ let fc=P.fc0+Math.min(35,Math.max(0,x+4)*7)*P.fcc+(S.vaso?20*P.fcc:0);
+ if(S.pas<80)fc=46;
+ S.fc+=(fc-S.fc)*Math.min(1,dt*0.6);
+ if(S.pas<S.minPas)S.minPas=S.pas;
+ if(S.pas<80&&S.syncVsr===null)S.syncVsr=vsr();
+ if(S.t>=P.dur){S.done=true;S.quf=0;S.qref=0;if(!sc){run=false;$('bPlay').textContent='▶ Nouvelle séance';}}
+}
+function snap(){hist.push({t:S.t,r:vsr(),p:S.pas})}
+function saveSnap(isStep){snaps.push({t:S.t,S:{...S},h:hist.length,sc:sc?{...sc}:null,step:isStep})}
+function restore(sn){S={...sn.S};hist.length=sn.h;sc=sn.sc?{...sn.sc}:null;snaps=snaps.filter(x=>x.t<sn.t||x===sn);
+ run=false;$('bPlay').textContent='▶ Reprendre';syncToggles();
+ if(sc&&sc.phase==='hold'){sc.done=false;caption(sc.cap,'Phase '+(sc.i+1)+'/'+SCRIPTS[cas].length+' · en pause')}
+ else caption('Retour à '+fmtT(S.t)+'. Appuyez sur Reprendre.','Retour');render()}
+function syncToggles(){const m={eStop:'stop',eSit:'sit',eMeal:'meal',eVaso:'vaso',eTrend:'trend'};for(const id in m)$(id).setAttribute('aria-pressed',!!S[m[id]])}
+function fmtT(m){const h=Math.floor(m/60),mm=Math.floor(m%60);return h+' h '+String(mm).padStart(2,'0')}
+function slope(){return S.uf>200?(vsr()-100)/(S.uf/1000):null}
+const pad=()=>Math.round(S.pas*0.55);
+function setMsg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+c}
+function status(){
+ const r=vsr();
+ if(S.done){const got=S.uf/1000,ok=got>=S.ufT-0.05;return setMsg(ok?'Fin de séance : '+nf(got)+' L retirés, VSR '+nf(r,0)+' %.':'Fin : seulement '+nf(got)+' L retirés sur '+nf(S.ufT)+' L prescrits.',S.minPas<90?'warn':ok?'good':'warn')}
+ if(S.pas<80)return setMsg('URGENCE : syncope. PA '+Math.round(S.pas)+'/'+pad()+', FC '+Math.round(S.fc)+'. Arrêt UF, Trendelenburg, bolus, appel médecin.','bad');
+ if(S.pas<90)return setMsg('Malaise : PA '+Math.round(S.pas)+'/'+pad()+', VSR '+nf(r,0)+' %. Arrêt UF, Trendelenburg, bolus si besoin (diapo 10).','bad');
+ if(S.pas<100)return setMsg('Signes d\'alerte : bâillements, crampes, nausées… PA '+Math.round(S.pas)+'/'+pad()+'.','warn');
+ if((S.vaso||S.meal)&&r>tolVsr()+4)return setMsg('La PA baisse alors que la courbe est rassurante : ce n\'est pas un problème de volume.','warn');
+ if(P.mode==='auto'&&!S.stop&&S.t>0)return setMsg('Régulation auto : la machine suit la courbe prévue vers '+P.lim+' % et règle l\'UF à '+Math.round(S.quf)+' mL/h.','good');
+ if(S.stop)return setMsg('UF arrêtée : le refilling continue, le VSR remonte.','good');
+ setMsg('','');
+}
+function arrow(xa,ya,xb,yb,w){if(w<0.6)return'';const L=Math.hypot(xb-xa,yb-ya),ux=(xb-xa)/L,uy=(yb-ya)/L,hl=13,hw=Math.max(8,w*0.8+5),xs=xb-ux*hl,ys=yb-uy*hl;
+ return `<line x1="${xa}" y1="${ya}" x2="${xs}" y2="${ys}" stroke="var(--water)" stroke-width="${w.toFixed(1)}"/><path d="M${xs-uy*hw} ${ys+ux*hw}L${xb} ${yb}L${xs+uy*hw} ${ys-ux*hw}z" fill="var(--water)"/>`}
+function tank(x,y,w,h,L,max,title,col,extra=''){
+ const f=Math.max(0,Math.min(1,L/max));let g='';
+ for(let l=1;l<=max;l++){const yy=y+h-l/max*h;g+=`<line x1="${x+w-14}" x2="${x+w}" y1="${yy}" y2="${yy}" stroke="var(--mut)"/><text x="${x+w-18}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--mut)">${l} L</text>`}
+ return `<path d="M${x} ${y} L${x} ${y+h-12} Q${x} ${y+h} ${x+12} ${y+h} L${x+w-12} ${y+h} Q${x+w} ${y+h} ${x+w} ${y+h-12} L${x+w} ${y}" fill="none" stroke="var(--ink)" stroke-width="2"/>
+ <rect x="${x+2}" y="${y+h-f*h}" width="${w-4}" height="${f*h}" rx="9" fill="${col}" opacity=".75"/>${g}${extra}
+ <text x="${x+w/2}" y="${y+h+24}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--water)">${nf(L)} L</text>
+ <text x="${x+w/2}" y="${y+h+42}" text-anchor="middle" font-size="13" fill="var(--mut)">${title}</text>`}
+// jauge de débit 0 → 1,5 L/h (rein ou refilling)
+function rate(x,y,w,h,mlh,lab,fibres){
+ const f=Math.max(0,Math.min(1,mlh/1500));let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(16,w/3)}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+ <clipPath id="c${x}"><rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" rx="${Math.min(14,w/3)}"/></clipPath>
+ <rect clip-path="url(#c${x})" x="${x}" y="${y+h-f*h}" width="${w}" height="${f*h}" fill="var(--water)" opacity=".8"/>`;
+ if(fibres)for(let i=1;i<5;i++)s+=`<line x1="${x+i*w/5}" y1="${y+10}" x2="${x+i*w/5}" y2="${y+h-10}" stroke="var(--line)" stroke-width="2" opacity=".7"/>`;
+ s+=`<text x="${x+w+5}" y="${y+5}" font-size="11" fill="var(--mut)">1,5 L/h</text><text x="${x+w+5}" y="${y+h}" font-size="11" fill="var(--mut)">0</text>
+ <text x="${x+w/2}" y="${y+h+22}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--water)">${Math.round(Math.max(0,mlh))} mL/h</text>
+ <text x="${x+w/2}" y="${y+h+39}" text-anchor="middle" font-size="13" fill="var(--mut)">${lab}</text>`;return s}
+function nGlob(r){return Math.round(10+Math.max(0,Math.min(1,(100-r)/30))*90)}
+function schema(){
+ const r=vsr(),ratio=r/100;
+ const cy=110,x0=232,x1=470,mx=(x0+x1)/2,tubeH=Math.max(70,150*(1-1.6*(1-ratio)));
+ const qr=Math.max(0,S.qref),qf=S.quf,back=Math.max(0,-S.qref);
+ const t=performance.now()/1000,n=nGlob(r);
+ let d='';for(let i=0;i<n;i++){const o=dots[i];const x=x0+18+((o.x+t*0.05*(run?1:0))%1)*(x1-x0-36);const y=cy+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--blood)"/>`}
+ const vx=(bv()-BVN)/1000,bw=170,bx=mx-bw/2,by=330,zero=bx+bw*0.45,sc2=bw*0.55/1.6,vw=Math.max(-0.7,Math.min(1.6,vx))*sc2;
+ const isL=Math.max(0,S.is)/1000,urg=S.pas<80,pcol=S.pas<90?'var(--blood)':S.pas<100?'var(--warn)':'var(--ink)';
+ const tr=hist.length>8?S.pas-hist[hist.length-8].p:0,arr=tr<-3?'↘':tr>3?'↗':'→';
+ $('schema').innerHTML=`
+ <text x="62" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Tissus</text>
+ ${tank(10,44,104,230,isL,5,'en excès, tissus','var(--water)')}
+ <text x="160" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Refilling</text>
+ ${rate(140,160,40,120,qr,'refilling',false)}
+ ${arrow(116,cy,x0-4,cy,Math.min(24,qr/45))}
+ ${arrow(x0-4,cy+36,116,cy+36,Math.min(18,back/45))}
+ <text x="${mx}" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Vaisseaux</text>
+ <rect x="${x0}" y="${cy-tubeH/2}" width="${x1-x0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="2"/>
+ ${d}
+ <line x1="${mx}" y1="${cy+tubeH/2}" x2="${mx}" y2="196" stroke="var(--ink)" stroke-width="2"/>
+ <rect x="${mx-38}" y="196" width="76" height="16" rx="4" fill="var(--ink)"/>
+ <text x="${mx}" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
+ <text x="${mx}" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${n} globules vus</text>
+ <text x="${mx}" y="282" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
+ <text x="${mx}" y="${by-10}" text-anchor="middle" font-size="13" fill="var(--ink)">eau en excès dans les vaisseaux</text>
+ <rect x="${bx}" y="${by}" width="${bw}" height="22" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/>
+ <rect x="${vw>=0?zero:zero+vw}" y="${by+2}" width="${Math.abs(vw)}" height="18" rx="4" fill="${vw>=0?'var(--water)':'var(--blood)'}" opacity=".8"/>
+ <line x1="${zero}" x2="${zero}" y1="${by-4}" y2="${by+26}" stroke="var(--ink)" stroke-width="2"/>
+ <text x="${mx}" y="${by+46}" text-anchor="middle" font-size="18" font-weight="700" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx<0?'déficit ':''}${vx>=0?'+':''}${nf(vx,2)} L</text>
+ ${S.sit?`<text x="${mx}" y="${by+66}" text-anchor="middle" font-size="13" fill="var(--warn)">assis : 0,3 L stagnent dans les jambes</text>`:''}
+ <text x="550" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Rein</text>
+ ${arrow(x1+2,cy,522,cy,Math.min(24,qf/45))}
+ ${rate(526,50,48,150,qf,'UF horaire',true)}
+ ${qf>20?arrow(596,160,656,160,Math.min(12,qf/70)):''}
+ <text x="712" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Volume d'UF</text>
+ ${tank(660,44,104,230,S.uf/1000,5,'volume d\'UF','var(--water)',`<line x1="654" x2="770" y1="${274-S.ufT/5*230}" y2="${274-S.ufT/5*230}" stroke="var(--blood)" stroke-width="2" stroke-dasharray="5 4"/><text x="650" y="${278-S.ufT/5*230}" text-anchor="end" font-size="12" font-weight="700" fill="var(--blood)">objectif</text>`)}
+ <g class="${urg?'urg':''}">
+  ${urg?`<rect x="626" y="332" width="150" height="80" rx="12" fill="var(--blood)"/>`:''}
+  <text x="712" y="352" text-anchor="middle" font-size="13" fill="${urg?'#fff':'var(--mut)'}">${urg?'URGENCE':'PA · FC'}</text>
+  <text x="712" y="380" text-anchor="middle" font-size="24" font-weight="700" fill="${urg?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
+  <text x="712" y="402" text-anchor="middle" font-size="15" font-weight="700" fill="${urg?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
+ </g>`;
+ const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
+ $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
+}
+function chart(svg,key,ymin,ymax,ticks,lines,unit){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const L=48,R=12,T=10,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+ let g='';
+ for(const v of ticks)g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}${unit}</text>`;
+ for(let h=0;h<=P.dur;h+=60)g+=`<text x="${sx(h)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${h/60} h</text>`;
+ for(const l of lines){if(l.pts){g+=`<polyline points="${l.pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 5"/>`+(W>420?`<text x="${W-R-4}" y="${sy(l.pts[l.pts.length-1][1])+18}" text-anchor="end" font-size="12" fill="${l.c}">${l.t}</text>`:'');continue}
+  if(l.v<ymin||l.v>ymax)continue;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-width="2" stroke-dasharray="6 5"/>`+(W>420?`<text x="${l.left?L+6:W-R-4}" y="${sy(l.v)+(l.below?16:-6)}" text-anchor="${l.left?'start':'end'}" font-size="12" fill="${l.c}">${l.t}</text>`:'')}
+ const pts=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
+ g+=`<polyline points="${pts}" fill="none" stroke="${key==='r'?'var(--blood)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
+ svg.innerHTML=g;
+}
+function render(){
+ schema();
+ const tv=tolVsr(),lines=[];
+ if(P.mode==='auto'){const pts=[];for(let m=0;m<=P.dur;m+=5)pts.push([m,refAt(m)]);lines.push({pts,c:'var(--ink)',t:'courbe prévue → cible '+P.lim+' %'})}
+ lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
+ chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %');
+ chart($('gPa'),'p',50,190,[60,100,140,180],[{v:80,c:'var(--blood)',t:'80 mmHg : urgence'}],'');
+ const r=vsr(),sl=slope(),urg=S.pas<80;
+ $('sQ').textContent=Math.round(S.quf)+' mL/h';$('sRf').textContent=Math.round(Math.max(0,S.qref))+' mL/h';$('sUF').textContent=nf(S.uf/1000)+' / '+nf(S.ufT)+' L';
+ $('sR').textContent=nf(r,1)+' %';$('sP').textContent=Math.round(S.pas)+'/'+pad()+' · '+Math.round(S.fc);
+ $('sS').textContent=sl===null?'–':nf(sl,1)+' %/L';
+ $('cR').classList.toggle('alert',r<tv);
+ $('cP').classList.toggle('alert',S.pas<95&&!urg);$('cP').classList.toggle('urg',urg);
+ status();
+}
+// ---------- scénarios
+function caption(t,tag){$('capTx').textContent=t;$('capTag').textContent=tag;$('cap').hidden=false}
+function reached(st){if(st.abs!==undefined)return S.t>=st.abs||S.done;return st.to===0||(typeof st.to==='number'&&S.t>=st.to)||(st.to==='sync'&&(S.syncVsr!==null||S.done))||(st.to==='end'&&S.done)}
+function rescue(){S.stop=true;S.trend=true;S.pv+=200;S.uf-=200;syncToggles()}
+function script(dt){
+ const steps=SCRIPTS[cas];
+ if(sc.phase==='next'){sc.i++;
+  if(sc.i>=steps.length){sc.done=true;run=false;$('capTag').textContent='Fin';$('bPlay').textContent='▶ Rejouer le cas';return}
+  const st=steps[sc.i];if(st.act==='rescue')rescue();if(st.act==='doc'){S.ufT=P.docUf;S.doc=true}
+  delete st.abs;if(typeof st.to==='string'&&st.to[0]==='+')st.abs=S.t+ +st.to.slice(1);
+  sc.abs=st.abs;sc.phase='run';
+  caption(st.pre||(typeof st.say==='function'?'…':st.say),'Phase '+(sc.i+1)+'/'+steps.length);}
+ const st=steps[sc.i];if(sc.abs!==undefined)st.abs=sc.abs;else delete st.abs;
+ if(sc.phase==='run'){
+  let budget=dt*(st.v||0);
+  while(!reached(st)&&budget>0){step(0.25);budget-=0.25;if(Math.round(S.t*4)%2===0)snap()}
+  if(reached(st)){sc.phase='hold';sc.left=Math.max(2,st.hold-1.5);sc.cap=typeof st.say==='function'?st.say():st.say;caption(sc.cap,'Phase '+(sc.i+1)+'/'+steps.length+(pas?' · ⏩ pour continuer':''));saveSnap(true)}
+ }else if(sc.phase==='hold'){if(!pas)sc.left-=dt;if(sc.left<=0)sc.phase='next'}
+}
+function loop(ts){
+ const dt=Math.min(0.1,(ts-last)/1000);last=ts;
+ if(run){if(sc&&!sc.done)script(dt);else if(!sc){acc+=dt*P.speed;let n=0;while(acc>0.25&&n<200){step(0.25);acc-=0.25;n++;if(Math.round(S.t*4)%2===0)snap();if(!run)break}}}
+ render();requestAnimationFrame(loop);
+}
+// ---------- commandes
+$('bPlay').onclick=()=>{
+ if(cas!=='libre'&&(!sc||sc.done)){reset();sc={i:-1,phase:'next'}}else if(S.done&&!sc)reset();
+ run=!run;$('bPlay').textContent=run?'❚❚ Pause':'▶ Reprendre';
+ if(run&&$('capTag').textContent==='Retour')$('cap').hidden=true;
+};
+$('bSkip').onclick=()=>{if(sc&&!sc.done){if(!run){run=true;$('bPlay').textContent='❚❚ Pause'}if(sc.phase==='hold')sc.left=0;else{const st=SCRIPTS[cas][sc.i];st.v=st.v; while(!reached(st)&&!S.done){step(0.25);if(Math.round(S.t*4)%2===0)snap()}}}else{for(let i=0;i<120&&!S.done;i++){step(0.25);if(Math.round(S.t*4)%2===0)snap()}}render()};
+$('bBack').onclick=()=>{
+ if(sc){const stepSn=snaps.filter(x=>x.step);if(!stepSn.length)return;
+  const idx=Math.max(0,sc.i-1);
+  const sn=stepSn.filter(x=>x.sc.i<=idx).pop()||stepSn[0];restore(sn);return}
+ const sn=snaps.filter(x=>x.t<=S.t-30).pop()||snaps[0];if(sn)restore(sn);
+};
+$('tb').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*P.dur;if(t>=S.t)return;const sn=snaps.filter(x=>x.t<=t).pop()||snaps[0];if(sn)restore(sn)});
+const R={iUF:['oUF','uf',v=>nf(v)+' L'],iD:['oD','dur',v=>fmtT(v)],iL:['oL','lim',v=>v+' %'],iS:['oS','sur',v=>nf(v)+' L'],iC:['oC','res',v=>v+' %'],iP:['oP','pas0',v=>v+' mmHg']};
+function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).textContent=f(P[k])}
+ for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===P.mode);
+ for(const b of $('ref').children)b.setAttribute('aria-pressed',+b.dataset.v===P.k);
+ for(const b of $('fcc').children)b.setAttribute('aria-pressed',+b.dataset.v===P.fcc);
+ const scripted=cas!=='libre';$('speed').style.display=$('spLab').style.display=scripted?'none':'';$('lect').style.display=scripted?'':'none';}
+for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
+function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
+seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);
+seg('cases',v=>loadCase(v));
+seg('lect',v=>{pas=v==='pas';$('bSkip').textContent=pas?'⏩ Phase suivante':'⏩ Passer';if(sc&&sc.phase==='hold')$('capTag').textContent='Phase '+(sc.i+1)+'/'+SCRIPTS[cas].length+(pas?' · ⏩ pour continuer':'')});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
+ if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
+function loadCase(c){cas=c;delete P.docAt;delete P.docUf;Object.assign(P,{steep:9,vary:0,share:SHARE},CASES[c].p);$('brief').innerHTML='<b></b><br><span></span>';$('brief').querySelector('b').textContent=CASES[c].t;$('brief').querySelector('span').textContent=CASES[c].d;syncUI();reset()}
+function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
+tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
+$('eSit').onclick=()=>{S.sit=!S.sit;S.pv+=S.sit?-300:300;$('eSit').setAttribute('aria-pressed',S.sit)};
+$('eBolus').onclick=()=>{S.pv+=200;S.uf-=200};
+window.simCase=(c,ov)=>{loadCase(c);if(ov){Object.assign(P,ov);reset()}const out=[];let sync=null,maxQ=0;while(!S.done){step(0.25);maxQ=Math.max(maxQ,S.quf);if(Math.round(S.t*4)%120===0)out.push([Math.round(S.t),+vsr().toFixed(1),Math.round(S.pas),Math.round(S.quf),Math.round(S.qref),+(S.uf/1000).toFixed(2)]);if(S.syncVsr!==null&&!sync)sync=[Math.round(S.t),+S.syncVsr.toFixed(1),+(S.uf/1000).toFixed(2)]}
+ const res={c,tol:+tolVsr().toFixed(1),end:[+vsr().toFixed(1),+(S.uf/1000).toFixed(2),Math.round(S.minPas)],maxQ:Math.round(maxQ),slope:+slope().toFixed(1),sync,trace:out};loadCase('libre');return res};
+loadCase('libre');requestAnimationFrame(t=>{last=t;loop(t)});
+}
+</script>
+</body>
+</html>

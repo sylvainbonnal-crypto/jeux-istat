@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeu i-STAT dialyse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un jeu de formation, rapide et lisible au téléphone
+   IDEA: le ticket thermique de l'i-STAT qu'on tient en main, et une petite balance pour le reproduire
+   PICTURE: le ticket en grand, puis la balance d'aide
+   COLOUR and TYPE: blanc, encre bleu nuit, rouge = acide, bleu = base ; Atkinson Hyperlegible, ticket en mono
+   LAYOUT: une colonne : choix du ticket, ticket, aide repliable, diagnostic */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
+--line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);--paper:light-dark(#fffdf6,#1d2a33);
+--acid:light-dark(#d6452b,#ff7a5c);--acidbg:light-dark(#fde8e3,#3b1d17);--base:light-dark(#2563c9,#6fa8ff);--basebg:light-dark(#e1ebfb,#172a47);--ok:light-dark(#1f8a55,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:16px max(4vw,14px) 40px}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+button{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 10px}
+button:focus-visible{outline:3px solid var(--base);outline-offset:2px}
+.chips button{font-weight:700;font-size:18px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.ok::after{content:" ✓";color:var(--ok)}
+.tk{background:var(--paper);border:1px solid var(--line);border-radius:4px 4px 16px 16px;padding:14px 16px;box-shadow:0 2px 0 var(--line)}
+.tk h2{font-size:19px;margin:0 0 4px}.tk p{margin:0 0 8px;color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;font:500 17px/1.7 "IBM Plex Mono",ui-monospace,monospace}
+td:nth-child(2){text-align:right}td.nm{text-align:right;color:var(--mut);font-size:13px;padding-left:10px;white-space:nowrap}tr.nh td{font-size:12px;color:var(--mut);line-height:1.2}tr+tr td{border-top:1px dashed var(--line)}
+.hi{color:var(--acid)}.lo{color:var(--base)}
+details{background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:14px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.sl{margin-top:12px}.sl label{display:block;font-weight:700;font-size:15px}.sl output{float:right;font-variant-numeric:tabular-nums}
+.sl input{width:100%;height:36px}#sC{accent-color:var(--acid)}#sB{accent-color:var(--base)}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);line-height:1.25}.ends span:last-child{text-align:right}
+.seg{display:flex;gap:6px;margin:4px 0}.seg button{flex:1;font-size:15px;padding:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#sF{accent-color:var(--acid)}#sK{accent-color:#7b3fb3}
+.ex{font-size:14px;margin:6px 0 0;background:var(--bg);border-radius:8px;padding:6px 10px}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.live div{background:var(--bg);border-radius:8px;padding:4px 6px;text-align:center;font-size:12px;color:var(--mut)}.live b{display:block;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}.live .m b{color:var(--ok)}
+.lgi{font-size:14px;margin:8px 0 0;font-weight:700}
+.itp{font-weight:700;margin:10px 0 0;font-size:15px}
+#bal{width:100%;height:auto;display:block;margin-top:8px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;text-align:center}
+.cmp div{background:var(--bg);border-radius:10px;padding:6px}.cmp b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.cmp span{font-size:12px;color:var(--mut)}.cmp .m b{color:var(--ok)}
+.dx{display:grid;gap:8px;margin-top:10px}
+.dx button{text-align:left}.dx button.good{background:var(--ok);color:#fff;border-color:var(--ok)}.dx button.bad{background:var(--acidbg);border-color:var(--acid)}
+.fb{margin-top:10px;font-size:16px}.fb b{display:block}
+.score{margin-top:16px;font-weight:700;text-align:center}
+.hint{font-size:13px;color:var(--mut)}
+.rz{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 16px}.rz button[data-armed]{background:var(--acid);color:#fff;border-color:var(--acid)}
+</style>
+</head>
+<body>
+<main>
+<h1>Jeu i-STAT</h1>
+<p class="sub">4 patients dialysés, 4 tickets. Trouvez ce qui se passe. Besoin d'aide ? Retrouvez le ticket sur la balance avec les curseurs.</p>
+<div class="chips" id="chips"></div>
+<article class="tk" id="tk"></article>
+
+<details id="aide">
+ <summary>Aide : retrouver le ticket</summary>
+ <p class="hint" style="margin:6px 0 0">Trois curseurs pour retrouver les valeurs du ticket. Les cases passent au vert quand elles collent.</p>
+ <p class="lgi" id="lgi"></p>
+ <div class="sl"><label for="sF">1 · Fréquence respiratoire <output id="oF"></output></label>
+  <input type="range" id="sF" min="6" max="40" step="1" value="10">
+  <div class="ends"><span>FR basse : peu de CO₂ expiré, moins d'O₂ dans les alvéoles</span><span>FR haute : beaucoup de CO₂ expiré</span></div>
+  <div class="live" id="lvF"></div></div>
+ <div class="sl"><label for="sB">2 · Tampon bicarbonate <output id="oB"></output></label>
+  <input type="range" id="sB" min="6" max="30" step="0.5" value="27">
+  <div class="ends"><span>consommé par les acides</span><span>rechargé par la dialyse</span></div>
+  <p class="ex" id="exB"></p></div>
+ <div class="sl"><label for="sK">3 · Kaliémie <output id="oK"></output></label>
+  <input type="range" id="sK" min="3" max="8" step="0.1" value="4.0">
+  <div class="ends"><span>basse</span><span>haute</span></div>
+  <p class="ex" id="exK"></p></div>
+ <svg id="bal" viewBox="0 0 320 150" role="img" aria-label="Balance acide base"></svg>
+ <div class="cmp" id="cmp"></div>
+ <p class="itp" id="itp"></p>
+</details>
+
+<details open>
+ <summary>Votre diagnostic</summary>
+ <div class="dx" id="dx"></div>
+ <div class="fb" id="fb" aria-live="polite"></div>
+</details>
+<p class="score" id="score"></p>
+<div class="rz"><button id="rz">↺ Remettre le jeu à zéro</button><span class="hint" id="rzc"></span></div>
+<p class="hint">Cas fictifs construits pour la formation. Normes artérielles indicatives.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const nf=(v,d)=>v.toFixed(d).replace('.',',');
+const ph=(b,c)=>6.1+Math.log10(b/(0.03*c));
+const NORM={'pH':'7,35–7,45','PCO₂':'35–45','PO₂':'80–100','HCO₃':'22–26','SatO₂':'95–100 %','K⁺':'3,5–5,0','Lactates':'< 2'};
+const DX=[
+ {id:'oapc',t:'OAP qui débute : alcalose respiratoire (il hyperventile)'},
+ {id:'oapn',t:'OAP qui s\'épuise : acidose respiratoire'},
+ {id:'seps',t:'Sepsis décompensé : acidose lactique non compensée'},
+ {id:'hk',t:'Hyperkaliémie du lundi : acidose métabolique'},
+ {id:'ang',t:'Crise d\'angoisse : alcalose respiratoire sans hypoxie'}
+];
+const TK=[
+ {k:'A',n:'Mme A',ctx:'Arrive à sa séance avec 3,5 kg de prise de poids. Essoufflée, FR 25/min, crépitants aux bases, PA 170/95. Bien consciente.',c:30,b:24,k2:4.4,l:1.2,o2:62,sat:91,lung:'oap',dx:'oapc',
+  why:'L\'eau dans les poumons fait baisser l\'oxygène. Elle respire vite (FR 25) pour compenser : elle « souffle » son CO₂ et le pH monte. Alcalose respiratoire ; le bicarbonate reste normal : pas de compensation par le rein. C\'est un OAP qui débute : il peut basculer.',hint:'Le pH est au-dessus de 7,45 et le CO₂ est bas. Et l\'oxygène ?'},
+ {k:'B',n:'M. D',ctx:'OAP depuis une heure. Il s\'épuise : somnolent, sueurs, respiration lente et superficielle (FR 12/min).',c:62,b:24,k2:5.3,l:1.9,o2:40,sat:75,lung:'oap',dx:'oapn',
+  why:'Épuisé, il ne ventile plus assez : le CO₂ s\'accumule, le pH s\'effondre. Acidose respiratoire, bicarbonate encore normal : le rein n\'a pas eu le temps (et ne peut pas, chez le dialysé). Lactates en limite haute avec le manque d\'oxygène. Urgence vitale.',hint:'Le CO₂ est très haut et le bicarbonate est normal.'},
+ {k:'C',n:'Mme B',ctx:'Toux, fièvre à 39 °C, crachats depuis 2 jours. FR 30/min, PA 85/50, marbrures aux genoux.',c:42,b:18,k2:5.0,l:4.5,o2:56,sat:88,lung:'pneu',dx:'seps',
+  why:'Choc septique sur pneumonie : les tissus manquent d\'oxygène et fabriquent des lactates, qui consomment le bicarbonate. Elle respire vite, mais ses poumons malades n\'arrivent pas à baisser le CO₂ : pas de compensation, le pH baisse.',hint:'Regardez les lactates. Et le CO₂ a-t-il baissé pour compenser ?'},
+ {k:'D',n:'M. P',ctx:'C\'est lundi, pas de dialyse depuis vendredi. Faiblesse des jambes, pouls lent à 40/min, malaise ce matin. FR 20/min, respiration un peu ample.',c:32,b:15,k2:7.2,l:1.2,o2:94,sat:97,lung:'sain',dx:'hk',
+  why:'Trois jours sans dialyse : les acides et le potassium se sont accumulés. Acidose métabolique, que la respiration compense un peu (CO₂ à 32). K⁺ à 7,2 avec un pouls lent : hyperkaliémie menaçante. ECG, brancher vite.',hint:'Regardez le potassium et le pouls.'}
+];
+let cur=0;let solved=new Set();
+try{solved=new Set(JSON.parse(localStorage.getItem('istat-jeu2')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('istat-jeu2',JSON.stringify([...solved]))}catch(e){}};
+function chips(){$('chips').innerHTML=TK.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${solved.has(t.k)?'ok':''}">${t.k}</button>`).join('');
+ $('score').textContent=solved.size+' / 4 trouvés'+(solved.size===4?' : bravo !':'')}
+function rowsOf(t){const p=ph(t.b,t.c);
+ return [['pH',nf(p,2),p<7.35?'hi':p>7.45?'lo':''],['PCO₂',t.c+' mmHg',t.c>45?'hi':t.c<35?'lo':''],['PO₂',t.o2+' mmHg',t.o2<80?'hi':''],['HCO₃',t.b+' mmol/L',t.b<22?'hi':t.b>26?'lo':''],['SatO₂',t.sat+' %',t.sat<95?'hi':''],['K⁺',nf(t.k2,1),t.k2>5?'hi':t.k2<3.5?'lo':''],['Lactates',nf(t.l,1),t.l>=2?'hi':'']]}
+function ticket(){const t=TK[cur];
+ const tk=$('tk');tk.innerHTML='<h2></h2><p></p><table></table>';tk.querySelector('h2').textContent='Ticket '+t.k+' · '+t.n;tk.querySelector('p').textContent=t.ctx;
+ tk.querySelector('table').innerHTML='<tr class="nh"><td></td><td></td><td>normes</td></tr>'+rowsOf(t).map(r=>`<tr><td>${r[0]}</td><td class="${r[2]}">${r[1]}</td><td class="nm">${NORM[r[0]]}</td></tr>`).join('');
+ $('sF').value=10;$('sB').value=27;$('sK').value=4.0;bal();dx()}
+function classify(c,b){const p=ph(b,c),ca=c>45,cl=c<35,ba=b>26,bl=b<22;
+ if(p<7.35){if(ca&&bl)return 'Acidose mixte : CO₂ trop haut et bicarbonate trop bas.';if(ca)return 'Acidose respiratoire : le CO₂ s\'accumule.';if(bl)return 'Acidose métabolique'+(cl?', en partie compensée par la respiration (CO₂ bas).':', non compensée (CO₂ pas abaissé).');return 'Acidose légère.'}
+ if(p>7.45){if(cl&&!ba)return 'Alcalose respiratoire : trop de CO₂ soufflé.';if(ba)return 'Alcalose métabolique : trop de bicarbonate.';return 'Alcalose légère.'}
+ return (ca||cl||ba||bl)?'pH normal mais valeurs anormales : trouble compensé.':'Tout est normal.'}
+const LG={sain:{e:1,f:0.85,t:'Poumons de ce patient : sains.'},oap:{e:0.853,f:0.55,t:'Poumons de ce patient : OAP, de l\'eau gêne les échanges (donnée du cas).'},pneu:{e:0.508,f:0.574,t:'Poumons de ce patient : pneumonie, ils éliminent mal le CO₂ et oxygènent mal (donnée du cas).'}};
+const satOf=po=>Math.round(100*Math.pow(po,2.7)/(Math.pow(po,2.7)+Math.pow(26.8,2.7)));
+function vals(){const f=+$('sF').value,L=LG[TK[cur].lung],k=+$('sK').value;
+ const c=Math.round(Math.max(15,Math.min(90,640/(f*L.e))));
+ const po=Math.round(Math.max(25,(150-c/0.8)*L.f));
+ const b=Math.max(4,+$('sB').value-0.8*Math.max(0,k-4.5));
+ return {f,c,po,sat:satOf(po),b,k}}
+function bal(){const v=vals(),c=v.c,b=v.b;$('lgi').textContent=LG[TK[cur].lung].t;
+ const sb=+$('sB').value;$('exB').textContent=sb<22?'Le bicarbonate a servi de tampon : il a capté des H⁺ (HCO₃⁻ + H⁺ → CO₂ + H₂O, puis le CO₂ est expiré). Il a été consommé par des acides : lactates, ou acides non éliminés sans dialyse.':sb>26?'Réserve de tampon augmentée : le bain de dialyse a apporté du bicarbonate.':'Réserve de tampon normale : le bicarbonate est prêt à capter les H⁺.';
+ $('exK').textContent=v.k>5?'Le K⁺ en excès entre dans les cellules et en chasse des H⁺ : ils consomment un peu de bicarbonate ('+nf(0.8*(v.k-4.5),1)+' mmol/L ici).':v.k<3.5?'Hypokaliémie : souvent avec une alcalose.':'Kaliémie normale : pas d\'effet sur le tampon.';$('oF').textContent=v.f+' /min';$('oB').textContent=nf(+$('sB').value,1)+' mmol/L';$('oK').textContent=nf(v.k,1)+' mmol/L';
+ const p=ph(b,c),t=TK[cur],tp=ph(t.b,t.c),ang=Math.max(-16,Math.min(16,(p-7.4)*50));
+ const col=p<7.35?'var(--acid)':p>7.45?'var(--base)':'var(--ok)';
+ const nC=Math.round(c/10),nB=Math.round(b/6);
+ const mol=(n,cls)=>{let s='';for(let i=0;i<n;i++){const x=-30+(i%4)*20+(Math.floor(i/4)%2?10:0),y=28-Math.floor(i/4)*14;s+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--${cls}bg)" stroke="var(--${cls})" stroke-width="1.5"/>`}return s};
+ $('bal').innerHTML=`<path d="M150 145L170 145L163 50L157 50Z" fill="var(--line)"/><g transform="translate(160,46) rotate(${ang})"><rect x="-120" y="-4" width="240" height="8" rx="4" fill="var(--ink)"/>
+ <g transform="translate(-112,0) rotate(${-ang})"><line x1="0" y1="0" x2="-30" y2="34" stroke="var(--mut)"/><line x1="0" y1="0" x2="30" y2="34" stroke="var(--mut)"/>${mol(nC,'acid')}<path d="M-40 34Q0 48 40 34Z" fill="var(--acid)"/><text y="66" text-anchor="middle" font-size="15" font-weight="700" fill="var(--acid)">CO₂</text></g>
+ <g transform="translate(112,0) rotate(${-ang})"><line x1="0" y1="0" x2="-30" y2="34" stroke="var(--mut)"/><line x1="0" y1="0" x2="30" y2="34" stroke="var(--mut)"/>${mol(nB,'base')}<path d="M-40 34Q0 48 40 34Z" fill="var(--base)"/><text y="66" text-anchor="middle" font-size="15" font-weight="700" fill="var(--base)">HCO₃⁻</text></g></g>
+ <circle cx="160" cy="46" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text x="160" y="140" text-anchor="middle" font-size="20" font-weight="700" fill="${col}">pH ${nf(p,2)}</text>`;
+ const m=(a,b,tol)=>Math.abs(a-b)<=tol,ok=[m(p,tp,0.03),m(c,t.c,3),m(v.po,t.o2,4),m(v.sat,t.sat,2),m(b,t.b,1.5),m(v.k,t.k2,0.3)];
+ const box=(o,lab,tv,val)=>`<div class="${o?'m':''}"><span>${lab} (ticket ${tv})</span><b>${val}</b></div>`;
+ $('cmp').innerHTML=box(ok[0],'pH',nf(tp,2),nf(p,2))+box(ok[1],'PCO₂',t.c,c)+box(ok[2],'PO₂',t.o2,v.po)+box(ok[3],'SatO₂',t.sat+' %',v.sat+' %')+box(ok[4],'HCO₃',t.b,nf(b,1))+box(ok[5],'K⁺',nf(t.k2,1),nf(v.k,1));
+ $('lvF').innerHTML=box(ok[1],'PCO₂',t.c,c+' mmHg')+box(ok[2],'PO₂',t.o2,v.po+' mmHg')+box(ok[3],'SatO₂',t.sat+' %',v.sat+' %');
+ $('itp').textContent=(ok.every(Boolean)?'✓ Vous y êtes. ':'')+classify(c,b)}
+function dx(){$('dx').innerHTML=DX.map(d=>`<button data-d="${d.id}"></button>`).join('');$('dx').querySelectorAll('button').forEach((b,i)=>b.textContent=DX[i].t);$('fb').textContent=''}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;chips();ticket()});
+$('sF').oninput=bal;$('sB').oninput=bal;$('sK').oninput=bal;
+$('dx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TK[cur],ok=b.dataset.d===t.dx;
+ b.classList.add(ok?'good':'bad');const fb=$('fb');fb.innerHTML='<b></b><span></span>';
+ fb.querySelector('b').textContent=ok?'Bravo !':'Pas tout à fait. Indice :';fb.querySelector('span').textContent=ok?t.why:t.hint;
+ if(ok){solved.add(t.k);save();chips()}});
+$('rz').onclick=()=>{const b=$('rz');
+ if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer : tout effacer';$('rzc').textContent='Touchez encore pour confirmer.';setTimeout(()=>{delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';$('rzc').textContent=''},4000);return}
+ delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';solved.clear();save();cur=0;chips();ticket();$('aide').open=false;$('rzc').textContent='Jeu remis à zéro.';scrollTo({top:0,behavior:'smooth'})};
+chips();ticket();
+}
+</script>
+</body>
+</html>
