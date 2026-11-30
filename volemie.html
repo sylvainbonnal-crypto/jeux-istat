@@ -31,6 +31,7 @@ h1{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:ba
 .cases button[aria-pressed=true] small{color:inherit;opacity:.8}
 .brief{background:var(--panel);border-radius:14px;padding:12px 16px;margin:12px 0 14px;border-left:5px solid var(--ink)}
 .brief b{font-size:17px}
+.caption{margin:12px 0 10px}
 .dock{position:sticky;top:var(--navh,56px);z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 0 10px}
 .play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
 .play .main{background:var(--blood);color:#fff;border-color:var(--blood);font-weight:700;min-width:150px}
@@ -72,6 +73,22 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .secret{border-left:4px solid var(--warn)}
+.bubble{position:absolute;z-index:4;left:12px;right:12px;top:44px;background:var(--bg);color:var(--ink);border:2px solid var(--water);border-radius:14px;padding:14px 44px 12px 16px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:15px;line-height:1.45}
+.bubble[hidden]{display:none}
+/* tout tient sur un écran : phases + schéma + courbes machine */
+@media (max-height:980px) and (min-width:1001px){
+ .band:first-of-type{padding-top:8px;padding-bottom:8px}
+ h1{font-size:22px;margin:0 0 6px;display:inline-block;margin-right:18px;vertical-align:middle}
+ .cpick{display:inline-flex;vertical-align:middle;width:min(640px,50%)}.cpick select{min-height:38px;padding:4px 10px;font-size:16px}
+ .caption{font-size:16px;padding:8px 14px;min-height:0;margin:6px 0 6px}
+ .dock{padding:4px 0 4px;margin:0 0 6px}.play{margin:0 0 4px}.play button{min-height:38px;padding:5px 10px}
+ .tb{height:24px}.tb span{padding-top:3px}.tbl span{display:none}.tbl{margin-top:0;justify-content:flex-end}
+ .card{padding:8px 12px}.card h2{margin:0;font-size:15px}
+ #schema{max-height:calc(100vh - 300px);margin:auto}
+ .fig{height:calc((100vh - 330px)*.62)}.fig.small{height:calc((100vh - 330px)*.34);margin-top:0}
+}
+.qb{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:var(--water);color:#fff;border:2px solid var(--bg);font-weight:700;font-size:17px;line-height:1}.bubble p{margin:6px 0}.bubble ul{margin:6px 0;padding-left:18px}.bubble li{margin:4px 0}
+.bubble .bx{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 10px}
 .limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;padding:0;margin:0;list-style:none}
 @media(max-width:700px){.limits{grid-template-columns:minmax(0,1fr)}}
 .limits li{padding:8px 0;border-top:1px solid var(--line)}
@@ -129,30 +146,40 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <option value="libre">Mode libre : réglez tout vous-même</option>
   <option value="ideal">Cas 1 · La séance idéale (cible 82 % pour 3 L)</option>
   <option value="nonref">Cas 2 · Il ne refille pas (diabétique, albumine basse)</option>
-  <option value="bride">Cas 3 · L'hémocontrôle pour perdre plus (très hémodilué)</option>
+  <option value="bride">Cas 3 · L'hémocontrôle pour perdre plus (très hémodilué, cible 82 %)</option>
   <option value="sec">Cas 4 · Âgé, BPCO, hypertendu (UF passée de 0,5 à 1,5 L)</option>
  </select></div>
-<div class="brief" id="brief"></div>
+<div class="caption" id="cap"><span class="tag" id="capTag">Le cas</span><span id="capTx"></span></div>
 
 <div class="dock">
  <div class="play">
   <button class="main" id="bPlay">▶ Lancer</button>
-  <button id="bBack" title="Revenir en arrière">⏪ Reculer</button>
-  <button id="bSkip" title="Passer à la suite (flèche droite)">⏩ Passer</button>
+  <button id="bBack" title="Phase précédente (flèche gauche)">⏮ Précédent</button>
+  <button id="bSkip" title="Phase suivante (flèche droite)">⏭ Suivant</button>
   <button id="bReset">Recommencer</button>
   <div class="seg" id="lect"><button data-v="auto" aria-pressed="true">Lecture automatique</button><button data-v="pas">Phase par phase</button></div>
   <span class="hint" id="spLab">Vitesse</span>
   <div class="seg" id="speed"><button data-v="2">×1</button><button data-v="4" aria-pressed="true">×2</button><button data-v="8">×4</button></div>
  </div>
  <div class="tb" id="tb" title="Cliquez pour revenir à ce moment"></div>
- <div class="tbl"><span>Temps de séance · clic sur la barre : revenir à ce moment · clavier : ← reculer, → suite, espace pause</span><b id="tbT">0 h 00 / 4 h 00</b></div>
+ <div class="tbl"><span>Temps de séance · clic sur la barre : revenir à ce moment · clavier : ← précédent, → suivant, espace pause</span><b id="tbT">0 h 00 / 4 h 00</b></div>
 </div>
-<div class="caption" id="cap" hidden><span class="tag" id="capTag">Pause</span><span id="capTx"></span></div>
 
 <div class="top">
- <div class="card">
+ <div class="card" style="position:relative">
   <h2>Ce qui se passe dans le patient</h2>
-  <svg id="schema" viewBox="0 0 780 420" role="img" aria-label="Schéma tissus, refilling, vaisseau, capteur, rein artificiel, volume d'UF"></svg>
+  <div class="bubble" id="bCap" hidden>
+   <button class="bx" id="bCapX" aria-label="Fermer">✕</button>
+   <b>Comment la machine calcule le VSR</b>
+   <p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
+   <ul>
+    <li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
+    <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
+    <li><b>Haemo-Master</b> (Nikkiso) : infrarouge réfléchi par les globules. Il suit une courbe idéale propre au patient (pente et valeur finale tirées des séances précédentes), en jouant sur l'UF et/ou la conductivité.</li>
+   </ul>
+   <p class="hint">Le capteur ne voit que le sang de la ligne artérielle : il mesure une variation, pas le volume réel.</p>
+  </div>
+  <div style="position:relative"><svg id="schema" viewBox="0 0 780 440" role="img" aria-label="Schéma des secteurs intracellulaire, interstitiel et plasmatique, du rein artificiel et du volume d'UF"></svg><button class="qb" id="qCap" aria-label="Comment la machine mesure le VSR" style="left:51.9%;top:55.5%">?</button></div>
  </div>
  <div class="card">
   <h2>Écran du générateur</h2>
@@ -214,13 +241,23 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </div>
 
 <div class="band">
-<h2 style="font-size:24px;margin:0 0 10px">Les biais et les limites à retenir</h2>
+<h2 style="font-size:24px;margin:0 0 10px">Les trois secteurs de l'eau</h2>
+<ul class="limits secteurs">
+ <li><b>Le secteur plasmatique (intravasculaire)</b>L'eau contenue dans les vaisseaux sanguins : le plasma. C'est le seul secteur où la machine de dialyse peut pomper l'eau directement pendant la séance.</li>
+ <li><b>Le secteur interstitiel</b>L'eau qui entoure les cellules et remplit l'espace entre les organes et les vaisseaux. En cas de surcharge, l'excès d'eau s'y accumule massivement : œdèmes des jambes, des chevilles, ou des poumons.</li>
+ <li><b>Le secteur intracellulaire</b>L'eau à l'intérieur même des cellules. Elle se déplace en dernier, selon la concentration du sang (osmose) : des cellules vers le secteur interstitiel, puis vers le secteur plasmatique.</li>
+ <li><b>Le chemin de l'eau pendant l'UF</b>Cellules → secteur interstitiel → secteur plasmatique → rein artificiel. La machine ne retire que du plasma : tout le reste doit d'abord venir jusqu'aux vaisseaux (refilling).</li>
+</ul>
+<h2 style="font-size:24px;margin:26px 0 10px">Les biais et les limites à retenir</h2>
 <ul class="limits">
  <li><b>Une mesure relative</b>Le VSR compare au branchement. Il ne dit pas si le patient est arrivé en surcharge ou déjà sec.</li>
- <li><b>Un VSR haut ne veut pas dire « sans risque »</b>Un patient âgé ou sec part d'un volume normal : quelques % suffisent pour la syncope, et l'HTA de départ rassure à tort.</li>
+ <li><b>VSR bas ≠ danger, VSR haut ≠ sécurité</b>Un VSR bas peut être bien toléré par un patient qui refille bien. Un patient âgé ou sec peut faire une syncope à VSR haut, et l'HTA de départ rassure à tort. Un malaise peut survenir quels que soient les chiffres.</li>
  <li><b>L'auto ne fait pas perdre plus</b>Il suit une cible. Si la cible vient de séances à petite perte, il bride la vraie surcharge.</li>
  <li><b>La cible dépend de la perte prévue</b>Le ΔVSR critique se construit patient par patient, en fonction de la perte de poids (AFIDTN, Hémoscan/Hémocontrol).</li>
+ <li><b>Le patient avant la machine</b>La connaissance du patient et la clinique comptent autant que la connaissance de l'outil de mesure et de ses limites.</li>
  <li><b>Une pente propre à chaque patient</b>On compare la pente (% de VSR perdu par litre d'UF) à celle de ses séances habituelles.</li>
+ <li><b>Le VSR affiché n'est pas la vraie volémie</b>Le capteur ne voit que le sang de la ligne artérielle, celui des gros vaisseaux. La variation affichée ne suit pas celle du volume sanguin réel par une règle de trois, et l'écart varie d'un patient à l'autre et d'une étude à l'autre.</li>
+ <li><b>L'anémie et l'hémoglobine</b>Une Hb basse peut venir d'une vraie anémie ou d'une dilution : le VSR ne fait pas la différence. Une transfusion, un saignement ou une hémolyse pendant la séance changent l'Hb et faussent la courbe. La valeur d'Hb du capteur peut s'écarter du labo : seule sa variation compte.</li>
  <li><b>Ce qui fausse la courbe</b>Bolus, perfusion, posture assise ; et repas, anaphylaxie, sepsis font chuter la PA sans bouger la courbe.</li>
 </ul>
 <h2 style="font-size:24px;margin:26px 0 6px">Les profils patients (étude AFIDTN, Hémoscan / Hémocontrol)</h2>
@@ -234,9 +271,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <b>25 % : pas de lien</b>La même perte donne des ΔVP différents. On prend la moyenne des rapports ΔVP / PPT observés.</div>
 </div>
 <ul class="limits" style="margin-top:14px">
- <li><b>En mode manuel</b>À chaque alarme, baisser la cible de 2 % si l'hémodynamique est stable. Si elle ne l'est pas : arrêt de l'UF 15 minutes et perte prescrite réduite de 10 %.</li>
- <li><b>En rétro-contrôle</b>Courbe « en avance » (forte surcharge) : cible +2 % et perte +10 %. Courbe « en retard » (faible surcharge) : cible −2 % et perte −10 %. Répété sur plusieurs séances, cela fait évoluer le poids sec.</li>
- <li><b>Un outil qui s'apprend</b>Le profil devient fiable avec le nombre de séances, surtout des séances à forte perte de poids.</li>
  <li><b>Des non-répondeurs</b>Chez un patient de l'étude, aucune amélioration : 2 à 3 hypotensions par séance ou plus. La machine ne remplace pas la clinique.</li>
 </ul>
 <p class="hint" style="margin-top:14px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Le fonctionnement exact de la régulation dépend du générateur.</p>
@@ -246,40 +280,37 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 {
 const $=id=>document.getElementById(id);
 const nf=(v,d=1)=>v.toFixed(d).replace('.',',');
-const BVN=5000,H0=0.33,SHARE=0.35,QMAX=25; // volume sanguin normal, Ht, part vasculaire de la surcharge, UF max 1,5 L/h (en mL/min)
+const BVN=5000,H0=0.33,SHARE=0.17,QMAX=25; // volume sanguin normal, Ht, part plasmatique de la surcharge, UF max 1,5 L/h (en mL/min)
 const SCRIPTS={
  ideal:[
-  {to:0,say:'Mme G. arrive avec 3 L de trop, dont environ 1 L dans les vaisseaux. Cible : VSR 82 % pour 3 L.',hold:4},
-  {to:40,v:8,say:'UF forte au début : on retire l\'eau en excès des vaisseaux. Le sang se concentre un peu, et c\'est ce qui attire l\'eau des tissus : le refilling monte.',hold:5},
-  {to:150,v:28,say:'Le refilling varie (position, digestion…) : la machine suit sa courbe prévue et adapte l\'UF horaire en permanence.',hold:5},
-  {to:'end',v:35,pre:'UF douce en fin de séance, quand les tissus ont moins à rendre.',say:()=>'UF douce en fin de séance, quand les tissus ont moins à rendre. Fin : '+nf(S.uf/1000)+' L, VSR '+nf(vsr(),0)+' %, PA stable.',hold:5}],
+  {to:0,say:'Mme G., PPID 3 L, dont environ 0,3 L dans le secteur plasmatique, Hb 11 g/dL. Rétrocontrôle programmé : cible VSR 82 %, sa cible habituelle. Le sang circule dans le circuit : appuyez sur Lancer pour démarrer la dialyse et l\'UF.'},
+  {to:30,v:6,say:()=>'30 min, UF forte : l\'eau en excès du secteur plasmatique est retirée. VSR '+nf(vsr(),0)+' %, Hb '+nf(11*100/vsr())+' g/dL. Le sang commence à se concentrer : c\'est ce qui attire l\'eau du secteur interstitiel.',hold:5},
+  {to:90,v:8,say:'Vers 1 h 30, le VSR atteint la cible de 82 % (Hb environ 13,4 g/dL) : la machine régule et baisse l\'UF. Le sang concentré attire l\'eau du secteur interstitiel : le refilling monte. La vasoconstriction compense la baisse de volume : la PA tient.',hold:6},
+  {to:180,v:30,say:'La machine tient la cible et baisse l\'UF : elle ne retire plus que ce que le refilling apporte. Quand le secteur interstitiel se vide, les cellules cèdent un peu d\'eau par osmose.',hold:5},
+  {to:'end',v:35,pre:'UF douce en fin de séance.',say:()=>'Fin : '+nf(S.uf/1000)+' L retirés, VSR '+nf(vsr(),0)+' %, PA '+Math.round(S.pas)+'/'+pad()+' : la vasoconstriction a suffi à compenser.',hold:5}],
  nonref:[
-  {to:0,say:'M. D. : même surcharge, même prescription, en UF fixe. Mais il est diabétique, albumine basse : ses tissus rendent mal l\'eau.',hold:4},
-  {to:30,v:8,say:'Le refilling reste bas alors que l\'UF tourne à plein : le VSR chute vite et le réservoir des tissus reste plein.',hold:5},
-  {to:'sync',v:10,pre:'Le VSR continue de chuter : le sang se vide plus vite que le refilling…',say:()=>'Syncope à VSR '+nf(S.syncVsr,0)+' % après '+nf(S.uf/1000)+' L ! Le sang s\'est vidé plus vite que le refilling.',hold:5},
+  {to:0,say:'M. D., diabétique, albumine basse. PPID 3 L, mais seulement 0,3 L dans le secteur plasmatique. Rétrocontrôle prescrit mais non programmé : la machine est en UF fixe, 750 mL/h. Appuyez sur Lancer pour démarrer.'},
+  {to:30,v:6,say:'Peu d\'eau en excès dans le secteur plasmatique et un refilling lent : le VSR baisse vite. La vasoconstriction se met en route pour tenir la PA.',hold:5},
+  {to:'mal',v:6,pre:'La vasoconstriction monte vers son maximum…',say:()=>'Malaise à VSR '+nf(S.malVsr,0)+' % après '+nf(S.malUf/1000,1)+' L : la vasoconstriction est au maximum, elle ne compense plus. La PA chute.',hold:6},
   {act:'rescue',to:'+25',v:6,say:'Arrêt UF, Trendelenburg, bolus : le refilling continue, le VSR remonte, la PA revient.',hold:4}],
  bride:[
-  {to:0,say:'M. R. arrive très hémodilué : sur 4,5 L de surcharge, environ 1,3 L sont dans les vaisseaux. Le sang dilué attire mal l\'eau des tissus (albumine basse). Cible VSR 82 %, 4 L prescrits.',hold:6},
-  {to:45,v:8,say:'Le refilling est faible : le VSR descend vite vers la cible. La machine suit sa courbe et baisse déjà l\'UF horaire.',hold:4.5},
-  {to:150,v:30,pre:'La cible approche : la machine ralentit l\'UF. Regardez ce qui reste dans les tissus et dans les vaisseaux.',say:()=>'VSR à '+nf(vsr(),0)+' % : la cible approche, la machine ralentit l\'UF. Les vaisseaux sont presque revenus à la normale (+'+nf((bv()-BVN)/1000,1)+' L), mais les tissus gardent encore '+nf(Math.max(0,S.is)/1000,1)+' L d\'eau.',hold:5.5},
-  {to:'end',v:40,pre:'Fin de séance : l\'UF reste bridée par la cible.',say:()=>'Fin : '+nf(S.uf/1000)+' L sur 4 L. VSR 82 % atteint, PA parfaite, mais il repart en surcharge : '+nf(Math.max(0,S.is)/1000,1)+' L dans les tissus et +'+nf((bv()-BVN)/1000,2)+' L dans les vaisseaux. Risque d\'OAP. L\'hémocontrôle ne fait pas perdre plus.',hold:6}],
+  {to:0,say:'M. R., 4,5 L de surcharge, œdèmes, très hémodilué : Hb 9,5 g/dL, environ 0,65 L en excès dans le secteur plasmatique. Hémocontrôle avec la cible habituelle, VSR 82 %, pour retirer 4 L « en sécurité ». Appuyez sur Lancer pour démarrer.'},
+  {to:40,v:8,say:()=>'UF forte au départ : le VSR descend vite, '+nf(vsr(),0)+' %, Hb '+nf(9.5*100/vsr())+' g/dL. Regardez la jauge : il reste pourtant de l\'eau en excès dans les vaisseaux.',hold:5},
+  {to:75,v:8,say:()=>'VSR 82 % (Hb '+nf(9.5*100/vsr())+' g/dL) : la machine freine l\'UF et ne retire plus que ce que le refilling apporte. Pourtant il est encore en surcharge partout : +'+nf(Math.max(0,bv()-BVN)/1000,1)+' L dans le secteur plasmatique, '+nf(Math.max(0,S.is)/1000,1)+' L dans le secteur interstitiel.',hold:6},
+  {to:'end',v:40,pre:'La machine tient 82 % : l\'UF reste bridée jusqu\'à la fin de la séance…',say:()=>'Fin : '+nf(S.uf/1000,1)+' L retirés sur 4 L, VSR 82 %, Hb '+nf(9.5*100/vsr())+' g/dL, PA parfaite. Mais il reste +'+nf(Math.max(0,bv()-BVN)/1000,1)+' L dans le secteur plasmatique et '+nf(Math.max(0,S.is)/1000,1)+' L dans le secteur interstitiel : il repart en surcharge. Chez lui, la cible habituelle bride la perte de poids.',hold:6}],
  sec:[
-  {to:0,say:'M. B., 82 ans, BPCO, bêtabloqué. Il n\'a pris que 0,5 L : on programme 0,5 L. PA 170, il tousse ; BNP 500 en baisse.',hold:6},
-  {to:25,v:5,say:'Début de séance : 0,5 L programmés, l\'UF horaire est faible. Le VSR bouge à peine, la PA reste à 170.',hold:5},
-  {act:'doc',to:'sync',v:10,pre:'Visite du médecin : il voit la PA à 170 et la toux, pense surcharge et passe l\'UF de 0,5 à 1,5 L. L\'UF horaire est multipliée… regardez le VSR.',say:()=>'Syncope à VSR '+nf(S.syncVsr,0)+' % après '+nf(S.uf/1000)+' L ! Il n\'avait pas d\'eau en excès dans les vaisseaux, pas de réserve, pas de tachycardie (âge, bêtabloquant). L\'HTA et la toux n\'étaient pas une surcharge.',hold:7},
-  {act:'rescue',to:'+20',v:5,say:'Urgence : arrêt UF, Trendelenburg, remplissage, appel médecin. Dans le cas réel, ce patient a dû être massé.',hold:5}]
+  {to:0,say:'M. B., 82 ans, BPCO, bêtabloqué. PA 170, il tousse ; BNP 500 en baisse. Il n\'a pris que 0,5 L : on programme 0,5 L en UF fixe. Appuyez sur Lancer pour démarrer.'},
+  {to:25,v:5,say:'Début de séance : UF faible. Le VSR bouge à peine, la PA reste à 170.',hold:5},
+  {act:'doc',to:'+0',v:5,say:'Visite du médecin : il voit la PA à 170 et la toux, pense surcharge et passe la perte de poids de 0,5 à 1,5 L. L\'UF horaire monte.',hold:8},
+  {to:'mal',v:8,pre:'L\'UF horaire passe de 125 à environ 400 mL/h. Le VSR baisse à peine, la vasoconstriction se met au maximum…',say:()=>'Malaise brutal à VSR '+nf(S.malVsr,0)+' %, après '+nf(S.malUf/1000,2)+' L : pas d\'eau en excès dans le secteur plasmatique, pas de réserve, peu de tachycardie (âge, bêtabloquant). L\'HTA et la toux n\'étaient pas une surcharge.',hold:7},
+  {act:'restit',to:'+20',v:5,say:'Urgence : restitution, remplissage, appel médecin. Dans le cas réel, il a fallu masser : il est reparti hypertendu comme à l\'arrivée, avec des côtes cassées et une dialyse écourtée.',hold:6}]
 };
 const CASES={
- ideal:{t:'Cas 1 · La séance idéale',d:'Mme G., 3 L de prise de poids, bien tolérée d\'habitude. Mesures calibrées sur ses séances : cible VSR 82 % pour 3 L. Régulation auto.',
-  p:{uf:3,dur:240,mode:'auto',lim:82,sur:3,k:0.06,res:6,pas0:150,fc0:78,fcc:1,vary:1}},
- nonref:{t:'Cas 2 · Le patient qui ne refille pas',d:'M. D., diabétique, albumine basse. Même prise de poids, même prescription, en UF fixe.',
-  p:{uf:3,dur:240,mode:'man',lim:82,sur:3,k:0.010,res:4,pas0:145,fc0:82,fcc:1,vary:0}},
- bride:{t:'Cas 3 · L\'hémocontrôle « pour perdre plus » chez un patient très surchargé',d:'M. R., 4,5 L de surcharge réelle, œdèmes, albumine basse. Très hémodilué : une grosse part de sa surcharge est dans les vaisseaux. On met l\'hémocontrôle avec la même cible que tout le monde, VSR 82 %, et on prescrit 4 L.',
-  p:{uf:4,dur:240,mode:'auto',lim:82,sur:4.5,k:0.015,res:10,pas0:155,fc0:80,fcc:1,vary:0,share:0.285}},
- sec:{t:'Cas 4 · Âgé, BPCO, hypertendu : syncope à VSR haut',d:'M. B., 82 ans, BPCO, bêtabloqué. Il n\'a pris que 0,5 L : on programme 0,5 L. PA 170 au branchement, il tousse ; BNP 500, en baisse. Le médecin passe en début de séance.',
-  p:{uf:0.5,dur:240,mode:'man',lim:88,sur:0.5,k:0.12,res:0,pas0:170,fc0:62,fcc:0.25,vary:0,share:0.1,docUf:1.5}},
- libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance.',
-  p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0}}
+ ideal:{t:'Cas 1 · La séance idéale',p:{reach:90,uf:3,dur:240,mode:'auto',lim:82,sur:3,k:0.04,res:10,pas0:150,fc0:78,fcc:1,vary:0.4,share:0.1,hb0:11}},
+ nonref:{t:'Cas 2 · Il ne refille pas',p:{uf:3,dur:240,mode:'man',lim:82,sur:3,k:0.008,res:4,pas0:145,fc0:82,fcc:1,vary:0,share:0.1}},
+ bride:{t:'Cas 3 · L\'hémocontrôle pour perdre plus',p:{reach:60,uf:4,dur:240,mode:'auto',lim:82,sur:4.5,k:0.07,res:8,pas0:155,fc0:80,fcc:1,vary:0,share:0.145,hb0:9.5}},
+ sec:{t:'Cas 4 · Âgé, BPCO, hypertendu',p:{uf:0.5,dur:240,mode:'man',lim:88,sur:0.5,k:0.12,res:0,pas0:170,fc0:62,fcc:0.25,vary:0,share:0.1,docUf:1.5,steep:30}},
+ libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
 const P={speed:4,...CASES.libre.p};
@@ -288,51 +319,59 @@ const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
 const dots=Array.from({length:100},()=>({x:rnd(),y:rnd()}));
 const SH=()=>P.share||SHARE;
 const BV0=()=>BVN+SH()*P.sur*1000;
-// courbe VSR prévue (mode auto) : descente franche au début, douce à la fin
-const TAU=0.3,refAt=t=>{const x=Math.min(1,Math.max(0,t/P.dur));return 100-(100-P.lim)*(1-Math.exp(-x/TAU))/(1-Math.exp(-1/TAU))};
+// courbe VSR prévue (mode auto) : cible atteinte en une heure, puis tenue
+const refAt=t=>{const u=Math.min(1,Math.max(0,t/(P.reach||60)));return 100-(100-P.lim)*(1-(1-u)**2)};
 function reset(){
  const bv0=BV0();
- S={ufT:P.uf,t:0,rbc:bv0*H0,pv:bv0*(1-H0),bv0,is:P.sur*1000*(1-SH()),uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,snapK:-1};
- hist=[];snaps=[];run=false;sc=null;$('cap').hidden=true;$('bPlay').textContent='▶ Lancer';
+ const pv0=BVN*(1-H0)+SH()*P.sur*1000;
+ S={ufT:P.uf,t:0,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
+ hist=[];snaps=[];run=false;sc=null;$('bPlay').textContent='▶ Lancer';
  syncToggles();setMsg('','');snap();render();
 }
 const bv=()=>S.pv+S.rbc;
-const vsr=()=>bv()/S.bv0*100;
-const tolVsr=()=>BVN*(1-P.res/100)/S.bv0*100;
+const VSRN=1.9; // le capteur voit le sang des gros vaisseaux : la variation affichée n'est pas une règle de trois
+const vsr=()=>Math.pow(Math.max(0,bv()/S.bv0),VSRN)*100;
+const tolVsr=()=>Math.pow(BVN*(1-P.res/100)/S.bv0,VSRN)*100;
 function step(dt){
  if(S.done)return;
  const k2=Math.floor(S.t/2);if(k2!==S.snapK){S.snapK=k2;saveSnap(false)}
- if(P.docAt!==undefined&&!S.doc&&S.t>=P.docAt){S.doc=true;S.ufT=P.docUf}
  const target=S.ufT*1000,remain=Math.max(0,target-S.uf),r=vsr(),tl=Math.max(1,P.dur-S.t);
  let q=0;
  if(!S.stop&&remain>0&&S.t<P.dur){
   if(P.mode==='man')q=remain/tl;
-  else{const ref=refAt(S.t),dref=refAt(S.t+1)-ref;q=Math.max(0,S.qref/60)+(-dref+0.2*(r-ref))*S.bv0/100;}
+  else{const ref=refAt(S.t),dref=refAt(S.t+1)-ref;q=Math.max(0,S.qref/60)+(-dref+0.2*(r-ref))*S.bv0/100/VSRN;}
+  if(P.mode==='auto')q=Math.min(q,1.8*remain/tl); // la machine répartit la perte sur toute la séance
   q=Math.max(0,Math.min(QMAX,q,remain/dt));
  }
+ // refilling : secteur interstitiel → secteur plasmatique, attiré par l'hémoconcentration
  const E=(bv()-BVN)+S.is, bveq=BVN+SH()*E-(S.sit?300:0);
  let k=P.k*(1+P.vary*(0.35*Math.sin(S.t/22)+0.2*Math.sin(S.t/7.3+1)));
  if(S.is<=0)k*=0.3;
  const qr=k*(bveq-bv());
- S.pv+=(qr-q)*dt;S.is-=qr*dt;S.uf+=q*dt;S.t+=dt;S.quf=q*60;S.qref=qr*60;
+ // osmose : les cellules cèdent un peu d'eau quand le secteur interstitiel se vide
+ const qic=S.uf>0?0.6*Math.max(0,Math.min(1,(1000-S.is)/1000)):0;
+ S.pv+=(qr-q)*dt;S.is+=(qic-qr)*dt;S.ic+=qic*dt;S.qic=qic*60;S.uf+=q*dt;S.t+=dt;S.quf=q*60;S.qref=qr*60;
+ // PA : la vasoconstriction compense la baisse de volume, puis lâche
  const eff=bv()+(S.trend?250:0);
  const d=(BVN-eff)/BVN*100, x=d-P.res;
- const drop=x<-3?0:(x+3)**1.5*(P.steep||9);
- const pas=Math.max(55,P.pas0-drop-(S.meal?18:0)-(S.vaso?45:0));
+ S.vc=Math.max(0,Math.min(1,(d+1)/(P.res+1)));
+ const drop=x<=0?0:Math.pow(x,1.4)*(P.steep||14);
+ const pas=Math.max(50,P.pas0-4*S.vc-drop-(S.meal?18:0)-(S.vaso?45:0));
  S.pas+=(pas-S.pas)*Math.min(1,dt*0.5);
- let fc=P.fc0+Math.min(35,Math.max(0,x+4)*7)*P.fcc+(S.vaso?20*P.fcc:0);
+ let fc=P.fc0+Math.min(40,18*S.vc+Math.max(0,x)*6)*P.fcc+(S.vaso?20*P.fcc:0);
  if(S.pas<80)fc=46;
  S.fc+=(fc-S.fc)*Math.min(1,dt*0.6);
  if(S.pas<S.minPas)S.minPas=S.pas;
+ if(S.pas<90&&S.malVsr===null){S.malVsr=vsr();S.malUf=S.uf}
  if(S.pas<80&&S.syncVsr===null)S.syncVsr=vsr();
- if(S.t>=P.dur){S.done=true;S.quf=0;S.qref=0;if(!sc){run=false;$('bPlay').textContent='▶ Nouvelle séance';}}
+ if(S.t>=P.dur){S.done=true;S.quf=0;S.qref=0;S.qic=0;if(!sc){run=false;$('bPlay').textContent='▶ Nouvelle séance';}}
 }
 function snap(){hist.push({t:S.t,r:vsr(),p:S.pas})}
 function saveSnap(isStep){snaps.push({t:S.t,S:{...S},h:hist.length,sc:sc?{...sc}:null,step:isStep})}
 function restore(sn){S={...sn.S};hist.length=sn.h;sc=sn.sc?{...sn.sc}:null;snaps=snaps.filter(x=>x.t<sn.t||x===sn);
- run=false;$('bPlay').textContent='▶ Reprendre';syncToggles();
- if(sc&&sc.phase==='hold'){sc.done=false;caption(sc.cap,'Phase '+(sc.i+1)+'/'+SCRIPTS[cas].length+' · en pause')}
- else caption('Retour à '+fmtT(S.t)+'. Appuyez sur Reprendre.','Retour');render()}
+ run=false;syncToggles();
+ if(sc&&sc.phase==='hold'){sc.done=false;$('bPlay').textContent=sc.i===0?'▶ Lancer la dialyse':'▶ Reprendre';caption(sc.cap,sc.i===0?'Le cas':'Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+' · en pause')}
+ else{$('bPlay').textContent='▶ Reprendre';caption('Retour à '+fmtT(S.t)+'. Appuyez sur Reprendre.','Retour')}render()}
 function syncToggles(){const m={eStop:'stop',eSit:'sit',eMeal:'meal',eVaso:'vaso',eTrend:'trend'};for(const id in m)$(id).setAttribute('aria-pressed',!!S[m[id]])}
 function fmtT(m){const h=Math.floor(m/60),mm=Math.floor(m%60);return h+' h '+String(mm).padStart(2,'0')}
 function slope(){return S.uf>200?(vsr()-100)/(S.uf/1000):null}
@@ -341,10 +380,11 @@ function setMsg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+c}
 function status(){
  const r=vsr();
  if(S.done){const got=S.uf/1000,ok=got>=S.ufT-0.05;return setMsg(ok?'Fin de séance : '+nf(got)+' L retirés, VSR '+nf(r,0)+' %.':'Fin : seulement '+nf(got)+' L retirés sur '+nf(S.ufT)+' L prescrits.',S.minPas<90?'warn':ok?'good':'warn')}
- if(S.pas<80)return setMsg('URGENCE : syncope. PA '+Math.round(S.pas)+'/'+pad()+', FC '+Math.round(S.fc)+'. Arrêt UF, Trendelenburg, bolus, appel médecin.','bad');
+ if(S.pas<80)return setMsg('URGENCE : syncope. PA '+Math.round(S.pas)+'/'+pad()+', FC '+Math.round(S.fc)+'. Arrêt UF, Trendelenburg, restitution, remplissage, appel médecin.','bad');
  if(S.pas<90)return setMsg('Malaise : PA '+Math.round(S.pas)+'/'+pad()+', VSR '+nf(r,0)+' %. Arrêt UF, Trendelenburg, bolus si besoin (diapo 10).','bad');
  if(S.pas<100)return setMsg('Signes d\'alerte : bâillements, crampes, nausées… PA '+Math.round(S.pas)+'/'+pad()+'.','warn');
  if((S.vaso||S.meal)&&r>tolVsr()+4)return setMsg('La PA baisse alors que la courbe est rassurante : ce n\'est pas un problème de volume.','warn');
+ if(S.vc>0.95&&!S.stop&&S.t>0)return setMsg('Vasoconstriction au maximum : la moindre baisse de volume fera chuter la PA.','warn');
  if(P.mode==='auto'&&!S.stop&&S.t>0)return setMsg('Régulation auto : la machine suit la courbe prévue vers '+P.lim+' % et règle l\'UF à '+Math.round(S.quf)+' mL/h.','good');
  if(S.stop)return setMsg('UF arrêtée : le refilling continue, le VSR remonte.','good');
  setMsg('','');
@@ -370,29 +410,37 @@ function rate(x,y,w,h,mlh,lab,fibres){
 function nGlob(r){return Math.round(10+Math.max(0,Math.min(1,(100-r)/30))*90)}
 function schema(){
  const r=vsr(),ratio=r/100;
- const cy=110,x0=232,x1=470,mx=(x0+x1)/2,tubeH=Math.max(70,150*(1-1.6*(1-ratio)));
+ const cy=150,x0=232,x1=470,mx=(x0+x1)/2,tubeH=Math.max(56,150*(1-1.2*(1-ratio))*(1-0.38*S.vc));
  const qr=Math.max(0,S.qref),qf=S.quf,back=Math.max(0,-S.qref);
  const t=performance.now()/1000,n=nGlob(r);
- let d='';for(let i=0;i<n;i++){const o=dots[i];const x=x0+18+((o.x+t*0.05*(run?1:0))%1)*(x1-x0-36);const y=cy+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--blood)"/>`}
- const vx=(bv()-BVN)/1000,bw=170,bx=mx-bw/2,by=330,zero=bx+bw*0.45,sc2=bw*0.55/1.6,vw=Math.max(-0.7,Math.min(1.6,vx))*sc2;
- const isL=Math.max(0,S.is)/1000,urg=S.pas<80,pcol=S.pas<90?'var(--blood)':S.pas<100?'var(--warn)':'var(--ink)';
+ let d='';for(let i=0;i<n;i++){const o=dots[i];const x=x0+18+((o.x+t*0.05)%1)*(x1-x0-36);const y=cy+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--blood)"/>`}
+ const vx=(bv()-BVN)/1000,bw=170,bx=mx-bw/2,by=372,zero=bx+bw*0.45,sc2=bw*0.55/0.8,vw=Math.max(-0.7,Math.min(0.8,vx))*sc2;
+ const isL=Math.max(0,S.is)/1000,mal=S.pas<90,urg=S.pas<80,pcol=S.pas<90?'var(--blood)':S.pas<100?'var(--warn)':'var(--ink)';
  const tr=hist.length>8?S.pas-hist[hist.length-8].p:0,arr=tr<-3?'↘':tr>3?'↗':'→';
+ const vcw=Math.round(S.vc*120),vcol=S.vc>0.95?'var(--blood)':'var(--warn)';
  $('schema').innerHTML=`
- <text x="62" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Tissus</text>
- ${tank(10,44,104,230,isL,5,'en excès, tissus','var(--water)')}
- <text x="160" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Refilling</text>
- ${rate(140,160,40,120,qr,'refilling',false)}
+ <rect x="10" y="30" width="104" height="62" rx="12" fill="light-dark(#efe7f8,#271a33)" stroke="#7b3fb3" stroke-width="2"/>
+ <text x="62" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">Secteur</text>
+ <text x="62" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">intracellulaire</text>
+ <text x="62" y="86" text-anchor="middle" font-size="11" fill="var(--mut)">a cédé ${nf(S.ic/1000,2)} L</text>
+ ${S.qic>3?arrow(62,94,62,136,Math.min(10,2+S.qic/12)):`<line x1="62" y1="94" x2="62" y2="136" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>`}
+ <text x="70" y="120" font-size="11" fill="var(--mut)">osmose</text>
+ ${tank(10,140,104,190,isL,5,'secteur interstitiel','var(--water)')}
+ <text x="160" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Refilling</text>
+ ${rate(140,208,40,110,qr,'',false)}
  ${arrow(116,cy,x0-4,cy,Math.min(24,qr/45))}
- ${arrow(x0-4,cy+36,116,cy+36,Math.min(18,back/45))}
- <text x="${mx}" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Vaisseaux</text>
- <rect x="${x0}" y="${cy-tubeH/2}" width="${x1-x0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="2"/>
+ ${arrow(x0-4,cy+40,116,cy+40,Math.min(18,back/45))}
+ <text x="${mx}" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Secteur plasmatique</text>
+ <rect x="${x0}" y="${cy-tubeH/2}" width="${x1-x0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+5*S.vc).toFixed(1)}"/>
+ ${S.vc>0.08?`<text x="${mx}" y="${cy-tubeH/2-8}" text-anchor="middle" font-size="13" font-weight="700" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
  ${d}
- <line x1="${mx}" y1="${cy+tubeH/2}" x2="${mx}" y2="196" stroke="var(--ink)" stroke-width="2"/>
- <rect x="${mx-38}" y="196" width="76" height="16" rx="4" fill="var(--ink)"/>
- <text x="${mx}" y="208" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
- <text x="${mx}" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${n} globules vus</text>
- <text x="${mx}" y="282" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
- <text x="${mx}" y="${by-10}" text-anchor="middle" font-size="13" fill="var(--ink)">eau en excès dans les vaisseaux</text>
+ <line x1="${mx}" y1="${cy+tubeH/2}" x2="${mx}" y2="236" stroke="var(--ink)" stroke-width="2"/>
+ <rect x="${mx-38}" y="236" width="76" height="16" rx="4" fill="var(--ink)"/>
+ <text x="${mx}" y="248" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
+ <text x="${mx}" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${n} globules vus</text>
+ <text x="${mx}" y="345" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>
+ <text x="${mx}" y="320" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
+ <text x="${mx}" y="${by-10}" text-anchor="middle" font-size="13" fill="var(--ink)">eau en excès dans le secteur plasmatique</text>
  <rect x="${bx}" y="${by}" width="${bw}" height="22" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/>
  <rect x="${vw>=0?zero:zero+vw}" y="${by+2}" width="${Math.abs(vw)}" height="18" rx="4" fill="${vw>=0?'var(--water)':'var(--blood)'}" opacity=".8"/>
  <line x1="${zero}" x2="${zero}" y1="${by-4}" y2="${by+26}" stroke="var(--ink)" stroke-width="2"/>
@@ -400,15 +448,15 @@ function schema(){
  ${S.sit?`<text x="${mx}" y="${by+66}" text-anchor="middle" font-size="13" fill="var(--warn)">assis : 0,3 L stagnent dans les jambes</text>`:''}
  <text x="550" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Rein</text>
  ${arrow(x1+2,cy,522,cy,Math.min(24,qf/45))}
- ${rate(526,50,48,150,qf,'UF horaire',true)}
- ${qf>20?arrow(596,160,656,160,Math.min(12,qf/70)):''}
+ ${rate(526,60,48,150,qf,'UF horaire',true)}
+ ${qf>20?arrow(596,190,656,190,Math.min(12,qf/70)):''}
  <text x="712" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Volume d'UF</text>
  ${tank(660,44,104,230,S.uf/1000,5,'volume d\'UF','var(--water)',`<line x1="654" x2="770" y1="${274-S.ufT/5*230}" y2="${274-S.ufT/5*230}" stroke="var(--blood)" stroke-width="2" stroke-dasharray="5 4"/><text x="650" y="${278-S.ufT/5*230}" text-anchor="end" font-size="12" font-weight="700" fill="var(--blood)">objectif</text>`)}
- <g class="${urg?'urg':''}">
-  ${urg?`<rect x="626" y="332" width="150" height="80" rx="12" fill="var(--blood)"/>`:''}
-  <text x="712" y="352" text-anchor="middle" font-size="13" fill="${urg?'#fff':'var(--mut)'}">${urg?'URGENCE':'PA · FC'}</text>
-  <text x="712" y="380" text-anchor="middle" font-size="24" font-weight="700" fill="${urg?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
-  <text x="712" y="402" text-anchor="middle" font-size="15" font-weight="700" fill="${urg?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
+ <g class="${mal?'urg':''}">
+  ${mal?`<rect x="626" y="340" width="150" height="80" rx="12" fill="var(--blood)"/>`:''}
+  <text x="712" y="360" text-anchor="middle" font-size="13" font-weight="700" fill="${mal?'#fff':'var(--mut)'}">${urg?'URGENCE':mal?'MALAISE':'PA · FC'}</text>
+  <text x="712" y="388" text-anchor="middle" font-size="24" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
+  <text x="712" y="410" text-anchor="middle" font-size="15" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
@@ -432,33 +480,35 @@ function render(){
  if(P.mode==='auto'){const pts=[];for(let m=0;m<=P.dur;m+=5)pts.push([m,refAt(m)]);lines.push({pts,c:'var(--ink)',t:'courbe prévue → cible '+P.lim+' %'})}
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
  chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %');
- chart($('gPa'),'p',50,190,[60,100,140,180],[{v:80,c:'var(--blood)',t:'80 mmHg : urgence'}],'');
- const r=vsr(),sl=slope(),urg=S.pas<80;
+ chart($('gPa'),'p',50,190,[60,100,140,180],[{v:90,c:'var(--blood)',t:'90 mmHg : malaise'}],'');
+ const r=vsr(),sl=slope(),mal=S.pas<90;
  $('sQ').textContent=Math.round(S.quf)+' mL/h';$('sRf').textContent=Math.round(Math.max(0,S.qref))+' mL/h';$('sUF').textContent=nf(S.uf/1000)+' / '+nf(S.ufT)+' L';
  $('sR').textContent=nf(r,1)+' %';$('sP').textContent=Math.round(S.pas)+'/'+pad()+' · '+Math.round(S.fc);
  $('sS').textContent=sl===null?'–':nf(sl,1)+' %/L';
  $('cR').classList.toggle('alert',r<tv);
- $('cP').classList.toggle('alert',S.pas<95&&!urg);$('cP').classList.toggle('urg',urg);
+ $('cP').classList.toggle('alert',S.pas<100&&!mal);$('cP').classList.toggle('urg',mal);
  status();
 }
 // ---------- scénarios
 function caption(t,tag){$('capTx').textContent=t;$('capTag').textContent=tag;$('cap').hidden=false}
-function reached(st){if(st.abs!==undefined)return S.t>=st.abs||S.done;return st.to===0||(typeof st.to==='number'&&S.t>=st.to)||(st.to==='sync'&&(S.syncVsr!==null||S.done))||(st.to==='end'&&S.done)}
+function reached(st){if(st.abs!==undefined)return S.t>=st.abs||S.done;return st.to===0||(typeof st.to==='number'&&S.t>=st.to)||(st.to==='sync'&&(S.syncVsr!==null||S.done))||(st.to==='mal'&&(S.malVsr!==null||S.done))||(st.to==='end'&&S.done)}
 function rescue(){S.stop=true;S.trend=true;S.pv+=200;S.uf-=200;syncToggles()}
+function restit(){S.stop=true;S.trend=true;S.pv+=550;S.uf-=550;syncToggles()}
+function initScript(){const st=SCRIPTS[cas][0];sc={i:0,phase:'hold',left:1e9,cap:st.say};caption(st.say,'Le cas');$('bPlay').textContent='▶ Lancer la dialyse';saveSnap(true)}
 function script(dt){
  const steps=SCRIPTS[cas];
  if(sc.phase==='next'){sc.i++;
   if(sc.i>=steps.length){sc.done=true;run=false;$('capTag').textContent='Fin';$('bPlay').textContent='▶ Rejouer le cas';return}
-  const st=steps[sc.i];if(st.act==='rescue')rescue();if(st.act==='doc'){S.ufT=P.docUf;S.doc=true}
+  const st=steps[sc.i];if(st.act==='rescue')rescue();if(st.act==='restit')restit();if(st.act==='doc'){S.ufT=P.docUf;S.doc=true}
   delete st.abs;if(typeof st.to==='string'&&st.to[0]==='+')st.abs=S.t+ +st.to.slice(1);
   sc.abs=st.abs;sc.phase='run';
-  caption(st.pre||(typeof st.say==='function'?'…':st.say),'Phase '+(sc.i+1)+'/'+steps.length);}
+  caption(st.pre||(typeof st.say==='function'?'…':st.say),'Phase '+sc.i+'/'+(steps.length-1));}
  const st=steps[sc.i];if(sc.abs!==undefined)st.abs=sc.abs;else delete st.abs;
  if(sc.phase==='run'){
   let budget=dt*(st.v||0);
   while(!reached(st)&&budget>0){step(0.25);budget-=0.25;if(Math.round(S.t*4)%2===0)snap()}
-  if(reached(st)){sc.phase='hold';sc.left=Math.max(2,st.hold-1.5);sc.cap=typeof st.say==='function'?st.say():st.say;caption(sc.cap,'Phase '+(sc.i+1)+'/'+steps.length+(pas?' · ⏩ pour continuer':''));saveSnap(true)}
- }else if(sc.phase==='hold'){if(!pas)sc.left-=dt;if(sc.left<=0)sc.phase='next'}
+  if(reached(st)){sc.phase='hold';sc.left=Math.max(2,(st.hold||4)-1.5);sc.cap=typeof st.say==='function'?st.say():st.say;caption(sc.cap,'Phase '+sc.i+'/'+(steps.length-1)+(pas?' · ⏭ pour continuer':''));saveSnap(true)}
+ }else if(sc.phase==='hold'){if(!pas&&sc.i>0)sc.left-=dt;if(sc.left<=0)sc.phase='next'}
 }
 function loop(ts){
  const dt=Math.min(0.1,(ts-last)/1000);last=ts;
@@ -467,17 +517,21 @@ function loop(ts){
 }
 // ---------- commandes
 $('bPlay').onclick=()=>{
- if(cas!=='libre'&&(!sc||sc.done)){reset();sc={i:-1,phase:'next'}}else if(S.done&&!sc)reset();
+ if(cas!=='libre'){
+  if(!sc||sc.done)loadCase(cas);
+  if(sc.i===0&&sc.phase==='hold'){sc.phase='next';run=true;$('bPlay').textContent='❚❚ Pause';return}
+ }else if(S.done)reset();
  run=!run;$('bPlay').textContent=run?'❚❚ Pause':'▶ Reprendre';
- if(run&&$('capTag').textContent==='Retour')$('cap').hidden=true;
+ if(run&&$('capTag').textContent==='Retour')$('capTag').textContent='Lecture';
 };
-$('bSkip').onclick=()=>{if(sc&&!sc.done){if(!run){run=true;$('bPlay').textContent='❚❚ Pause'}if(sc.phase==='hold')sc.left=0;else{const st=SCRIPTS[cas][sc.i];st.v=st.v; while(!reached(st)&&!S.done){step(0.25);if(Math.round(S.t*4)%2===0)snap()}}}else{for(let i=0;i<120&&!S.done;i++){step(0.25);if(Math.round(S.t*4)%2===0)snap()}}render()};
+$('bSkip').onclick=()=>{if(sc&&!sc.done){if(!run){run=true;$('bPlay').textContent='❚❚ Pause'}if(sc.phase==='hold')sc.left=0;else{const st=SCRIPTS[cas][sc.i];while(!reached(st)&&!S.done){step(0.25);if(Math.round(S.t*4)%2===0)snap()}}}else{for(let i=0;i<120&&!S.done;i++){step(0.25);if(Math.round(S.t*4)%2===0)snap()}}render()};
 $('bBack').onclick=()=>{
  if(sc){const stepSn=snaps.filter(x=>x.step);if(!stepSn.length)return;
   const idx=Math.max(0,sc.i-1);
   const sn=stepSn.filter(x=>x.sc.i<=idx).pop()||stepSn[0];restore(sn);return}
  const sn=snaps.filter(x=>x.t<=S.t-30).pop()||snaps[0];if(sn)restore(sn);
 };
+$('bReset').onclick=()=>loadCase(cas);
 $('tb').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*P.dur;if(t>=S.t)return;const sn=snaps.filter(x=>x.t<=t).pop()||snaps[0];if(sn)restore(sn)});
 const R={iUF:['oUF','uf',v=>nf(v)+' L'],iD:['oD','dur',v=>fmtT(v)],iL:['oL','lim',v=>v+' %'],iS:['oS','sur',v=>nf(v)+' L'],iC:['oC','res',v=>v+' %'],iP:['oP','pas0',v=>v+' mmHg']};
 function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).textContent=f(P[k])}
@@ -488,18 +542,26 @@ function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).t
 for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
 seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);
+$('qCap').onclick=()=>$('bCap').hidden=!$('bCap').hidden;
+$('bCapX').onclick=()=>$('bCap').hidden=true;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('bCap').hidden=true});
 $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
-seg('lect',v=>{pas=v==='pas';$('bSkip').textContent=pas?'⏩ Phase suivante':'⏩ Passer';if(sc&&sc.phase==='hold')$('capTag').textContent='Phase '+(sc.i+1)+'/'+SCRIPTS[cas].length+(pas?' · ⏩ pour continuer':'')});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;
+seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
-function loadCase(c){cas=c;$('caseSel').value=c;delete P.docAt;delete P.docUf;Object.assign(P,{steep:9,vary:0,share:SHARE},CASES[c].p);$('brief').innerHTML='<b></b><br><span></span>';$('brief').querySelector('b').textContent=CASES[c].t;$('brief').querySelector('span').textContent=CASES[c].d;syncUI();reset()}
+function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
+ if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
 function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
 $('eSit').onclick=()=>{S.sit=!S.sit;S.pv+=S.sit?-300:300;$('eSit').setAttribute('aria-pressed',S.sit)};
 $('eBolus').onclick=()=>{S.pv+=200;S.uf-=200};
-window.simCase=(c,ov)=>{loadCase(c);if(ov){Object.assign(P,ov);reset()}const out=[];let sync=null,maxQ=0;while(!S.done){step(0.25);maxQ=Math.max(maxQ,S.quf);if(Math.round(S.t*4)%120===0)out.push([Math.round(S.t),+vsr().toFixed(1),Math.round(S.pas),Math.round(S.quf),Math.round(S.qref),+(S.uf/1000).toFixed(2)]);if(S.syncVsr!==null&&!sync)sync=[Math.round(S.t),+S.syncVsr.toFixed(1),+(S.uf/1000).toFixed(2)]}
- const res={c,tol:+tolVsr().toFixed(1),end:[+vsr().toFixed(1),+(S.uf/1000).toFixed(2),Math.round(S.minPas)],maxQ:Math.round(maxQ),slope:+slope().toFixed(1),sync,trace:out};loadCase('libre');return res};
+// test : joue un cas en entier sans affichage (avec la visite du médecin pour le cas 4)
+window.simCase=(c,ov)=>{loadCase(c);if(ov){Object.assign(P,ov);reset()}sc=null;const out=[];let maxQ=0,t60=null;
+ while(!S.done){if(c==='sec'&&S.t>=25&&!S.doc){S.ufT=P.docUf;S.doc=true}step(0.25);maxQ=Math.max(maxQ,S.quf);if(Math.abs(S.t-60)<0.13)t60=[+vsr().toFixed(1),+(S.uf/1000).toFixed(2),Math.round(S.pas),Math.round(S.vc*100)];
+  if(Math.round(S.t*4)%120===0)out.push([Math.round(S.t),+vsr().toFixed(1),Math.round(S.pas),Math.round(S.quf),Math.round(S.qref),+(S.uf/1000).toFixed(2),Math.round(S.vc*100)])}
+ const res={c,tol:+tolVsr().toFixed(1),t60,mal:S.malVsr===null?null:[+S.malVsr.toFixed(1),+(S.malUf/1000).toFixed(2)],end:[+vsr().toFixed(1),+(S.uf/1000).toFixed(2),Math.round(S.minPas),+(Math.max(0,S.is)/1000).toFixed(2),+((bv()-BVN)/1000).toFixed(2)],maxQ:Math.round(maxQ),trace:out};loadCase('libre');return res};
 loadCase('libre');requestAnimationFrame(t=>{last=t;loop(t)});
+
 }
 </script>
 <script>
