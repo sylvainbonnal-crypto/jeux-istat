@@ -6,8 +6,9 @@ Pages web de la formation infirmière « gestes d'urgence en dialyse ».
 |---|---|
 | `index.html` | Sommaire |
 | `volemie.html` | Volémie en dialyse : VSR, refilling, régulation automatique, 4 cas cliniques |
-| `equilibre.html` | Équilibre acido-basique : balance, causes, compensation, potassium, tickets i-STAT et QR code du jeu |
-| `jeu-istat.html` | Jeu sur téléphone : 4 tickets i-STAT à interpréter |
+| `equilibre.html` | Équilibre acido-basique : balance, causes, compensation, potassium |
+| `istat.html` | i-STAT : QR code du jeu, réponses des participants en direct, tickets à présenter |
+| `jeu-istat.html` | Jeu sur téléphone (page ouverte par le QR code) |
 
 ## Mettre à jour une page
 
@@ -19,6 +20,8 @@ Pages web de la formation infirmière « gestes d'urgence en dialyse ».
 
 `https://VOTRE-PSEUDO.github.io/NOM-DU-DEPOT/`
 
-Le QR code de la page `equilibre.html` pointe automatiquement vers `jeu-istat.html` du même site.
+Le bouton « QR code du jeu », en haut de chaque page, affiche le QR code en grand. Il pointe automatiquement vers `jeu-istat.html` du même site, avec le code de la session en cours.
+
+Les réponses des participants passent par le service gratuit ntfy.sh : utiliser des prénoms ou des noms d'équipe uniquement.
 
 Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques.
