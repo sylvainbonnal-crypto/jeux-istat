@@ -131,7 +131,7 @@ button small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
  <div class="dn col" data-side="dn"><h3>Ce qui fait baisser le pH (acidose)</h3><div class="btns">
   <div class="cz"><button data-id="resp" aria-pressed="false">Le patient respire mal<small>OAP qui s'épuise, somnolence, sédation : le CO₂ s'accumule</small></button><button class="q" data-q="resp" aria-expanded="false" aria-label="Explication : le patient respire mal">?</button></div>
   <div class="cz"><button data-id="nodial" aria-pressed="false">Pas de dialyse depuis plusieurs jours<small>les acides de l'alimentation consomment le bicarbonate</small></button><button class="q" data-q="nodial" aria-expanded="false" aria-label="Explication : pas de dialyse">?</button></div>
-  <div class="cz"><button data-id="hyperk" aria-pressed="false">Hyperkaliémie<small>repas riche en potassium, séance manquée ; l'acidose qui l'accompagne fait encore sortir le K⁺ des cellules</small></button><button class="q" data-q="hyperk" aria-expanded="false" aria-label="Explication : hyperkaliémie">?</button></div>
+  <div class="cz"><button data-id="hyperk" aria-pressed="false">Hyperkaliémie<small>repas riche en potassium, séance manquée : le K⁺ en trop entre dans les cellules et en chasse des H⁺, le sang s'acidifie un peu</small></button><button class="q" data-q="hyperk" aria-expanded="false" aria-label="Explication : hyperkaliémie">?</button></div>
   <div class="cz"><button data-id="choc" aria-pressed="false">Choc, sepsis, arrêt circulatoire<small>acidose lactique et hyperkaliémie : les tissus manquent d'O₂, les cellules abîmées libèrent du K⁺</small></button><button class="q" data-q="choc" aria-expanded="false" aria-label="Explication : choc et sepsis">?</button></div>
   <div class="cz"><button data-id="diarr" aria-pressed="false">Diarrhée abondante<small>perte digestive de bicarbonate (et de potassium)</small></button><button class="q" data-q="diarr" aria-expanded="false" aria-label="Explication : diarrhée">?</button></div>
  </div><div class="qpanel" hidden aria-live="polite"></div></div>
@@ -180,7 +180,9 @@ let C=40,B=24,KB=4.5,anim=null,curK=4.5;
 const on=new Set();
 const ph=(b,c)=>6.1+Math.log10(b/(0.03*c));
 // déplacement du K⁺ par l'échange H⁺/K⁺ : fort en acidose minérale, plus faible en respiratoire, presque nul avec les lactates
-const kShift=(b,c,org=0)=>6*(7.4-ph(b+org,40))+2*(7.4-ph(24,c));
+// acidose métabolique : jusqu'à +0,6 mmol/L par 0,1 de pH ; alcalose métabolique : effet plus faible (≈ −0,25) ; respiratoire : faible (≈ 0,2)
+const shM=d=>d>0?6*d:2.5*d;
+const kShift=(b,c,org=0)=>shM(7.4-ph(b+org,40))+2*(7.4-ph(24,c));
 const orgB=()=>on.has('choc')?10:0;
 const kOf=(b,c,kb)=>Math.max(2.5,Math.min(9,kb+kShift(b,c,orgB())));
 // tickets i-STAT (ouverts depuis la page i-STAT : equilibre.html?ticket=0 à 4)
@@ -240,8 +242,11 @@ function arr(x1,x2,y,col){return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}
 const rbc=(x,y,r)=>`<g transform="translate(${x},${y})" opacity=".22"><ellipse rx="${r}" ry="${r*0.42}" fill="var(--acid)"/><ellipse rx="${r*0.45}" ry="${r*0.18}" fill="light-dark(#fff,#2a1714)"/></g>`;
 function cell(p){
  const K=kOf(B,C,KB),h=Math.pow(10,9-p);curK=K;
- const hOut=Math.round(Math.max(1,Math.min(14,h/4))),kOut=Math.round(Math.max(3,Math.min(26,K*2.6)));
- const hIn=Math.round(Math.max(1,Math.min(14,2+(7.4-p)*24))),kIn=Math.round(Math.max(18,Math.min(34,30-(K-4.5)*3)));
+ // au départ (pH 7,40 ; K⁺ 4,5) : 2 rangées de K⁺ et 2 rangées de H⁺ de chaque côté (12 + 12)
+ const cl=v=>Math.round(Math.max(3,Math.min(24,v)));
+ const kOut=cl(12*K/4.5),hOut=cl(12*h/40);
+ const kIn=cl(12-4*kShift(B,C,orgB())+(on.has('hyperk')?3:0)+(on.has('ttt')?4:0)-(on.has('choc')?5:0)-(on.has('dialyse')?2:0));
+ const hIn=cl(12+30*(7.4-p)-(on.has('hyperk')?3:0));
  let s=`<rect x="14" y="34" width="250" height="296" rx="46" fill="light-dark(#fde7e3,#341a16)" stroke="light-dark(#e7a49a,#7a3a30)" stroke-width="10"/>
  ${rbc(80,300,26)}${rbc(200,52,22)}${rbc(230,250,20)}${rbc(60,120,18)}
  <text x="139" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="var(--acid)">Vaisseau (sang)</text>
@@ -254,7 +259,8 @@ function cell(p){
  for(let n=0;n<kIn;n++){const q=SC[n];s+=ion(q[0],q[1],'K⁺','var(--kk)')}
  for(let n=0;n<hIn;n++){const q=SC[SC.length-1-n];s+=ion(q[0],q[1],'H⁺','var(--acid)',10)}
  // échanges entre le sang et la cellule : 3 lignes de K⁺ en haut, 3 lignes de H⁺ en bas
- let dir=0;if(flow==='ttt')dir=-1;else if(flow==='org')dir=0;else if(p<7.37)dir=1;else if(p>7.43)dir=-1;
+ const hyp=flow==='hyper'&&p>=7.33; // si une acidose franche s'y ajoute, c'est elle qui l'emporte
+ let dir=0;if(flow==='ttt'||hyp)dir=-1;else if(flow==='org')dir=0;else if(p<7.37)dir=1;else if(p>7.43)dir=-1;
  const kOn=dir!==0||flow==='org',hOn=dir!==0;
  const kToCell=dir<0,hToCell=dir>0;
  const lanes=(ys,lab,col,r,on,toCell)=>ys.map((y,i)=>{
@@ -273,7 +279,7 @@ function cell(p){
  $('vK').textContent=nf(K,1);$('vK').style.color=col;
  $('vKs').textContent='mmol/L · '+(K>=6.5?'hyperkaliémie menaçante':K>=5.5?'hyperkaliémie':K<3.5?'hypokaliémie':'normale');$('vKs').style.color=col;
  const resp=C>45&&B>=22;
- $('vKi').textContent=flow==='ttt'?'Le traitement fait rentrer le K⁺ dans les cellules : la kaliémie baisse vite, mais le potassium reste dans le corps.':
+ $('vKi').textContent=hyp?'Hyperkaliémie : le K⁺ en trop dans le sang entre en partie dans les cellules ; en échange, des H⁺ en sortent : le sang s\'acidifie un peu. Les cellules ne stockent pas tout : la kaliémie reste haute.':flow==='ttt'?'Le traitement fait rentrer le K⁺ dans les cellules : la kaliémie baisse vite, mais le potassium reste dans le corps.':
   flow==='org'?'Sepsis : acidose lactique. L\'échange H⁺/K⁺ joue peu avec les lactates ; le K⁺ monte surtout parce que des cellules abîmées le libèrent (lyse, catabolisme) et que le rein ne l\'élimine pas.':
   p<7.37?(resp?'Acidose respiratoire : les H⁺ entrent dans les cellules, des K⁺ en sortent. Effet modeste sur la kaliémie.':'Acidose métabolique : les H⁺ entrent dans les cellules ; pour garder l\'équilibre des charges, des K⁺ en sortent. Repère classique : jusqu\'à +0,6 mmol/L de K⁺ quand le pH baisse de 0,1, très variable.'):
   p>7.43?'Alcalose : les H⁺ sortent des cellules et les K⁺ y rentrent. La kaliémie baisse.':'pH normal : pas de transfert net entre la cellule et le sang.';
@@ -318,12 +324,12 @@ function delta(p0,b0,k0,c,b,kb){
 const CA={
  resp:{dc:20,m:'Le CO₂ s\'accumule : le plateau acide s\'alourdit, le pH baisse.'},
  nodial:{db:-8,dk:0.8,m:'Sans dialyse, les acides consomment le bicarbonate : le plateau base s\'allège. Le potassium s\'accumule aussi.'},
- hyperk:{db:-2,dk:1.5,m:'Le potassium s\'accumule (apports, pas d\'élimination). L\'acidose qui l\'accompagne fait entrer les H⁺ dans les cellules et en fait sortir encore du K⁺ : la kaliémie monte plus.'},
+ hyperk:{db:-2,dk:1,fl:'hyper',m:'Le potassium s\'accumule (apports, pas d\'élimination). Les cellules en captent une partie et rejettent des H⁺ en échange : le bicarbonate les tamponne, le pH baisse un peu.'},
  choc:{db:-10,dk:1.3,fl:'org',m:'Sepsis, choc : les lactates consomment le bicarbonate (acidose) et les cellules abîmées libèrent leur potassium (hyperkaliémie).'},
  diarr:{db:-5,dk:-0.8,m:'Perte digestive de bicarbonate : le pH baisse. Le K⁺ baisse aussi.'},
  hyperv:{dc:-15,m:'Le CO₂ est soufflé : le plateau acide s\'allège, le pH monte.'},
- dialyse:{db:8,dk:-2,m:'Le bain bicarbonaté recharge la base et le potassium est épuré : environ −1 mmol/L la première heure, −2 mmol/L en fin de séance.'},
- ttt:{db:4,dk:-1,fl:'ttt',m:'Insuline-glucose (± salbutamol) : le K⁺ rentre dans les cellules, environ −0,7 à −1 mmol/L en une heure. Il reste dans le corps : seule la dialyse l\'élimine.'},
+ dialyse:{db:8,m:'Le bain bicarbonaté recharge la base et le potassium est épuré : environ −1 mmol/L la première heure, jusqu\'à −2 mmol/L en fin de séance, en se rapprochant du K⁺ du bain (sans descendre sous ≈ 3,5 ici).'},
+ ttt:{db:4,dk:-0.9,fl:'ttt',m:'Insuline-glucose (± salbutamol) : le K⁺ rentre dans les cellules, environ −0,7 à −1 mmol/L en une heure. Il reste dans le corps : seule la dialyse l\'élimine.'},
  vomi:{db:6,dk:-0.3,m:'Perte d\'acide gastrique : le bicarbonate monte, le pH aussi.'},
  lung:{m:'Le poumon ajuste le CO₂ dans le sens inverse du trouble métabolique : le pH se rapproche de la normale… sans l\'atteindre.'},
  gut:{db:-3,dk:-0.6,m:'Chez le dialysé, le côlon élimine plus de potassium qu\'en temps normal : compensation partielle. Mais une diarrhée fait aussi perdre du bicarbonate.'}
@@ -338,7 +344,8 @@ const QX={
  nodial:{l:['Chaque jour, l\'alimentation produit des acides (environ 1 mmol d\'H⁺ par kg). Le rein ne les élimine plus : ils consomment le bicarbonate entre deux séances. C\'est l\'acidose métabolique du dialysé, plus marquée après le week-end.',
   'Le potassium apporté par l\'alimentation s\'accumule aussi, et l\'acidose en fait sortir des cellules : hyperkaliémie du lundi.']},
  hyperk:{l:['Le potassium est à 98 % dans les cellules. Chez le dialysé, il s\'accumule entre les séances : apports (fruits, légumes secs, chocolat), séance manquée ou écourtée, certains médicaments.',
-  'L\'acidose qui accompagne souvent l\'hyperkaliémie aggrave la situation : les H⁺ entrent dans les cellules et, en échange, des K⁺ en sortent. La kaliémie monte encore.',
+  'Le K⁺ en trop dans le sang entre en partie dans les cellules ; pour garder l\'équilibre des charges, des H⁺ en sortent. Ces H⁺ consomment un peu de bicarbonate : le pH baisse légèrement.',
+  'À l\'inverse, quand c\'est l\'acidose qui commence (pas de dialyse), les H⁺ entrent et les K⁺ sortent : la kaliémie monte. Chez le dialysé du lundi, les deux s\'additionnent : acidose + hyperkaliémie (activez aussi « Pas de dialyse »).',
   'Le calcium IV protège le cœur mais ne baisse pas la kaliémie (diapo 42). Seule la dialyse retire vraiment le potassium.']},
  choc:{l:['En cas de choc ou de sepsis, les tissus manquent d\'O₂ et fabriquent de l\'acide lactique : il consomme le bicarbonate, le pH baisse (acidose métabolique, lactates > 2 mmol/L).',
   'Hyperkaliémie fréquente : les cellules abîmées (lyse, muscle, catabolisme) libèrent leur potassium, et le rein ne l\'élimine pas. Ce n\'est pas surtout l\'échange H⁺/K⁺ : avec les lactates, il joue peu.',
@@ -384,7 +391,9 @@ document.querySelectorAll('.col .q').forEach(q=>q.onclick=()=>{
 document.querySelectorAll('.q.inl').forEach(q=>q.onclick=()=>{const id=q.dataset.q,box=$('q_'+id),open=box.hidden;if(open)fill(box,id);box.hidden=!open;q.setAttribute('aria-expanded',open)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&qOpen)closePanels()});
 const base={c:40,b:24,k:4.5};
-function target(){let c=base.c,b=base.b,k=base.k;for(const id of on){const x=CA[id];c+=x.dc||0;b+=x.db||0;k+=x.dk||0}
+function target(){let c=base.c,b=base.b,k=base.k;for(const id of on){if(id==='dialyse')continue;const x=CA[id];c+=x.dc||0;b+=x.db||0;k+=x.dk||0}
+ // la dialyse baisse la kaliémie d'environ 2 mmol/L, en se rapprochant du K⁺ du bain (pas sous 3,5 ici)
+ if(on.has('dialyse')){const pre=kOf(b,c,k),want=pre>3.5?Math.max(3.5,pre-2):pre;b+=CA.dialyse.db;k=want-kShift(b,c,orgB())}
  if(on.has('lung')){if(b<22)c=Math.min(c,1.5*b+8);else if(b>26)c=Math.max(c,Math.min(55,40+0.7*(b-24)))}
  return {c:Math.max(15,Math.min(90,c)),b:Math.max(5,Math.min(45,b)),k:Math.max(3,Math.min(7.5,k))}}
 function apply(fl=null,dur=1200,show=true){const p0=ph(B,C),b0=B,k0=curK,t=target();if(show)delta(p0,b0,k0,t.c,t.b,t.k);go(t.c,t.b,dur,t.k,fl)}
