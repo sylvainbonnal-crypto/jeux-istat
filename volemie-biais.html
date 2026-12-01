@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Même charte que la page Volémie / UF : blanc, encre bleu nuit, rouge sang, bleu eau ; Atkinson Hyperlegible */
+/* Même charte que la page Volémie / UF : blanc, encre bleu nuit, rouge sang, bleu eau ; Atkinson Hyperlegible ; menu compact à la place du bandeau */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
@@ -15,8 +15,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(12px,1.6vw,24px) max(1.6vw,12px)}
+.band{padding:10px max(1.6vw,12px) clamp(12px,1.6vw,24px)}
 h2{font-size:21px;margin:0 0 8px;line-height:1.2}h2 small{font-size:14px;font-weight:400;color:var(--mut);margin-left:6px}
+h2 .fm{margin-right:10px}
 .sub{color:var(--mut);margin:0 0 8px;font-size:15px}
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .grid .biais{grid-column:1/-1}
@@ -41,34 +42,13 @@ h2{font-size:21px;margin:0 0 8px;line-height:1.2}h2 small{font-size:14px;font-we
 .src a{color:var(--water);font-weight:700}
 .hint{font-size:13px;color:var(--mut)}
 a:focus-visible{outline:3px solid var(--water);outline-offset:2px}
-/* barre de menu commune */
-.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:#13212c;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;min-height:56px}
-.topnav a{color:#fff;text-decoration:none}
-.topnav .brand{font-weight:700;font-size:17px;margin-right:6px;white-space:nowrap}
-.tnl{display:flex;gap:4px;flex-wrap:wrap}
-.tnl a{padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;min-height:40px;display:flex;align-items:center}
-.tnl a:hover,.tnl a:focus-visible{background:#2a3a46;outline:none}
-.tnl a[aria-current=page]{background:#fff;color:#13212c}
-.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center}
-.tnq{margin-left:auto;background:#c62828;border-color:#c62828}
-.tnb{display:none}
-.tnb:focus-visible,.tnq:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
-@media(max-width:820px){.tnb{display:inline-flex}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
- .topnav{gap:6px}.topnav .brand{font-size:15px}.tnx{display:none}.tnb,.tnq{padding:8px 10px;font-size:15px}}
 </style>
 </head>
 <body>
-<nav class="topnav" aria-label="Menu du site">
- <a class="brand" href="index.html">Urgences en dialyse</a>
- <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
- <div class="tnl" id="tnl"><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html" aria-current="page">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">i-STAT</a></div>
- <a class="tnq" href="istat.html#qr">QR code<span class="tnx">&nbsp;du jeu</span></a>
-</nav>
-
 <div class="band">
 <div class="grid">
 <section class="card sect" aria-labelledby="h1">
- <h2 id="h1">Les trois secteurs de l'eau <small>adulte de 70 kg · eau ≈ 60 % du poids ≈ 42 L</small></h2>
+ <h2 id="h1"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html" aria-current="page">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav>Les trois secteurs de l'eau <small>adulte de 70 kg · eau ≈ 60 % du poids ≈ 42 L</small></h2>
  <div class="chain" aria-label="Chemin de l'eau pendant l'UF">
   <div class="box ic"><b>Intracellulaire</b><span class="nb">≈ 40 % · ≈ 28 L</span></div><i aria-hidden="true">→</i>
   <div class="box is"><b>Interstitiel</b><span class="nb">≈ 15 % · ≈ 10 à 11 L</span></div><i aria-hidden="true">→</i>
@@ -115,9 +95,28 @@ a:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 </div>
 <p class="hint" style="margin-top:12px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Le fonctionnement exact de la régulation dépend du générateur.</p>
 </div>
+<style>
+/* menu compact : un seul bouton, à la place de l'ancien bandeau du haut */
+.fm{position:relative;display:inline-block;vertical-align:middle;z-index:60}
+.fm>button{font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;background:#13212c;color:#fff;border:1px solid #13212c;cursor:pointer;text-align:center}
+.fm>button:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
+.fml{position:absolute;top:46px;left:0;display:flex;flex-direction:column;gap:2px;background:#13212c;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.fml[hidden]{display:none}
+.fml a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.fml a:hover,.fml a:focus-visible{background:#2a3a46;outline:none}
+.fml a[aria-current=page]{background:#fff;color:#13212c}
+.fml a.qr{background:#c62828;margin-top:4px}
+</style>
 <script>
-{const $=id=>document.getElementById(id);
-$('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};}
+{
+const b=document.getElementById('tnb'),l=document.getElementById('tnl');
+const menu=o=>{l.hidden=!o;b.setAttribute('aria-expanded',o)};
+b.onclick=()=>menu(l.hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.fm'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+}
 </script>
+
 </body>
 </html>

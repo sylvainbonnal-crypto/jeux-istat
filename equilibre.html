@@ -110,7 +110,7 @@ button small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Équilibre acido-basique</h1>
 <div class="topb">
  <div class="card balc"><nav class="fm" aria-label="Menu du site"><button id="tnb" aria-expanded="false" aria-controls="tnl">☰ Menu</button>
-  <div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html" aria-current="page">Équilibre acido-basique</a><a href="istat.html">i-STAT</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav>
+  <div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html" aria-current="page">Équilibre acido-basique</a><a href="istat.html">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav>
   <svg id="bal" viewBox="0 30 640 330" role="img" aria-label="Balance acide base"></svg></div>
  <div class="card cA">
   <div class="phrow"><div class="big" id="vPh">7,40</div><div class="state" id="vSt">pH normal</div><button class="nq txt" type="button" style="margin-left:auto">? Normes : artériel, FAV, KT</button></div>
@@ -181,7 +181,7 @@ const shM=d=>d>0?6*d:2.5*d;
 const kShift=(b,c,org=0)=>shM(7.4-ph(b+org,40))+2*(7.4-ph(24,c));
 const orgB=()=>on.has('choc')?10:0;
 const kOf=(b,c,kb)=>Math.max(2.5,Math.min(9,kb+kShift(b,c,orgB())));
-// tickets i-STAT (ouverts depuis la page i-STAT : equilibre.html?ticket=0 à 4)
+// tickets de gaz du sang (ouverts depuis la page Gaz du sang : equilibre.html?ticket=0 à 4)
 const TK=[
  {n:'A · Mme A',c:30,b:24,k:4.4},{n:'B · M. D',c:62,b:24,k:5.3},{n:'C · Mme B',c:42,b:18,k:5.0},{n:'D · M. P',c:32,b:15,k:7.2},{n:'E · Mme L',c:26,b:23,k:3.9}
 ];
@@ -237,12 +237,21 @@ function ion(x,y,t,col,r=12){return `<g transform="translate(${x},${y})"><circle
 const rbc=(x,y,r)=>`<g transform="translate(${x},${y})" opacity=".22"><ellipse rx="${r}" ry="${r*0.42}" fill="var(--acid)"/><ellipse rx="${r*0.45}" ry="${r*0.18}" fill="light-dark(#fff,#2a1714)"/></g>`;
 function cell(p){
  const K=kOf(B,C,KB),h=Math.pow(10,9-p);curK=K;
- // au départ (pH 7,40 ; K⁺ 4,5) : 2 rangées pleines de K⁺ (14) et 2 de H⁺ (14) de chaque côté ;
- // ce qui s'ajoute remplit les rangées du milieu, ce qui part creuse les rangées pleines
- const cl=v=>Math.round(Math.max(3,Math.min(21,v)));
- const kOut=cl(14*K/4.5),hOut=cl(14*h/40);
- const kIn=cl(14-4.5*kShift(B,C,orgB())+(on.has('hyperk')?3:0)+(on.has('ttt')?5:0)-(on.has('choc')?5:0)-(on.has('dialyse')?3:0));
- const hIn=cl(14+35*(7.4-p)-(on.has('hyperk')?3:0));
+ // échanges entre le sang et la cellule (mêmes règles que les flèches)
+ const hyp=flow==='hyper'&&p>=7.33; // si une acidose franche s'y ajoute, c'est elle qui l'emporte
+ let dir=0;if(flow==='ttt'||hyp)dir=-1;else if(flow==='org')dir=0;else if(p<7.37)dir=1;else if(p>7.43)dir=-1;
+ const kOn=dir!==0||flow==='org',hOn=dir!==0;
+ const kToCell=dir<0,hToCell=dir>0;
+ // au départ : 2 rangées pleines de K⁺ (14) et 2 de H⁺ (14) de chaque côté.
+ // Un ion qui passe quitte un secteur et arrive dans l'autre : une rangée se vide en partie, une 3e se remplit en face (7 au plus).
+ const mag=v=>Math.max(1,Math.min(7,Math.round(v)));
+ const weak=Math.abs(C-40)>5&&B>=22&&B<=26; // trouble respiratoire : échange plus faible
+ let tK=0,tH=0; // tK > 0 : K⁺ de la cellule vers le sang ; tH > 0 : H⁺ du sang vers la cellule
+ if(flow==='org')tK=mag((K-4.5)*3+1);
+ else if(hyp){const m=mag((K-4.5)*3+1);tK=-m;tH=-Math.max(1,Math.round(m/2))}
+ else if(flow==='ttt'){tK=-5;tH=-2}
+ else if(dir!==0){const m=mag(Math.abs(7.4-p)*30),mk=weak?Math.max(1,Math.round(m/2)):m;tH=dir*m;tK=dir*mk}
+ const kOut=14+tK,kIn=14-tK,hIn=14+tH,hOut=14-tH;
  let s=`<text x="125" y="19" text-anchor="middle" font-size="19" font-weight="700" fill="var(--acid)">Vaisseau (sang)</text>
  <text x="435" y="19" text-anchor="middle" font-size="19" font-weight="700" fill="var(--kk)">Cellule</text>
  <rect x="8" y="28" width="234" height="176" rx="34" fill="light-dark(#fde7e3,#341a16)" stroke="light-dark(#e7a49a,#7a3a30)" stroke-width="8"/>
@@ -254,11 +263,7 @@ function cell(p){
  for(let n=0;n<hOut;n++){const q=SB[SB.length-1-n];s+=ion(q[0],q[1],'H⁺','var(--acid)',10)}
  for(let n=0;n<kIn;n++){const q=SC[n];s+=ion(q[0],q[1],'K⁺','var(--kk)')}
  for(let n=0;n<hIn;n++){const q=SC[SC.length-1-n];s+=ion(q[0],q[1],'H⁺','var(--acid)',10)}
- // échanges entre le sang et la cellule : 2 lignes de K⁺ en haut, 2 lignes de H⁺ en bas
- const hyp=flow==='hyper'&&p>=7.33; // si une acidose franche s'y ajoute, c'est elle qui l'emporte
- let dir=0;if(flow==='ttt'||hyp)dir=-1;else if(flow==='org')dir=0;else if(p<7.37)dir=1;else if(p>7.43)dir=-1;
- const kOn=dir!==0||flow==='org',hOn=dir!==0;
- const kToCell=dir<0,hToCell=dir>0;
+ // lignes d'échange : 2 pour les K⁺ en haut, 2 pour les H⁺ en bas
  const lanes=(ys,lab,col,r,on,toCell)=>ys.map((y,i)=>{
   let g=`<line x1="240" x2="320" y1="${y}" y2="${y}" stroke="${on?col:'var(--line)'}" stroke-width="3" stroke-dasharray="4 5" opacity="${on?.55:1}"/>`;
   if(on){const a=toCell?232:328,b=toCell?328:232,tip=toCell?322:238,d=toCell?-9:9,dur=2.4;
@@ -403,7 +408,7 @@ $('iB').oninput=e=>{B=+e.target.value;let d=0;for(const id of on)d+=CA[id].db||0
 $('cKid').onclick=()=>{say('Chez le dialysé, le rein ne compense plus. Seule la séance de dialyse corrige le bicarbonate.');
  $('bal').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:400});};
 new ResizeObserver(balance).observe($('gauge'));
-// ticket ouvert depuis la page i-STAT
+// ticket ouvert depuis la page Gaz du sang
 const ti=new URLSearchParams(location.search).get('ticket');
 if(ti!==null&&TK[+ti]){const t=TK[+ti];Object.assign(base,{c:t.c,b:t.b,k:t.k-kShift(t.b,t.c)});apply(null,1400,false);say('Ticket '+t.n+' : à vous d\'interpréter.')}
 const menu=o=>{$('tnl').hidden=!o;$('tnb').setAttribute('aria-expanded',o)};

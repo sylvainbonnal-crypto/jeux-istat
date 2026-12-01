@@ -11,8 +11,8 @@
    IDEA: la planche d'un cours de physiologie qui s'anime, branchée sur l'écran du générateur
    PICTURE: côté patient (cellules → interstitiel → refilling → plasma) | côté machine (lignes, capteur, rein, dialysat, volume d'UF)
    COLOUR and TYPE: blanc, encre bleu nuit, rouge sang, bleu eau, orange = tolérance ; Atkinson Hyperlegible
-   LAYOUT: menu ; cas + commandes ; schéma (avec les chiffres) + courbes ; réglages */
-:root{color-scheme:light dark;
+   LAYOUT: menu compact + cas ; commandes ; schéma (avec les chiffres) + courbes ; réglages */
+:root{color-scheme:light dark;--navh:0px;
 --bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
 --blood:light-dark(#c62828,#ff6b6b);--bloodbg:light-dark(#fbe9e9,#3a1e22);--water:light-dark(#2f7fd1,#6fb2ff);--waterbg:light-dark(#dcecfb,#173149);
@@ -20,11 +20,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.band{padding:12px max(1.6vw,12px) 24px}
+.band{padding:10px max(1.6vw,12px) 24px}
 .cpick{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.cpick label{font-weight:700}
 .cpick select{font:inherit;font-size:17px;font-weight:700;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 320px;max-width:640px}
 .cpick select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
-.dock{position:sticky;top:var(--navh,56px);z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 0 8px}
+.dock{position:sticky;top:var(--navh,0px);z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 0 8px}
 .play{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
 .play .main{background:var(--blood);color:#fff;border-color:var(--blood);font-weight:700;min-width:150px}
 .tb{position:relative;height:26px;border-radius:13px;background:var(--panel);overflow:hidden;cursor:pointer}
@@ -74,41 +74,20 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .bubble .bx{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 10px}
 /* tout tient sur un écran de PC : phases + schéma + chiffres + courbes */
 @media (max-height:1100px) and (min-width:1001px){
- .cpick{display:inline-flex;vertical-align:middle;width:min(640px,46%)}.cpick select{min-height:38px;padding:4px 10px;font-size:16px}
+ .cpick{display:inline-flex;vertical-align:middle;width:min(760px,52%)}.cpick select{min-height:38px;padding:4px 10px;font-size:16px}
  .caption{font-size:16px;padding:8px 14px;min-height:0;margin:6px 0 4px}
  .dock{padding:4px 0}.play{margin:0 0 4px}.play button{min-height:38px;padding:5px 10px}
  .tb{height:22px}.tb span{padding-top:2px}.tbl span{display:none}.tbl{margin-top:0;justify-content:flex-end}
  .card{padding:8px 10px}.card h2{margin:0;font-size:15px}
- #schema{max-height:calc(100vh - var(--navh,56px) - 290px)}
+ #schema{max-height:calc(100vh - var(--navh,0px) - 290px)}
  .st{padding:3px 10px}.st b{font-size:20px}.msg{min-height:22px;font-size:15px;margin-top:4px}
- .fig{height:calc((100vh - var(--navh,56px) - 260px)*.58)}.fig.small{height:calc((100vh - var(--navh,56px) - 260px)*.3);margin-top:0}
+ .fig{height:calc((100vh - var(--navh,0px) - 260px)*.58)}.fig.small{height:calc((100vh - var(--navh,0px) - 260px)*.3);margin-top:0}
 }
-/* barre de menu commune */
-.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:#13212c;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;min-height:56px}
-.topnav a{color:#fff;text-decoration:none}
-.topnav .brand{font-weight:700;font-size:17px;margin-right:6px;white-space:nowrap}
-.tnl{display:flex;gap:4px;flex-wrap:wrap}
-.tnl a{padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;min-height:40px;display:flex;align-items:center}
-.tnl a:hover,.tnl a:focus-visible{background:#2a3a46;outline:none}
-.tnl a[aria-current=page]{background:#fff;color:#13212c}
-.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center}
-.tnq{margin-left:auto;background:#c62828;border-color:#c62828}
-.tnb{display:none}
-.tnb:focus-visible,.tnq:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
-@media(max-width:820px){.tnb{display:inline-flex}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
- .topnav{gap:6px}.topnav .brand{font-size:15px}.tnx{display:none}.tnb,.tnq{padding:8px 10px;font-size:15px}}
 </style>
 </head>
 <body>
-<nav class="topnav" aria-label="Menu du site">
- <a class="brand" href="index.html">Urgences en dialyse</a>
- <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
- <div class="tnl" id="tnl"><a href="volemie.html" aria-current="page">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">i-STAT</a></div>
- <a class="tnq" href="istat.html#qr">QR code<span class="tnx">&nbsp;du jeu</span></a>
-</nav>
-
 <div class="band">
-<div class="cpick"><label for="caseSel">Cas clinique</label>
+<div class="cpick"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html" aria-current="page">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav><label for="caseSel">Cas clinique</label>
  <select id="caseSel">
   <option value="libre">Mode libre : réglez tout vous-même</option>
   <option value="ideal">Cas 1 · La séance idéale (cible 82 % pour 3 L)</option>
@@ -542,7 +521,7 @@ seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openQ(null)});
 $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg'))return;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg,.fm'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
 function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
  if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
@@ -551,10 +530,30 @@ tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend'
 $('eSit').onclick=()=>{S.sit=!S.sit;S.pv+=S.sit?-300:300;$('eSit').setAttribute('aria-pressed',S.sit)};
 $('eBolus').onclick=()=>{S.pv+=200;S.uf-=200};
 loadCase('libre');requestAnimationFrame(t=>{last=t;loop(t)});
-// menu
-$('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};
-const nv=document.querySelector('.topnav');const setH=()=>document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');new ResizeObserver(setH).observe(nv);setH();
 }
 </script>
+<style>
+/* menu compact : un seul bouton, à la place de l'ancien bandeau du haut */
+.fm{position:relative;display:inline-block;vertical-align:middle;z-index:60}
+.fm>button{font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;background:#13212c;color:#fff;border:1px solid #13212c;cursor:pointer;text-align:center}
+.fm>button:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
+.fml{position:absolute;top:46px;left:0;display:flex;flex-direction:column;gap:2px;background:#13212c;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.fml[hidden]{display:none}
+.fml a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.fml a:hover,.fml a:focus-visible{background:#2a3a46;outline:none}
+.fml a[aria-current=page]{background:#fff;color:#13212c}
+.fml a.qr{background:#c62828;margin-top:4px}
+</style>
+<script>
+{
+const b=document.getElementById('tnb'),l=document.getElementById('tnl');
+const menu=o=>{l.hidden=!o;b.setAttribute('aria-expanded',o)};
+b.onclick=()=>menu(l.hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.fm'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+}
+</script>
+
 </body>
 </html>

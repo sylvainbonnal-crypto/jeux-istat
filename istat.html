@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>i-STAT : jeu et tickets</title>
+<title>Gaz du sang (EDAN i15) : jeu et tickets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -18,7 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-main{max-width:1320px;margin:auto;padding:clamp(16px,3vw,32px) max(4vw,16px)}
+main{max-width:1320px;margin:auto;padding:12px max(4vw,16px) clamp(16px,3vw,32px)}
 h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0 0 14px}
 h2{font-size:22px;margin:0}
 .top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -51,20 +51,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 .tk details{margin-top:8px;font-size:15px}.tk summary{cursor:pointer;font-weight:700;min-height:32px}
 .hint{font-size:13px;color:var(--mut)}
 
-/* barre de menu commune */
-.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:#13212c;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;min-height:56px}
-.topnav a{color:#fff;text-decoration:none}
-.topnav .brand{font-weight:700;font-size:17px;margin-right:6px;white-space:nowrap}
-.tnl{display:flex;gap:4px;flex-wrap:wrap}
-.tnl a{padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;min-height:40px;display:flex;align-items:center}
-.tnl a:hover,.tnl a:focus-visible{background:#2a3a46;outline:none}
-.tnl a[aria-current=page]{background:#fff;color:#13212c}
-.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer}
-.tnq{margin-left:auto;background:#c62828;border-color:#c62828}
-.tnb{display:none}
-.tnb:focus-visible,.tnq:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
-@media(max-width:820px){.tnb{display:inline-block}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
- .topnav{gap:6px}.topnav .brand{font-size:15px}.tnx{display:none}.tnb,.tnq{padding:8px 10px;font-size:15px}}
 .qrov{position:fixed;inset:0;z-index:100;background:#fff;color:#13212c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
 .qrov[hidden]{display:none}
 .qrov h2{font-size:clamp(26px,4vw,46px);margin:0;line-height:1.1}
@@ -77,12 +63,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 </style>
 </head>
 <body>
-<nav class="topnav" aria-label="Menu du site">
- <a class="brand" href="index.html">Urgences en dialyse</a>
- <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
- <div class="tnl" id="tnl"><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">i-STAT</a></div>
- <button class="tnq" id="tnq">QR code<span class="tnx"> du jeu</span></button>
-</nav>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du jeu">
  <h2>Scannez pour jouer</h2>
  <div class="qbig" id="qbig"></div>
@@ -92,7 +72,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 </div>
 
 <main>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><h1 style="margin:0">i-STAT : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav><h1 style="margin:0">Gaz du sang : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
 <div class="top">
  <section class="card" aria-labelledby="hL">
   <div class="lh"><h2 id="hL">Réponses des participants</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button></div>
@@ -110,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 <h2 style="margin-top:26px">Les tickets à présenter</h2>
 <p class="hint">« Ouvrir sur la balance » charge les valeurs du ticket sur la page Équilibre acido-basique. En rouge : ce qui pousse vers l'acidose ; en bleu : vers l'alcalose. Le <b>?</b> à côté de « normes » donne les valeurs attendues selon le prélèvement : artériel, fistule ou cathéter.</p>
 <div class="tickets" id="tickets"></div>
-<p class="hint" style="margin-top:12px">Cas fictifs construits pour la formation. Normes artérielles indicatives. <button class="nq txt" type="button">? Artériel, FAV ou KT</button></p>
+<p class="hint" style="margin-top:12px">Cas fictifs construits pour la formation, tickets de l'analyseur EDAN i15 (cartouche BG10). Normes artérielles indicatives. <button class="nq txt" type="button">? Artériel, FAV ou KT</button></p>
 </main>
 <script>
 /* QR Code for JavaScript — Copyright (c) 2009 Kazuhiko Arase — MIT license. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
@@ -1384,9 +1364,9 @@ function fillOv(){const u=gameUrl();$('qbig').innerHTML=makeQR(u,600);$('qcode')
 let lastFocus=null;
 function openOv(){lastFocus=document.activeElement;fillOv();$('qrov').hidden=false;$('qclose').focus()}
 function closeOv(){$('qrov').hidden=true;if(location.hash==='#qr')history.replaceState(null,'',location.pathname+location.search);if(lastFocus)lastFocus.focus()}
-$('tnq').onclick=openOv;$('qclose').onclick=closeOv;$('qnew').onclick=newSession;
+$('qclose').onclick=closeOv;$('qnew').onclick=newSession;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qrov').hidden)closeOv()});
-$('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};
+addEventListener('hashchange',()=>{if(location.hash==='#qr')openOv()});
 window.ISTAT=Object.assign(window.ISTAT||{},{getSes,newSession,gameUrl,openOv});
 }
 </script>
@@ -1579,6 +1559,28 @@ function anim(){const s=document.getElementById('bgAnim');if(s.dataset.done)retu
  <rect x="146" y="78" width="8" height="44" rx="3" fill="#13212c"/>
  <rect x="334" y="132" width="36" height="5" rx="2" fill="#5a6b78"/>`;
 }
+}
+</script>
+<style>
+/* menu compact : un seul bouton, à la place de l'ancien bandeau du haut */
+.fm{position:relative;display:inline-block;vertical-align:middle;z-index:60}
+.fm>button{font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;background:#13212c;color:#fff;border:1px solid #13212c;cursor:pointer;text-align:center}
+.fm>button:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
+.fml{position:absolute;top:46px;left:0;display:flex;flex-direction:column;gap:2px;background:#13212c;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.fml[hidden]{display:none}
+.fml a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.fml a:hover,.fml a:focus-visible{background:#2a3a46;outline:none}
+.fml a[aria-current=page]{background:#fff;color:#13212c}
+.fml a.qr{background:#c62828;margin-top:4px}
+</style>
+<script>
+{
+const b=document.getElementById('tnb'),l=document.getElementById('tnl');
+const menu=o=>{l.hidden=!o;b.setAttribute('aria-expanded',o)};
+b.onclick=()=>menu(l.hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.fm'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 }
 </script>
 
