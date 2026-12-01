@@ -11,7 +11,7 @@
    IDEA: le tableau de la salle où les réponses s'affichent, à côté du QR code à scanner
    PICTURE: le tableau des participants en grand, le QR code à droite
    COLOUR and TYPE: blanc, encre bleu nuit, vert pour les réponses trouvées ; Atkinson Hyperlegible, tickets en mono
-   LAYOUT: suivi + QR en tête, puis les tickets à présenter */
+   LAYOUT: suivi + QR en tête, puis les tickets à présenter ; « ? » à côté des normes : artériel, veineux, mêlé et la FAV */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);--paper:light-dark(#fffdf6,#1d2a33);
 --acid:light-dark(#d6452b,#ff7a5c);--base:light-dark(#2563c9,#6fa8ff);--ok:light-dark(#1f8a55,#5fd39a);--flash:light-dark(#d9f5e5,#1c3a2a)}
@@ -92,7 +92,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 </div>
 
 <main>
-<h1>i-STAT : le jeu et les tickets</h1>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><h1 style="margin:0">i-STAT : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
 <div class="top">
  <section class="card" aria-labelledby="hL">
   <div class="lh"><h2 id="hL">Réponses des participants</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button></div>
@@ -108,9 +108,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 </div>
 
 <h2 style="margin-top:26px">Les tickets à présenter</h2>
-<p class="hint">« Ouvrir sur la balance » charge les valeurs du ticket sur la page Équilibre acido-basique. En rouge : ce qui pousse vers l'acidose ; en bleu : vers l'alcalose.</p>
+<p class="hint">« Ouvrir sur la balance » charge les valeurs du ticket sur la page Équilibre acido-basique. En rouge : ce qui pousse vers l'acidose ; en bleu : vers l'alcalose. Le <b>?</b> à côté de « normes » donne les valeurs attendues selon le prélèvement : artériel, fistule ou cathéter.</p>
 <div class="tickets" id="tickets"></div>
-<p class="hint" style="margin-top:12px">Cas fictifs construits pour la formation. Normes artérielles indicatives.</p>
+<p class="hint" style="margin-top:12px">Cas fictifs construits pour la formation. Normes artérielles indicatives. <button class="nq txt" type="button">? Artériel, FAV ou KT</button></p>
 </main>
 <script>
 /* QR Code for JavaScript — Copyright (c) 2009 Kazuhiko Arase — MIT license. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
@@ -1371,7 +1371,6 @@ module.exports = QRCode;
 
 };
 var QR=R("index"),ECL=R("QRErrorCorrectLevel");return function(text,px){var q=new QR(-1,ECL.M);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(px||180)+'" height="'+(px||180)+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}})();
-
 </script>
 <script>
 {
@@ -1411,7 +1410,7 @@ const TK=[
 const NORM={'pH':'7,35–7,45','PCO₂':'35–45','PO₂':'80–100','HCO₃':'22–26','SatO₂':'95–100 %','K⁺':'3,5–5,0','Lactates':'< 2'};
 $('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
  return `<article class="tk"><h3>${t.n}</h3><p>${t.ctx}</p><table>
- <tr class="nh"><td></td><td></td><td>normes</td></tr>
+ <tr class="nh"><td></td><td></td><td>normes <button class="nq" type="button" aria-label="Normes selon le prélèvement : artériel, FAV ou KT">?</button></td></tr>
  <tr><td>pH</td><td class="${p<7.35?'hi':p>7.45?'lo':''}">${nf(p,2)}</td><td class="nm">${NORM['pH']}</td></tr>
  <tr><td>PCO₂</td><td class="${t.c>45?'hi':t.c<35?'lo':''}">${t.c} mmHg</td><td class="nm">${NORM['PCO₂']}</td></tr>
  ${t.x.slice(0,1).map(x=>`<tr><td>${x[0]}</td><td class="${x[2]}">${x[1]}</td><td class="nm">${NORM[x[0]]}</td></tr>`).join('')}
@@ -1444,5 +1443,144 @@ connect();
 if(location.hash==='#qr')ISTAT.openOv();
 }
 </script>
+<style>
+/* infobulles : « Quel prélèvement ? Quelles normes ? » et « La cartouche BG10 » */
+.nq{font:inherit;font-weight:700;font-size:14px;line-height:1;width:28px;height:28px;min-height:28px;padding:0;margin-left:4px;border-radius:50%;border:2px solid var(--base);background:var(--bg);color:var(--base);cursor:pointer;text-align:center;vertical-align:middle}
+.nq:hover{background:var(--base);color:#fff}
+.nq.txt{width:auto;height:auto;border-radius:999px;padding:4px 12px;font-size:14px;min-height:32px}
+.bgq{font:inherit;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 12px 3px 4px;border-radius:999px;border:2px solid var(--base);background:var(--bg);color:var(--base);cursor:pointer;vertical-align:middle}
+.bgq:hover{background:var(--base);color:#fff}
+.bgq svg{width:34px;height:28px;flex:none}
+.bgq .lt1{animation:blink 1.6s steps(1) infinite}
+@keyframes blink{0%{fill:#1f8a55}50%{fill:#c9d3da}}
+.dlg-back{position:fixed;inset:0;z-index:90;background:rgba(10,20,28,.45)}
+.dlg-back[hidden],.dlg[hidden]{display:none}
+.dlg{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,94vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;text-align:left}
+.dlgh{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.dlgh h2{flex:1;font-size:20px;margin:0;line-height:1.2}
+.dlgh button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:center}
+.dlg table{width:100%;border-collapse:collapse;font:14px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;margin:4px 0 8px}
+.dlg th,.dlg td{padding:5px 6px;border-top:1px solid var(--line);text-align:center;vertical-align:top}
+.dlg th:first-child,.dlg td:first-child{text-align:left;font-weight:700}
+.dlg thead th{border-top:0}
+.dlg thead tr.w td{border-top:0;font-size:12px;color:var(--mut);font-weight:400;padding-top:0}
+.dlg .ar{background:light-dark(#fde8e3,#3b1d17)}
+.dlg .na{color:var(--mut)}
+.dlg ul{margin:4px 0 8px;padding-left:20px}.dlg li{margin:3px 0}
+.dlg h3{font-size:17px;margin:12px 0 4px;color:var(--base)}
+.dlg .box{background:var(--panel);border-radius:12px;padding:8px 12px 4px;margin-top:10px}
+.dlg .box h3{margin-top:2px}
+.dlg .src{font-size:12px;color:var(--mut);margin:8px 0 0}
+.dlg .note{font-size:13px;color:var(--mut);margin:0 0 6px}
+#bg td:nth-child(2){white-space:nowrap;font-weight:700}
+#bg td:nth-child(3),#bg th:nth-child(3){text-align:left}
+#bg tr.sec td{background:var(--panel);font-size:13px;color:var(--mut);text-align:left}
+#bgAnim{width:100%;max-height:170px;display:block;margin:0 auto 6px}
+@media(max-width:600px){.dlg{top:auto;bottom:0;left:0;right:0;transform:none;width:100%;max-height:88vh;border-radius:16px 16px 0 0;padding:14px}.dlg table{font-size:13px}.dlg th,.dlg td{padding:4px 3px}}
+</style>
+<div class="dlg-back" id="dlgBack" hidden></div>
+
+<div class="dlg" id="nb" role="dialog" aria-modal="true" aria-labelledby="nbT" hidden>
+ <div class="dlgh"><h2 id="nbT">Quel prélèvement ? Quelles normes ?</h2><button type="button" data-close>✕ Fermer</button></div>
+ <p class="note">Valeurs attendues chez un patient stable, selon l'endroit où l'on prélève.</p>
+ <table>
+  <thead><tr><th></th><th class="ar">Artériel</th><th>FAV</th><th>Cathéter (KT)</th></tr>
+  <tr class="w"><td></td><td class="ar">la référence</td><td>aiguille artérielle</td><td>sang veineux central</td></tr></thead>
+  <tbody>
+  <tr><td>pH</td><td class="ar">7,35–7,45</td><td>≈ 7,35–7,45</td><td>7,32–7,42</td></tr>
+  <tr><td>PCO₂ <small>mmHg</small></td><td class="ar">35–45</td><td>≈ 35–45</td><td>40–50</td></tr>
+  <tr><td>PO₂ <small>mmHg</small></td><td class="ar">80–100</td><td>≈ 70–100 ¹</td><td class="na">35–50 ²</td></tr>
+  <tr><td>HCO₃ <small>mmol/L</small></td><td class="ar">22–26</td><td>≈ 22–26</td><td>23–28</td></tr>
+  <tr><td>Saturation O₂</td><td class="ar">95–100 %</td><td>≈ 93–100 % ¹</td><td class="na">65–80 % ² <small>(ScvO₂)</small></td></tr>
+  </tbody>
+ </table>
+ <p class="note">¹ proche de l'artériel, mais moins fiable : à croiser avec la SpO₂ du moniteur. ² c'est du sang qui revient des organes : il ne dit rien de l'oxygénation par les poumons. Une ScvO₂ sous 70 % signe des tissus qui manquent d'O₂.<br>
+ Avant la séance, un HCO₃ un peu sous la norme est attendu chez le dialysé : c'est l'acidose qui s'installe entre deux séances.</p>
+ <div class="box">
+  <h3>Sur une fistule (FAV)</h3>
+  <ul>
+   <li><b>La fistule relie une artère à une veine :</b> le sang de la veine « artérialisée » arrive presque directement de l'artère. Prélevé sur l'aiguille artérielle, il est proche d'une gazométrie artérielle : on lit pH, PCO₂ et HCO₃ avec les normes artérielles.</li>
+   <li><b>L'oxygène est moins fiable :</b> fistule à faible débit, sténose, mélange avec le retour veineux du bras.</li>
+   <li><b>Prélever au branchement, avant de démarrer la séance :</b> une fois la dialyse lancée, le bain modifie déjà le bicarbonate, le pH et le K⁺.</li>
+   <li><b>Garrot desserré avant de prélever :</b> la stase fait monter le K⁺ et les lactates. Une hémolyse (aspiration trop forte, petite aiguille) donne aussi un K⁺ faussement haut.</li>
+   <li><b>Pas de bulle d'air dans la seringue</b> (elle fausse la PO₂), et analyse tout de suite.</li>
+  </ul>
+  <h3>Sur un cathéter (KT)</h3>
+  <ul>
+   <li><b>C'est du sang veineux central</b> (veine cave). Par rapport à la fistule : pH un peu plus bas (≈ −0,03), CO₂ un peu plus haut (≈ +5 mmHg), bicarbonate un peu plus haut (≈ +1,5 mmol/L).</li>
+   <li><b>PO₂ et saturation ne jugent pas les poumons :</b> pour l'oxygénation, on regarde la SpO₂ du moniteur.</li>
+   <li><b>Purger avant de prélever :</b> retirer le verrou (héparine, citrate) et le premier volume, sinon le résultat est dilué ou faussé.</li>
+  </ul>
+ </div>
+ <p class="src">Le sang d'une veine du bras (prise de sang classique) se lit comme le KT pour le pH et le CO₂, mais son oxygène n'est pas interprétable. Valeurs indicatives : les normes du laboratoire et le protocole du service priment. Sources : Menezes et al., Semin Dial 2022 (gaz du sang sur FAV comparé à l'artère radiale) ; prélèvements simultanés FAV / cathéter chez 18 dialysés (2022) ; Treger et al. (sang veineux central comparé à l'artériel).</p>
+</div>
+
+<div class="dlg" id="bg" role="dialog" aria-modal="true" aria-labelledby="bgT" hidden>
+ <div class="dlgh"><h2 id="bgT">La cartouche BG10 : 10 paramètres en une goutte de sang</h2><button type="button" data-close>✕ Fermer</button></div>
+ <svg id="bgAnim" viewBox="0 0 400 160" role="img" aria-label="Animation : la goutte de sang entre dans la cartouche, la cartouche entre dans l'analyseur, les 10 capteurs s'allument, le résultat s'affiche"></svg>
+ <table>
+  <thead><tr><th>Mesuré</th><th>Normes</th><th>À quoi ça sert chez nous</th></tr></thead>
+  <tbody>
+  <tr><td>pH</td><td>7,35–7,45</td><td>Acidose ou alcalose, et sa gravité.</td></tr>
+  <tr><td>pCO₂</td><td>35–45 mmHg</td><td>La part respiratoire : le patient ventile-t-il assez, ou trop ?</td></tr>
+  <tr><td>pO₂</td><td>80–100 mmHg</td><td>L'oxygénation (OAP, pneumonie). À croiser avec la SpO₂ ; pas interprétable sur un KT.</td></tr>
+  <tr><td>Na⁺</td><td>136–145 mmol/L</td><td>Hypo- ou hypernatrémie ; écart avec le sodium du bain (crampes, hypotension, soif).</td></tr>
+  <tr><td>K⁺</td><td>3,5–5,0 mmol/L</td><td><b>Le paramètre de l'urgence en dialyse :</b> hyperkaliémie → ECG, brancher vite ; choix du K⁺ du bain.</td></tr>
+  <tr><td>Cl⁻</td><td>98–107 mmol/L</td><td>Sert au trou anionique : acidose par acides en trop (lactates, acides non éliminés) ou par perte de bicarbonate (diarrhée) ?</td></tr>
+  <tr><td>Ca²⁺ ionisé</td><td>1,12–1,32 mmol/L</td><td>Fourmillements, crampes, troubles du rythme ; il baisse en alcalose.</td></tr>
+  <tr><td>Glucose</td><td>3,9–5,8 mmol/L <small>à jeun</small></td><td>Malaise en séance : hypoglycémie, surtout chez le diabétique sous insuline.</td></tr>
+  <tr><td>Lactates</td><td>&lt; 2 mmol/L</td><td>Manque d'O₂ des tissus : choc, sepsis, hypoxie. &gt; 2 : alerte ; &gt; 4 : grave.</td></tr>
+  <tr><td>Hématocrite</td><td>36–50 %</td><td>Anémie ; hémoconcentration quand l'UF retire l'eau du sang trop vite (voir la page Volémie). Chez le dialysé, souvent 30–36 % (Hb visée 10–12 g/dL).</td></tr>
+  <tr class="sec"><td colspan="3">Calculés par l'appareil à partir des mesures</td></tr>
+  <tr><td>HCO₃⁻</td><td>22–26 mmol/L</td><td>La réserve de base : le plateau droit de la balance. Bas avant la séance chez le dialysé.</td></tr>
+  <tr><td>Excès de base (BE)</td><td>−2 à +2 mmol/L</td><td>La part métabolique du trouble : négatif = il manque de la base.</td></tr>
+  <tr><td>sO₂</td><td>95–100 %</td><td>Saturation calculée à partir de la pO₂ et du pH, pas mesurée.</td></tr>
+  <tr><td>Hémoglobine</td><td>12–17 g/dL</td><td>Estimée à partir de l'hématocrite.</td></tr>
+  </tbody>
+ </table>
+ <p class="src">Cartouche BG10 de l'analyseur EDAN i15 : pH, pCO₂, pO₂, Na⁺, K⁺, Cl⁻, Ca²⁺, glucose, lactates, hématocrite, sur sang total hépariné, artériel ou veineux. Normes adultes indicatives : celles affichées par l'appareil, le laboratoire et le protocole du service priment.</p>
+</div>
+
+<script>
+{
+const back=document.getElementById('dlgBack');let last=null,cur=null;
+function open(id,b){if(cur)cur.hidden=true;cur=document.getElementById(id);last=b;cur.hidden=false;back.hidden=false;cur.scrollTop=0;cur.querySelector('[data-close]').focus();if(id==='bg')anim()}
+function close(){if(!cur)return;cur.hidden=true;back.hidden=true;cur=null;if(last&&last.focus)last.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('.nq,.bgq');if(b){e.preventDefault();open(b.classList.contains('bgq')?'bg':'nb',b);return}if(e.target.closest('[data-close]'))close()});
+back.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+// animation de l'analyseur : goutte → cartouche → analyseur → 10 capteurs → résultat (8 s, en boucle)
+const P=['pH','pCO₂','pO₂','Na⁺','K⁺','Cl⁻','Ca²⁺','Glu','Lac','Hct'];
+function anim(){const s=document.getElementById('bgAnim');if(s.dataset.done)return;s.dataset.done=1;
+ let kf='',lab='';
+ P.forEach((p,i)=>{const a=34+i*4.5,x=196+(i%2)*62,y=44+Math.floor(i/2)*15;
+  kf+=`@keyframes bgL${i}{0%,${a}%{opacity:.18}${a+2}%,92%{opacity:1}100%{opacity:.18}}`;
+  lab+=`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="#7fe0a8" style="animation:bgL${i} 8s linear infinite">${p}</text>`;
+  });
+ s.innerHTML=`<style>${kf}
+ @keyframes bgDrop{0%{transform:translate(0,0);opacity:0}4%{opacity:1}14%{transform:translate(0,46px);opacity:1}17%,100%{transform:translate(0,46px);opacity:0}}
+ @keyframes bgCart{0%,18%{transform:translateX(0)}30%,92%{transform:translateX(118px)}100%{transform:translateX(0)}}
+ @keyframes bgFill{0%,13%{width:0}17%,92%{width:44px}100%{width:0}}
+ @keyframes bgGo{0%,82%{fill:#c9d3da}84%,96%{fill:#1f8a55}100%{fill:#c9d3da}}
+ @keyframes bgRun{0%,30%{fill:#c9d3da}32%,82%{fill:#e3a21a}84%,100%{fill:#c9d3da}}
+ @keyframes bgOk{0%,82%{opacity:0}85%,95%{opacity:1}100%{opacity:0}}
+ #bgAnim .dr{animation:bgDrop 8s ease-in infinite}#bgAnim .ca{animation:bgCart 8s ease-in-out infinite}
+ #bgAnim .fi{animation:bgFill 8s linear infinite}#bgAnim .go{animation:bgGo 8s steps(1) infinite}#bgAnim .ru{animation:bgRun 8s steps(1) infinite}#bgAnim .ok{animation:bgOk 8s linear infinite}
+ @media (prefers-reduced-motion:reduce){#bgAnim *{animation:none!important}#bgAnim text{opacity:1!important}}</style>
+ <path class="dr" d="M52 18c-6 9-9 13-9 17a9 9 0 0 0 18 0c0-4-3-8-9-17z" fill="#c62828"/>
+ <g class="ca"><rect x="20" y="70" width="88" height="40" rx="6" fill="#f4f7f9" stroke="#5a6b78" stroke-width="2"/>
+  <circle cx="34" cy="78" r="5" fill="#fff" stroke="#5a6b78"/><rect x="44" y="76" width="0" height="4" rx="2" fill="#c62828" class="fi"/>
+  ${P.map((p,i)=>`<rect x="${30+(i%5)*15}" y="${88+Math.floor(i/5)*10}" width="9" height="6" rx="1.5" fill="#e3a21a" opacity=".8"/>`).join('')}
+  <text x="64" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">BG10</text></g>
+ <rect x="150" y="14" width="232" height="140" rx="16" fill="light-dark(#e9eef2,#22313c)" stroke="var(--mut)" stroke-width="2"/>
+ <rect x="168" y="26" width="160" height="96" rx="8" fill="#13212c"/>
+ <text x="248" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#7fe0a8" class="ok">✓ résultat imprimé</text>
+ ${lab}
+ <circle cx="356" cy="40" r="7" class="ru"/><circle cx="356" cy="62" r="7" class="go"/>
+ <rect x="146" y="78" width="8" height="44" rx="3" fill="#13212c"/>
+ <rect x="334" y="132" width="36" height="5" rx="2" fill="#5a6b78"/>`;
+}
+}
+</script>
+
 </body>
 </html>

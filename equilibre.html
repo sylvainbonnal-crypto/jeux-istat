@@ -11,7 +11,7 @@
    IDEA: une balance de pharmacie — l'acide (CO₂) d'un côté, la base (HCO₃⁻) de l'autre, le pH est l'aiguille
    PICTURE: la balance qui penche ; la cellule où K⁺ (en haut) et H⁺ (en bas) s'échangent
    COLOUR and TYPE: blanc, encre bleu nuit ; rouge-orangé = acide, bleu = base, violet = potassium, vert = zone normale ; Atkinson Hyperlegible
-   LAYOUT: balance + aiguille ; causes à gauche / mécanismes au centre / causes à droite ; l'explication d'un « ? » s'ouvre dans la colonne d'en face */
+   LAYOUT: tout sur un écran ; balance + aiguille ; causes à gauche / mécanismes au centre / causes à droite ; cliquer une cause ouvre son explication dans la colonne d'en face */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
@@ -20,44 +20,44 @@
 --kk:light-dark(#7b3fb3,#b98be6);--ok:light-dark(#1f8a55,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(14px,2vw,28px) max(2vw,14px);max-width:1600px;margin:auto}
-h1{font-size:clamp(24px,2.6vw,34px);line-height:1.05;margin:0 0 12px}
-.card{background:var(--panel);border-radius:14px;padding:16px}
-.big{font-size:clamp(36px,3.6vw,48px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:10px max(2vw,14px) 16px;max-width:1600px;margin:auto}
+.card{background:var(--panel);border-radius:14px;padding:12px}
+.big{font-size:clamp(34px,3.2vw,44px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .state{font-size:18px;font-weight:700;margin:0}
-.fig{position:relative;height:62px;margin:4px 0 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:50px;margin:2px 0 4px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .interp{margin:0;font-size:15px}
-.ratio{color:var(--mut);font-size:13px;margin-top:4px}
-label{display:block;font-size:14px;font-weight:700;margin-top:8px}
-label output{float:right;font-variant-numeric:tabular-nums}
-.hint{font-size:12px;color:var(--mut);margin:2px 0 0}
-input[type=range]{width:100%;height:28px}
+.ratio{color:var(--mut);font-size:13px;margin:2px 0 0}
+label{display:block;font-size:14px;font-weight:700;margin-top:6px}
+label output{float:right;font-variant-numeric:tabular-nums}label small{font-weight:400;color:var(--mut);font-size:12px;margin-left:4px}
+.hint{font-size:12px;color:var(--mut);margin:0}
+input[type=range]{width:100%;height:26px;margin:2px 0}
 #iC{accent-color:var(--acid)}#iB{accent-color:var(--base)}
-.topb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
-.topb #bal{width:100%;height:auto;max-height:230px;display:block}
+.topb{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.topb>.card:first-child{display:flex;align-items:center;justify-content:center;padding:6px}
+.topb #bal{width:100%;height:auto;max-height:196px;display:block}
 .sl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:800px){.topb{grid-template-columns:minmax(0,1fr)}}
-.cA{padding:12px}.cA .phrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.grid4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.cA .phrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grid4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
 @media(max-width:1000px){.grid4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid4 .mid{order:-1;grid-column:1/-1}}
 @media(max-width:700px){.grid4{grid-template-columns:minmax(0,1fr)}}
 .col h3{font-size:16px;margin:0 0 8px}
 .dn h3{color:var(--acid)}.up h3{color:var(--base)}
-.btns{display:flex;flex-direction:column;gap:8px}
+.btns{display:flex;flex-direction:column;gap:7px}
 .cz{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:stretch}
-button{font:inherit;font-size:14px;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+button{font:inherit;font-size:14px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offset:2px}
 button small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
-.dn button[data-id]{border-left:5px solid var(--acid)}.up button[data-id]{border-left:5px solid var(--base)}
+.dn .btns button{border-left:5px solid var(--acid)}.up .btns button{border-left:5px solid var(--base)}
 .q{padding:0;font-weight:700;font-size:20px;border-radius:10px;text-align:center}
 .q[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .col button[aria-pressed=true],.comp button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .col button[aria-pressed=true] small,.comp button[aria-pressed=true] small{color:inherit;opacity:.85}
-.col button[aria-pressed=true]::after{content:' ✓';font-weight:700}
-/* l'explication d'un « ? » s'affiche dans la colonne d'en face */
-.qpanel{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.5}
-.qpanel[hidden],.col .btns[hidden],.col h3[hidden]{display:none}
+.btns button{position:relative;padding-right:28px}.btns button[aria-pressed=true]::after{content:'✓';font-weight:700;position:absolute;top:6px;right:10px}
+/* cliquer une cause : son explication s'affiche dans la colonne d'en face */
+.qpanel{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.45}
+.qpanel[hidden],.col .btns[hidden],.col h3[hidden],.fold[hidden]{display:none}
 .qpanel .qh{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
 .qpanel .qh b{flex:1;font-size:17px}
 .qpanel .qh button{flex:none;min-height:36px;padding:4px 10px;text-align:center}
@@ -70,90 +70,67 @@ button small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
 .qpanel .src,.qx .src{color:var(--mut);font-size:12px;margin-top:8px}
 .qx{grid-column:1/-1;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.5}
 .qx ul{margin:6px 0 0;padding-left:18px}.qx li{margin:3px 0}
-.mid{padding:12px}.mid h3{font-size:15px;margin:0 0 6px;color:var(--kk)}
+.mid{padding:10px 12px}.mid h3{font-size:15px;margin:0 0 2px;color:var(--kk)}
 #eq{width:100%;height:auto;display:block}
-#cell{width:100%;height:auto;display:block}
+#cell{width:100%;height:auto;display:block;max-height:240px}
 @keyframes flowR{to{stroke-dashoffset:-24}}@keyframes flowL{to{stroke-dashoffset:24}}
 .fr{stroke-dasharray:6 6;animation:flowR .8s linear infinite}.fl{stroke-dasharray:6 6;animation:flowL .8s linear infinite}
 @media (prefers-reduced-motion:reduce){.fr,.fl{animation:none}}
-.krow{margin-top:6px}.krow>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.kval{font-size:clamp(36px,4vw,52px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.msg{min-height:24px;font-weight:700;margin:6px 0 0;font-size:15px}
-.delta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.delta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.krow{display:flex;gap:14px;align-items:center;margin-top:4px}
+.krow .kbox{flex:none;text-align:center}
+.kval{font-size:clamp(30px,3vw,40px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.krow .interp{font-size:14px}
+.msg:empty{display:none}.msg{min-height:22px;font-weight:700;margin:6px 0 0;font-size:15px}
+.delta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.delta span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
 .delta .a{color:var(--acid)}.delta .b{color:var(--base)}.delta .k{color:var(--kk)}
-.fold{margin-top:14px}.fold summary{cursor:pointer;font-weight:700;font-size:18px;min-height:32px}
+.fold{padding:8px 12px;margin-top:10px}.fold summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
 .comp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.comp .cz{flex:1 1 260px}.comp button{flex:1 1 220px}
-.keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;list-style:none;padding:0;margin:10px 0 0}
-@media(max-width:760px){.keep{grid-template-columns:minmax(0,1fr)}}
+.comp{flex-direction:column}.comp .cz{flex:none}
+.keep{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;list-style:none;padding:0;margin:10px 0 0}
 .keep li{border-top:1px solid var(--line);padding-top:8px}.keep b{display:block}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-/* barre de menu commune */
-.topnav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:#13212c;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;min-height:56px}
-.topnav a{color:#fff;text-decoration:none}
-.topnav .brand{font-weight:700;font-size:17px;margin-right:6px;white-space:nowrap}
-.tnl{display:flex;gap:4px;flex-wrap:wrap}
-.tnl a{padding:9px 14px;border-radius:10px;font-size:16px;font-weight:700;min-height:40px;display:flex;align-items:center}
-.tnl a:hover,.tnl a:focus-visible{background:#2a3a46;outline:none}
-.tnl a[aria-current=page]{background:#fff;color:#13212c}
-.tnb,.tnq{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #4b5d6b;background:transparent;color:#fff;cursor:pointer;display:inline-flex;align-items:center}
-.tnq{margin-left:auto;background:#c62828;border-color:#c62828}
-.tnb{display:none}
-.tnb:focus-visible,.tnq:focus-visible{outline:3px solid #6fb2ff;outline-offset:2px}
-@media(max-width:820px){.tnb{display:inline-flex}.tnl{display:none;width:100%;flex-direction:column;order:5}.tnl.open{display:flex}.tnl a{font-size:18px}
- .topnav{gap:6px}.topnav .brand{font-size:15px}.tnx{display:none}.tnb,.tnq{padding:8px 10px;font-size:15px}}
+/* écrans peu hauts (portable, vidéoprojecteur) : on resserre pour tout garder sur un écran */
+@media (min-width:1001px) and (max-height:900px){.topb #bal{max-height:150px}.big{font-size:34px}#eq{max-height:62px}#cell{max-height:178px}.kval{font-size:30px}.col button{min-height:40px;padding:5px 10px}.col h3{margin-bottom:6px}.band{padding-top:8px}.topb,.grid4{gap:10px}.topb{margin-bottom:10px}.msg{margin-top:4px}}
+/* menu compact : un bouton dans le coin de la balance, à la place du bandeau */
+.balc{position:relative}
+.fm{position:absolute;top:8px;left:8px;z-index:60}
+.fm>button{font-weight:700;font-size:15px;min-height:40px;padding:6px 14px;background:#13212c;color:#fff;border-color:#13212c;text-align:center}
+.fml{position:absolute;top:46px;left:0;display:flex;flex-direction:column;gap:2px;background:#13212c;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.fml[hidden]{display:none}
+.fml a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.fml a:hover,.fml a:focus-visible{background:#2a3a46;outline:none}
+.fml a[aria-current=page]{background:#fff;color:#13212c}
+.fml a.qr{background:#c62828;margin-top:4px}
 </style>
 </head>
 <body>
-<nav class="topnav" aria-label="Menu du site">
- <a class="brand" href="index.html">Urgences en dialyse</a>
- <button class="tnb" id="tnb" aria-expanded="false" aria-controls="tnl">Menu ▾</button>
- <div class="tnl" id="tnl"><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html" aria-current="page">Équilibre acido-basique</a><a href="istat.html">i-STAT</a></div>
- <a class="tnq" href="istat.html#qr">QR code<span class="tnx">&nbsp;du jeu</span></a>
-</nav>
 
-<div class="band">
+<main class="band">
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Équilibre acido-basique</h1>
 <div class="topb">
- <div class="card"><svg id="bal" viewBox="0 30 640 330" role="img" aria-label="Balance acide base"></svg></div>
+ <div class="card balc"><nav class="fm" aria-label="Menu du site"><button id="tnb" aria-expanded="false" aria-controls="tnl">☰ Menu</button>
+  <div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html" aria-current="page">Équilibre acido-basique</a><a href="istat.html">i-STAT</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav>
+  <svg id="bal" viewBox="0 30 640 330" role="img" aria-label="Balance acide base"></svg></div>
  <div class="card cA">
-  <div class="phrow"><div class="big" id="vPh">7,40</div><div class="state" id="vSt">pH normal</div></div>
+  <div class="phrow"><div class="big" id="vPh">7,40</div><div class="state" id="vSt">pH normal</div><button class="nq txt" type="button" style="margin-left:auto">? Normes : artériel, FAV, KT</button></div>
   <div class="fig"><svg id="gauge"></svg></div>
   <p class="interp" id="vIn"></p>
   <p class="ratio" id="vRa"></p>
   <div class="sl2">
-   <div><label for="iC">CO₂ (PaCO₂) <output id="oC"></output></label><input type="range" id="iC" min="15" max="90" step="1" value="40"><p class="hint">35 à 45 mmHg · poumon, en minutes</p></div>
-   <div><label for="iB">HCO₃⁻ <output id="oB"></output></label><input type="range" id="iB" min="5" max="45" step="0.5" value="24"><p class="hint">22 à 26 mmol/L · rein, ou dialyse</p></div>
+   <div><label for="iC">CO₂ <small>35–45 · poumon</small><output id="oC"></output></label><input type="range" id="iC" min="15" max="90" step="1" value="40"></div>
+   <div><label for="iB">HCO₃⁻ <small>22–26 · rein, dialyse</small><output id="oB"></output></label><input type="range" id="iB" min="5" max="45" step="0.5" value="24"></div>
   </div>
  </div>
 </div>
 <div class="grid4">
  <div class="dn col" data-side="dn"><h3>Ce qui fait baisser le pH (acidose)</h3><div class="btns">
-  <div class="cz"><button data-id="resp" aria-pressed="false">Le patient respire mal<small>OAP qui s'épuise, somnolence, sédation : le CO₂ s'accumule</small></button><button class="q" data-q="resp" aria-expanded="false" aria-label="Explication : le patient respire mal">?</button></div>
-  <div class="cz"><button data-id="nodial" aria-pressed="false">Pas de dialyse depuis plusieurs jours<small>les acides de l'alimentation consomment le bicarbonate</small></button><button class="q" data-q="nodial" aria-expanded="false" aria-label="Explication : pas de dialyse">?</button></div>
-  <div class="cz"><button data-id="hyperk" aria-pressed="false">Hyperkaliémie<small>repas riche en potassium, séance manquée : le K⁺ en trop entre dans les cellules et en chasse des H⁺, le sang s'acidifie un peu</small></button><button class="q" data-q="hyperk" aria-expanded="false" aria-label="Explication : hyperkaliémie">?</button></div>
-  <div class="cz"><button data-id="choc" aria-pressed="false">Choc, sepsis, arrêt circulatoire<small>acidose lactique et hyperkaliémie : les tissus manquent d'O₂, les cellules abîmées libèrent du K⁺</small></button><button class="q" data-q="choc" aria-expanded="false" aria-label="Explication : choc et sepsis">?</button></div>
-  <div class="cz"><button data-id="diarr" aria-pressed="false">Diarrhée abondante<small>perte digestive de bicarbonate (et de potassium)</small></button><button class="q" data-q="diarr" aria-expanded="false" aria-label="Explication : diarrhée">?</button></div>
- </div><div class="qpanel" hidden aria-live="polite"></div></div>
- <div class="mid card">
-  <h3>Au niveau de la respiration</h3>
-  <svg id="eq" viewBox="0 0 560 100" role="img" aria-label="Équation CO2 + H2O = H2CO3 = H+ + HCO3-"></svg>
-  <p id="eqL" style="margin:0;font-weight:700;font-size:14px;text-align:center"></p>
-  <h3 style="margin-top:10px">Dans les cellules : K⁺ (en haut) et H⁺ (en bas) s'échangent</h3>
-  <svg id="cell" viewBox="0 0 560 340" role="img" aria-label="Échange des ions K+ et H+ entre le sang et la cellule"></svg>
-  <div class="krow"><div><div class="hint">Kaliémie</div><div class="kval" id="vK">4,5</div><div class="state" id="vKs" style="font-size:16px;margin:2px 0 0">mmol/L · normale</div></div>
-  <p class="interp" id="vKi"></p></div>
-  <p class="msg" id="msg" aria-live="polite"></p>
-  <div class="delta" id="vD"></div>
- </div>
- <div class="up col" data-side="up"><h3>Ce qui fait monter le pH (alcalose)</h3><div class="btns">
-  <div class="cz"><button data-id="hyperv" aria-pressed="false">Le patient hyperventile<small>angoisse, douleur : il « souffle » trop de CO₂ (fourmillements des mains)</small></button><button class="q" data-q="hyperv" aria-expanded="false" aria-label="Explication : hyperventilation">?</button></div>
-  <div class="cz"><button data-id="dialyse" aria-pressed="false">La séance de dialyse<small>le bain bicarbonaté recharge la base et le potassium est épuré</small></button><button class="q" data-q="dialyse" aria-expanded="false" aria-label="Explication : la séance de dialyse">?</button></div>
-  <div class="cz"><button data-id="ttt" aria-pressed="false">Traitement en attendant la dialyse<small>calcium, insuline-glucose, salbutamol (diapo 42) : le K⁺ rentre dans les cellules</small></button><button class="q" data-q="ttt" aria-expanded="false" aria-label="Explication : traitement en attendant la dialyse">?</button></div>
-  <div class="cz"><button data-id="vomi" aria-pressed="false">Vomissements répétés<small>perte d'acide gastrique</small></button><button class="q" data-q="vomi" aria-expanded="false" aria-label="Explication : vomissements">?</button></div>
- </div><div class="qpanel" hidden aria-live="polite"></div></div>
-</div>
-
+  <button data-id="resp" aria-pressed="false">Le patient respire mal<small>OAP qui s'épuise, somnolence, sédation : le CO₂ s'accumule</small></button>
+  <button data-id="nodial" aria-pressed="false">Pas de dialyse depuis plusieurs jours<small>les acides de l'alimentation consomment le bicarbonate</small></button>
+  <button data-id="hyperk" aria-pressed="false">Hyperkaliémie<small>repas riche en potassium, séance manquée : le K⁺ en trop entre dans les cellules et en chasse des H⁺, le sang s'acidifie un peu</small></button>
+  <button data-id="choc" aria-pressed="false">Choc, sepsis, arrêt circulatoire<small>acidose lactique et hyperkaliémie : les tissus manquent d'O₂, les cellules abîmées libèrent du K⁺</small></button>
+  <button data-id="diarr" aria-pressed="false">Diarrhée abondante<small>perte digestive de bicarbonate (et de potassium)</small></button>
+ </div><div class="qpanel" hidden aria-live="polite"></div>
 <details class="card fold">
  <summary>Et le corps, il compense ?</summary>
  <div class="comp">
@@ -161,7 +138,24 @@ button small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
   <button id="cKid">Le rein compense<small>en temps normal, en quelques jours</small></button>
   <div class="cz"><button data-id="gut" aria-pressed="false">L'intestin prend le relais<small>chez le dialysé, le côlon élimine une partie du potassium</small></button><button class="q inl" data-q="gut" aria-expanded="false" aria-label="Explication : l'intestin">?</button><div class="qx" id="q_gut" hidden></div></div>
  </div>
-</details>
+</details></div>
+ <div class="mid card">
+  <h3>Au niveau de la respiration</h3>
+  <svg id="eq" viewBox="0 18 560 82" role="img" aria-label="Équation CO2 + H2O = H2CO3 = H+ + HCO3-"></svg>
+  <p id="eqL" style="margin:0;font-weight:700;font-size:14px;text-align:center"></p>
+  <h3 style="margin-top:8px">Dans les cellules : K⁺ (en haut) et H⁺ (en bas) s'échangent</h3>
+  <svg id="cell" viewBox="0 0 560 210" role="img" aria-label="Échange des ions K+ et H+ entre le sang et la cellule"></svg>
+  <div class="krow"><div class="kbox"><div class="hint">Kaliémie</div><div class="kval" id="vK">4,5</div><div class="state" id="vKs" style="font-size:13px;margin:2px 0 0">mmol/L · normale</div></div>
+  <p class="interp" id="vKi"></p></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="delta" id="vD"></div>
+ </div>
+ <div class="up col" data-side="up"><h3>Ce qui fait monter le pH (alcalose)</h3><div class="btns">
+  <button data-id="hyperv" aria-pressed="false">Le patient hyperventile<small>angoisse, douleur : il « souffle » trop de CO₂ (fourmillements des mains)</small></button>
+  <button data-id="dialyse" aria-pressed="false">La séance de dialyse<small>le bain bicarbonaté recharge la base et le potassium est épuré</small></button>
+  <button data-id="ttt" aria-pressed="false">Traitement en attendant la dialyse<small>calcium, insuline-glucose, salbutamol (diapo 42) : le K⁺ rentre dans les cellules</small></button>
+  <button data-id="vomi" aria-pressed="false">Vomissements répétés<small>perte d'acide gastrique</small></button>
+ </div><div class="qpanel" hidden aria-live="polite"></div>
 <details class="card fold">
  <summary>À retenir</summary>
  <ul class="keep">
@@ -169,8 +163,10 @@ button small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
  <li><b>Chez le dialysé, le rein ne compense plus</b>L'acidose métabolique s'installe entre les séances. C'est la dialyse qui recharge le bicarbonate.</li>
  <li><b>Acidose et potassium vont ensemble</b>H⁺ et K⁺ s'échangent à travers la membrane des cellules : en acidose, les H⁺ entrent, les K⁺ sortent. L'effet est plus faible en acidose respiratoire et presque nul avec les lactates (dans le sepsis, le K⁺ monte surtout par les cellules abîmées). Seule la dialyse retire vraiment le potassium.</li>
 </ul>
-</details>
+</details></div>
 </div>
+
+</main>
 
 <script>
 {
@@ -224,60 +220,59 @@ function balance(){
   <circle cx="320" cy="110" r="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`;
  const g=$('gauge'),W=g.clientWidth;
  if(W){const lo=6.9,hi=7.7,sx=v=>12+(v-lo)/(hi-lo)*(W-24);
-  let s=`<rect x="${sx(lo)}" y="22" width="${sx(7.35)-sx(lo)}" height="16" rx="4" fill="var(--acidbg)"/><rect x="${sx(7.35)}" y="22" width="${sx(7.45)-sx(7.35)}" height="16" fill="var(--ok)" opacity=".85"/><rect x="${sx(7.45)}" y="22" width="${sx(hi)-sx(7.45)}" height="16" rx="4" fill="var(--basebg)"/>`;
-  for(const v of [7.0,7.2,7.4,7.6])s+=`<text x="${sx(v)}" y="58" text-anchor="middle" font-size="13" fill="var(--mut)">${nf(v,1)}</text>`;
-  s+=`<text x="${sx(lo)}" y="14" font-size="12" fill="var(--acid)">acidose</text><text x="${sx(hi)}" y="14" text-anchor="end" font-size="12" fill="var(--base)">alcalose</text>`;
-  const px=sx(Math.max(lo,Math.min(hi,k.p)));s+=`<path d="M${px-8} 44 L${px+8} 44 L${px} 30 Z" fill="var(--ink)"/><line x1="${px}" y1="18" x2="${px}" y2="42" stroke="var(--ink)" stroke-width="3"/>`;
+  let s=`<rect x="${sx(lo)}" y="16" width="${sx(7.35)-sx(lo)}" height="14" rx="4" fill="var(--acidbg)"/><rect x="${sx(7.35)}" y="16" width="${sx(7.45)-sx(7.35)}" height="14" fill="var(--ok)" opacity=".85"/><rect x="${sx(7.45)}" y="16" width="${sx(hi)-sx(7.45)}" height="14" rx="4" fill="var(--basebg)"/>`;
+  for(const v of [7.0,7.2,7.4,7.6])s+=`<text x="${sx(v)}" y="47" text-anchor="middle" font-size="13" fill="var(--mut)">${nf(v,1)}</text>`;
+  s+=`<text x="${sx(lo)}" y="11" font-size="12" fill="var(--acid)">acidose</text><text x="${sx(hi)}" y="11" text-anchor="end" font-size="12" fill="var(--base)">alcalose</text>`;
+  const px=sx(Math.max(lo,Math.min(hi,k.p)));s+=`<path d="M${px-8} 36 L${px+8} 36 L${px} 23 Z" fill="var(--ink)"/><line x1="${px}" y1="12" x2="${px}" y2="34" stroke="var(--ink)" stroke-width="3"/>`;
   g.innerHTML=s;}
  $('vPh').textContent=nf(k.p,2);$('vPh').style.color=k.col;$('vSt').textContent=k.st;$('vSt').style.color=k.col;$('vIn').textContent=k.txt;
  $('vRa').textContent='Rapport base / acide : '+nf(B/(0.03*C),1)+' pour 1 (normal ≈ 20 pour 1)';
  cell(k.p);
  $('iC').value=C;$('iB').value=B;$('oC').textContent=Math.round(C)+' mmHg';$('oB').textContent=nf(B,1)+' mmol/L';
 }
-// emplacements des ions : K⁺ dans les rangées du haut, H⁺ dans celles du bas
-const slots=(x0,y0,cols,rows)=>{const o=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)o.push([x0+c*30+(r%2?10:0),y0+r*30]);return o};
-const SB=slots(40,74,6,8),SC=slots(352,74,6,8);let flow=null;
+// emplacements des ions (7 × 6 de chaque côté) : K⁺ dans les rangées du haut, H⁺ dans celles du bas
+const slots=(x0,y0,cols,rows)=>{const o=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)o.push([x0+c*28+(r%2?12:0),y0+r*26]);return o};
+const SB=slots(30,50,7,6),SC=slots(342,50,7,6);let flow=null;
 function ion(x,y,t,col,r=12){return `<g transform="translate(${x},${y})"><circle r="${r}" fill="${col}" stroke="#fff" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="${r>11?11:9}" font-weight="700" fill="#fff">${t}</text></g>`}
-function arr(x1,x2,y,col){return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="5"/><path d="M${x2} ${y-8}L${x2+(x2>x1?12:-12)} ${y}L${x2} ${y+8}z" fill="${col}"/>`}
 const rbc=(x,y,r)=>`<g transform="translate(${x},${y})" opacity=".22"><ellipse rx="${r}" ry="${r*0.42}" fill="var(--acid)"/><ellipse rx="${r*0.45}" ry="${r*0.18}" fill="light-dark(#fff,#2a1714)"/></g>`;
 function cell(p){
  const K=kOf(B,C,KB),h=Math.pow(10,9-p);curK=K;
- // au départ (pH 7,40 ; K⁺ 4,5) : 2 rangées de K⁺ et 2 rangées de H⁺ de chaque côté (12 + 12)
- const cl=v=>Math.round(Math.max(3,Math.min(24,v)));
- const kOut=cl(12*K/4.5),hOut=cl(12*h/40);
- const kIn=cl(12-4*kShift(B,C,orgB())+(on.has('hyperk')?3:0)+(on.has('ttt')?4:0)-(on.has('choc')?5:0)-(on.has('dialyse')?2:0));
- const hIn=cl(12+30*(7.4-p)-(on.has('hyperk')?3:0));
- let s=`<rect x="14" y="34" width="250" height="296" rx="46" fill="light-dark(#fde7e3,#341a16)" stroke="light-dark(#e7a49a,#7a3a30)" stroke-width="10"/>
- ${rbc(80,300,26)}${rbc(200,52,22)}${rbc(230,250,20)}${rbc(60,120,18)}
- <text x="139" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="var(--acid)">Vaisseau (sang)</text>
- <rect x="326" y="34" width="224" height="296" rx="70" fill="light-dark(#f2eafb,#271a33)" stroke="var(--kk)" stroke-width="4"/>
- <rect x="333" y="41" width="210" height="282" rx="64" fill="none" stroke="var(--kk)" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>
- <ellipse cx="478" cy="184" rx="40" ry="30" fill="light-dark(#e2d2f3,#3a2650)" stroke="#a37dcf" stroke-width="2" opacity=".6"/>
- <text x="438" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="var(--kk)">Cellule</text>`;
+ // au départ (pH 7,40 ; K⁺ 4,5) : 2 rangées pleines de K⁺ (14) et 2 de H⁺ (14) de chaque côté ;
+ // ce qui s'ajoute remplit les rangées du milieu, ce qui part creuse les rangées pleines
+ const cl=v=>Math.round(Math.max(3,Math.min(21,v)));
+ const kOut=cl(14*K/4.5),hOut=cl(14*h/40);
+ const kIn=cl(14-4.5*kShift(B,C,orgB())+(on.has('hyperk')?3:0)+(on.has('ttt')?5:0)-(on.has('choc')?5:0)-(on.has('dialyse')?3:0));
+ const hIn=cl(14+35*(7.4-p)-(on.has('hyperk')?3:0));
+ let s=`<text x="125" y="19" text-anchor="middle" font-size="19" font-weight="700" fill="var(--acid)">Vaisseau (sang)</text>
+ <text x="435" y="19" text-anchor="middle" font-size="19" font-weight="700" fill="var(--kk)">Cellule</text>
+ <rect x="8" y="28" width="234" height="176" rx="34" fill="light-dark(#fde7e3,#341a16)" stroke="light-dark(#e7a49a,#7a3a30)" stroke-width="8"/>
+ ${rbc(46,194,16)}${rbc(196,40,14)}${rbc(214,124,13)}${rbc(26,118,11)}
+ <rect x="318" y="28" width="234" height="176" rx="40" fill="light-dark(#f2eafb,#271a33)" stroke="var(--kk)" stroke-width="4"/>
+ <rect x="325" y="35" width="220" height="162" rx="34" fill="none" stroke="var(--kk)" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>
+ <ellipse cx="505" cy="116" rx="26" ry="20" fill="light-dark(#e2d2f3,#3a2650)" stroke="#a37dcf" stroke-width="2" opacity=".55"/>`;
  for(let n=0;n<kOut;n++){const q=SB[n];s+=ion(q[0],q[1],'K⁺','var(--kk)')}
  for(let n=0;n<hOut;n++){const q=SB[SB.length-1-n];s+=ion(q[0],q[1],'H⁺','var(--acid)',10)}
  for(let n=0;n<kIn;n++){const q=SC[n];s+=ion(q[0],q[1],'K⁺','var(--kk)')}
  for(let n=0;n<hIn;n++){const q=SC[SC.length-1-n];s+=ion(q[0],q[1],'H⁺','var(--acid)',10)}
- // échanges entre le sang et la cellule : 3 lignes de K⁺ en haut, 3 lignes de H⁺ en bas
+ // échanges entre le sang et la cellule : 2 lignes de K⁺ en haut, 2 lignes de H⁺ en bas
  const hyp=flow==='hyper'&&p>=7.33; // si une acidose franche s'y ajoute, c'est elle qui l'emporte
  let dir=0;if(flow==='ttt'||hyp)dir=-1;else if(flow==='org')dir=0;else if(p<7.37)dir=1;else if(p>7.43)dir=-1;
  const kOn=dir!==0||flow==='org',hOn=dir!==0;
  const kToCell=dir<0,hToCell=dir>0;
  const lanes=(ys,lab,col,r,on,toCell)=>ys.map((y,i)=>{
-  let g=`<line x1="236" x2="324" y1="${y}" y2="${y}" stroke="${on?col:'var(--line)'}" stroke-width="3" stroke-dasharray="4 5" opacity="${on?.55:1}"/>`;
-  if(on){const a=toCell?228:332,b=toCell?332:228,tip=toCell?326:234,d=toCell?-9:9,dur=2.4;
+  let g=`<line x1="240" x2="320" y1="${y}" y2="${y}" stroke="${on?col:'var(--line)'}" stroke-width="3" stroke-dasharray="4 5" opacity="${on?.55:1}"/>`;
+  if(on){const a=toCell?232:328,b=toCell?328:232,tip=toCell?322:238,d=toCell?-9:9,dur=2.4;
    g+=`<path d="M${tip+d} ${y-7}L${tip} ${y}L${tip+d} ${y+7}" fill="none" stroke="${col}" stroke-width="3"/>`;
-   g+=`<g>${ion(0,0,lab,col,r)}<animateTransform attributeName="transform" type="translate" from="${a} ${y}" to="${b} ${y}" dur="${dur}s" begin="${(-i*dur/3).toFixed(2)}s" repeatCount="indefinite"/></g>`}
+   g+=`<g>${ion(0,0,lab,col,r)}<animateTransform attributeName="transform" type="translate" from="${a} ${y}" to="${b} ${y}" dur="${dur}s" begin="${(-i*dur/2).toFixed(2)}s" repeatCount="indefinite"/></g>`}
   return g}).join('');
- s+=`<rect x="236" y="96" width="88" height="88" rx="8" fill="var(--bg)" opacity=".85"/><rect x="236" y="206" width="88" height="104" rx="8" fill="var(--bg)" opacity=".85"/>`;
- s+=lanes([110,140,170],'K⁺','var(--kk)',12,kOn,kToCell)+lanes([224,256,288],'H⁺','var(--acid)',10,hOn,hToCell);
- const lk=!kOn?'K⁺ : pas d\'échange':kToCell?'K⁺ → cellule':flow==='org'?'K⁺ → sang (lyse)':'K⁺ → sang';
- const lh=!hOn?'H⁺ : pas d\'échange':hToCell?'H⁺ → cellule':'H⁺ → sang';
- s+=`<text x="280" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="var(--kk)">${lk}</text><text x="280" y="326" text-anchor="middle" font-size="12" font-weight="700" fill="var(--acid)">${lh}</text>`;
+ s+=`<rect x="240" y="52" width="80" height="50" rx="8" fill="var(--bg)" opacity=".85"/><rect x="240" y="130" width="80" height="50" rx="8" fill="var(--bg)" opacity=".85"/>`;
+ s+=lanes([64,90],'K⁺','var(--kk)',12,kOn,kToCell)+lanes([142,168],'H⁺','var(--acid)',10,hOn,hToCell);
+ const lk=!kOn?'K⁺  =':kToCell?'K⁺ →':'← K⁺',lh=!hOn?'H⁺  =':hToCell?'H⁺ →':'← H⁺';
+ s+=`<text x="280" y="47" text-anchor="middle" font-size="14" font-weight="700" fill="var(--kk)">${lk}</text><text x="280" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="var(--acid)">${lh}</text>`;
  $('cell').innerHTML=s;
  const col=K>=6.5?'var(--acid)':K>=5.5?'#c96a00':K<3.5?'var(--base)':'var(--ok)';
  $('vK').textContent=nf(K,1);$('vK').style.color=col;
- $('vKs').textContent='mmol/L · '+(K>=6.5?'hyperkaliémie menaçante':K>=5.5?'hyperkaliémie':K<3.5?'hypokaliémie':'normale');$('vKs').style.color=col;
+ $('vKs').textContent='mmol/L · '+(K>=6.5?'menaçante':K>=5.5?'hyperkaliémie':K<3.5?'hypokaliémie':'normale');$('vKs').style.color=col;
  const resp=C>45&&B>=22;
  $('vKi').textContent=hyp?'Hyperkaliémie : le K⁺ en trop dans le sang entre en partie dans les cellules ; en échange, des H⁺ en sortent : le sang s\'acidifie un peu. Les cellules ne stockent pas tout : la kaliémie reste haute.':flow==='ttt'?'Le traitement fait rentrer le K⁺ dans les cellules : la kaliémie baisse vite, mais le potassium reste dans le corps.':
   flow==='org'?'Sepsis : acidose lactique. L\'échange H⁺/K⁺ joue peu avec les lactates ; le K⁺ monte surtout parce que des cellules abîmées le libèrent (lyse, catabolisme) et que le rein ne l\'élimine pas.':
@@ -317,7 +312,7 @@ function go(c,b,dur=1100,kb=KB,fl=null){
 const say=t=>$('msg').textContent=t;
 // avant → après, en chiffres
 function delta(p0,b0,k0,c,b,kb){
- const p1=ph(b,c),k1=kOf(b,c,kb),cls=(v,lo,hi)=>v<lo?'a':v>hi?'b':'';
+ const p1=ph(b,c),k1=kOf(b,c,kb);
  const fmt=(l,a,z,d,u,cl)=>`<span class="${cl}">${l} ${nf(a,d)} → ${nf(z,d)}${u}</span>`;
  $('vD').innerHTML=fmt('pH',p0,p1,2,'',p1<7.35?'a':p1>7.45?'b':'')+fmt('HCO₃⁻',b0,b,0,' mmol/L',b<22?'a':b>26?'b':'')+fmt('CO₂',C,c,0,' mmHg','')+fmt('K⁺',k0,k1,1,' mmol/L','k');
 }
@@ -375,19 +370,18 @@ function fill(box,id){
  if(x.e){const p=document.createElement('p');p.style.margin='6px 0 0';p.style.fontWeight='700';p.textContent=x.e;box.appendChild(p)}
  const s=document.createElement('div');s.className='src';s.textContent=x.src?SRCK:SRC;box.appendChild(s);
 }
-// « ? » des colonnes : l'explication s'ouvre dans la colonne d'en face, à la place de ses boutons
+// cliquer une cause : son explication s'ouvre dans la colonne d'en face, à la place de ses boutons
 let qOpen=null;
-function closePanels(){document.querySelectorAll('.col').forEach(c=>{c.querySelector('.qpanel').hidden=true;c.querySelector('.btns').hidden=false;c.querySelector('h3').hidden=false});
- document.querySelectorAll('.col .q').forEach(q=>q.setAttribute('aria-expanded','false'));qOpen=null}
-document.querySelectorAll('.col .q').forEach(q=>q.onclick=()=>{
- const id=q.dataset.q;if(qOpen===id){closePanels();return}
- closePanels();qOpen=id;q.setAttribute('aria-expanded','true');
- const from=q.closest('.col'),other=document.querySelector(from.dataset.side==='dn'?'.up.col':'.dn.col');
- const panel=other.querySelector('.qpanel');other.querySelector('.btns').hidden=true;other.querySelector('h3').hidden=true;
+function closePanels(){document.querySelectorAll('.col').forEach(c=>{c.querySelector('.qpanel').hidden=true;c.querySelector('.btns').hidden=false;c.querySelector('h3').hidden=false;c.querySelector('.fold').hidden=false});qOpen=null}
+function openPanel(id,bt){
+ closePanels();qOpen=id;
+ const from=bt.closest('.col'),other=document.querySelector(from.dataset.side==='dn'?'.up.col':'.dn.col');
+ const panel=other.querySelector('.qpanel');other.querySelector('.btns').hidden=true;other.querySelector('h3').hidden=true;other.querySelector('.fold').hidden=true;
  panel.className='qpanel from-'+from.dataset.side;panel.innerHTML='';
- const hd=document.createElement('div');hd.className='qh';const t=document.createElement('b');t.textContent=(from.dataset.side==='dn'?'◀ ':'')+q.previousElementSibling.firstChild.textContent.trim()+(from.dataset.side==='up'?' ▶':'');
- const x=document.createElement('button');x.textContent='✕ Fermer';x.onclick=()=>{closePanels();q.focus()};hd.append(t,x);panel.appendChild(hd);
- const body=document.createElement('div');fill(body,id);panel.appendChild(body);panel.hidden=false;});
+ const hd=document.createElement('div');hd.className='qh';const t=document.createElement('b');t.textContent=(from.dataset.side==='dn'?'◀ ':'')+bt.firstChild.textContent.trim()+(from.dataset.side==='up'?' ▶':'');
+ const x=document.createElement('button');x.textContent='✕ Fermer';x.onclick=()=>{closePanels();bt.focus()};hd.append(t,x);panel.appendChild(hd);
+ const body=document.createElement('div');fill(body,id);panel.appendChild(body);panel.hidden=false;
+}
 document.querySelectorAll('.q.inl').forEach(q=>q.onclick=()=>{const id=q.dataset.q,box=$('q_'+id),open=box.hidden;if(open)fill(box,id);box.hidden=!open;q.setAttribute('aria-expanded',open)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&qOpen)closePanels()});
 const base={c:40,b:24,k:4.5};
@@ -398,10 +392,11 @@ function target(){let c=base.c,b=base.b,k=base.k;for(const id of on){if(id==='di
  return {c:Math.max(15,Math.min(90,c)),b:Math.max(5,Math.min(45,b)),k:Math.max(3,Math.min(7.5,k))}}
 function apply(fl=null,dur=1200,show=true){const p0=ph(B,C),b0=B,k0=curK,t=target();if(show)delta(p0,b0,k0,t.c,t.b,t.k);go(t.c,t.b,dur,t.k,fl)}
 function syncBtns(){document.querySelectorAll('[data-id]').forEach(x=>x.setAttribute('aria-pressed',on.has(x.dataset.id)))}
-document.querySelectorAll('[data-id]').forEach(bt=>bt.onclick=()=>{const id=bt.dataset.id,x=CA[id];
- if(on.has(id)){on.delete(id);say('Retiré : la balance revient.');apply(null)}
- else{on.add(id);if(id==='lung'&&on.size===1)say('Le poumon compense un trouble métabolique. Activez d\'abord une cause métabolique (pas de dialyse, choc, hyperkaliémie…).');else say(x.m);
-  const last=[...on].reverse().find(i=>CA[i].fl);apply(CA[id].fl||(last?CA[last].fl:null))}
+document.querySelectorAll('[data-id]').forEach(bt=>bt.onclick=()=>{const id=bt.dataset.id,x=CA[id],inCol=!!bt.closest('.btns');
+ if(on.has(id)){on.delete(id);say('Retiré : la balance revient.');apply(null);if(qOpen===id)closePanels()}
+ else{on.add(id);if(id==='lung'&&on.size===1)say('Le poumon compense un trouble métabolique. Activez d\'abord une cause métabolique (pas de dialyse, choc, hyperkaliémie…).');else if(!inCol)say(x.m);else say('');
+  const last=[...on].reverse().find(i=>CA[i].fl);apply(CA[id].fl||(last?CA[last].fl:null));
+  if(inCol)openPanel(id,bt)}
  syncBtns()});
 $('iC').oninput=e=>{C=+e.target.value;let d=0;for(const id of on)d+=CA[id].dc||0;base.c=C-d;flow=null;$('vD').innerHTML='';balance()};
 $('iB').oninput=e=>{B=+e.target.value;let d=0;for(const id of on)d+=CA[id].db||0;base.b=B-d;flow=null;$('vD').innerHTML='';balance()};
@@ -411,8 +406,149 @@ new ResizeObserver(balance).observe($('gauge'));
 // ticket ouvert depuis la page i-STAT
 const ti=new URLSearchParams(location.search).get('ticket');
 if(ti!==null&&TK[+ti]){const t=TK[+ti];Object.assign(base,{c:t.c,b:t.b,k:t.k-kShift(t.b,t.c)});apply(null,1400,false);say('Ticket '+t.n+' : à vous d\'interpréter.')}
-$('tnb').onclick=()=>{const o=$('tnl').classList.toggle('open');$('tnb').setAttribute('aria-expanded',o)};
+const menu=o=>{$('tnl').hidden=!o;$('tnb').setAttribute('aria-expanded',o)};
+$('tnb').onclick=()=>menu($('tnl').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.fm'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 balance();
+}
+</script>
+<style>
+/* infobulles : « Quel prélèvement ? Quelles normes ? » et « La cartouche BG10 » */
+.nq{font:inherit;font-weight:700;font-size:14px;line-height:1;width:28px;height:28px;min-height:28px;padding:0;margin-left:4px;border-radius:50%;border:2px solid var(--base);background:var(--bg);color:var(--base);cursor:pointer;text-align:center;vertical-align:middle}
+.nq:hover{background:var(--base);color:#fff}
+.nq.txt{width:auto;height:auto;border-radius:999px;padding:4px 12px;font-size:14px;min-height:32px}
+.bgq{font:inherit;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 12px 3px 4px;border-radius:999px;border:2px solid var(--base);background:var(--bg);color:var(--base);cursor:pointer;vertical-align:middle}
+.bgq:hover{background:var(--base);color:#fff}
+.bgq svg{width:34px;height:28px;flex:none}
+.bgq .lt1{animation:blink 1.6s steps(1) infinite}
+@keyframes blink{0%{fill:#1f8a55}50%{fill:#c9d3da}}
+.dlg-back{position:fixed;inset:0;z-index:90;background:rgba(10,20,28,.45)}
+.dlg-back[hidden],.dlg[hidden]{display:none}
+.dlg{position:fixed;z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,94vw);max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:15px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;text-align:left}
+.dlgh{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.dlgh h2{flex:1;font-size:20px;margin:0;line-height:1.2}
+.dlgh button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:center}
+.dlg table{width:100%;border-collapse:collapse;font:14px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;margin:4px 0 8px}
+.dlg th,.dlg td{padding:5px 6px;border-top:1px solid var(--line);text-align:center;vertical-align:top}
+.dlg th:first-child,.dlg td:first-child{text-align:left;font-weight:700}
+.dlg thead th{border-top:0}
+.dlg thead tr.w td{border-top:0;font-size:12px;color:var(--mut);font-weight:400;padding-top:0}
+.dlg .ar{background:light-dark(#fde8e3,#3b1d17)}
+.dlg .na{color:var(--mut)}
+.dlg ul{margin:4px 0 8px;padding-left:20px}.dlg li{margin:3px 0}
+.dlg h3{font-size:17px;margin:12px 0 4px;color:var(--base)}
+.dlg .box{background:var(--panel);border-radius:12px;padding:8px 12px 4px;margin-top:10px}
+.dlg .box h3{margin-top:2px}
+.dlg .src{font-size:12px;color:var(--mut);margin:8px 0 0}
+.dlg .note{font-size:13px;color:var(--mut);margin:0 0 6px}
+#bg td:nth-child(2){white-space:nowrap;font-weight:700}
+#bg td:nth-child(3),#bg th:nth-child(3){text-align:left}
+#bg tr.sec td{background:var(--panel);font-size:13px;color:var(--mut);text-align:left}
+#bgAnim{width:100%;max-height:170px;display:block;margin:0 auto 6px}
+@media(max-width:600px){.dlg{top:auto;bottom:0;left:0;right:0;transform:none;width:100%;max-height:88vh;border-radius:16px 16px 0 0;padding:14px}.dlg table{font-size:13px}.dlg th,.dlg td{padding:4px 3px}}
+</style>
+<div class="dlg-back" id="dlgBack" hidden></div>
+
+<div class="dlg" id="nb" role="dialog" aria-modal="true" aria-labelledby="nbT" hidden>
+ <div class="dlgh"><h2 id="nbT">Quel prélèvement ? Quelles normes ?</h2><button type="button" data-close>✕ Fermer</button></div>
+ <p class="note">Valeurs attendues chez un patient stable, selon l'endroit où l'on prélève.</p>
+ <table>
+  <thead><tr><th></th><th class="ar">Artériel</th><th>FAV</th><th>Cathéter (KT)</th></tr>
+  <tr class="w"><td></td><td class="ar">la référence</td><td>aiguille artérielle</td><td>sang veineux central</td></tr></thead>
+  <tbody>
+  <tr><td>pH</td><td class="ar">7,35–7,45</td><td>≈ 7,35–7,45</td><td>7,32–7,42</td></tr>
+  <tr><td>PCO₂ <small>mmHg</small></td><td class="ar">35–45</td><td>≈ 35–45</td><td>40–50</td></tr>
+  <tr><td>PO₂ <small>mmHg</small></td><td class="ar">80–100</td><td>≈ 70–100 ¹</td><td class="na">35–50 ²</td></tr>
+  <tr><td>HCO₃ <small>mmol/L</small></td><td class="ar">22–26</td><td>≈ 22–26</td><td>23–28</td></tr>
+  <tr><td>Saturation O₂</td><td class="ar">95–100 %</td><td>≈ 93–100 % ¹</td><td class="na">65–80 % ² <small>(ScvO₂)</small></td></tr>
+  </tbody>
+ </table>
+ <p class="note">¹ proche de l'artériel, mais moins fiable : à croiser avec la SpO₂ du moniteur. ² c'est du sang qui revient des organes : il ne dit rien de l'oxygénation par les poumons. Une ScvO₂ sous 70 % signe des tissus qui manquent d'O₂.<br>
+ Avant la séance, un HCO₃ un peu sous la norme est attendu chez le dialysé : c'est l'acidose qui s'installe entre deux séances.</p>
+ <div class="box">
+  <h3>Sur une fistule (FAV)</h3>
+  <ul>
+   <li><b>La fistule relie une artère à une veine :</b> le sang de la veine « artérialisée » arrive presque directement de l'artère. Prélevé sur l'aiguille artérielle, il est proche d'une gazométrie artérielle : on lit pH, PCO₂ et HCO₃ avec les normes artérielles.</li>
+   <li><b>L'oxygène est moins fiable :</b> fistule à faible débit, sténose, mélange avec le retour veineux du bras.</li>
+   <li><b>Prélever au branchement, avant de démarrer la séance :</b> une fois la dialyse lancée, le bain modifie déjà le bicarbonate, le pH et le K⁺.</li>
+   <li><b>Garrot desserré avant de prélever :</b> la stase fait monter le K⁺ et les lactates. Une hémolyse (aspiration trop forte, petite aiguille) donne aussi un K⁺ faussement haut.</li>
+   <li><b>Pas de bulle d'air dans la seringue</b> (elle fausse la PO₂), et analyse tout de suite.</li>
+  </ul>
+  <h3>Sur un cathéter (KT)</h3>
+  <ul>
+   <li><b>C'est du sang veineux central</b> (veine cave). Par rapport à la fistule : pH un peu plus bas (≈ −0,03), CO₂ un peu plus haut (≈ +5 mmHg), bicarbonate un peu plus haut (≈ +1,5 mmol/L).</li>
+   <li><b>PO₂ et saturation ne jugent pas les poumons :</b> pour l'oxygénation, on regarde la SpO₂ du moniteur.</li>
+   <li><b>Purger avant de prélever :</b> retirer le verrou (héparine, citrate) et le premier volume, sinon le résultat est dilué ou faussé.</li>
+  </ul>
+ </div>
+ <p class="src">Le sang d'une veine du bras (prise de sang classique) se lit comme le KT pour le pH et le CO₂, mais son oxygène n'est pas interprétable. Valeurs indicatives : les normes du laboratoire et le protocole du service priment. Sources : Menezes et al., Semin Dial 2022 (gaz du sang sur FAV comparé à l'artère radiale) ; prélèvements simultanés FAV / cathéter chez 18 dialysés (2022) ; Treger et al. (sang veineux central comparé à l'artériel).</p>
+</div>
+
+<div class="dlg" id="bg" role="dialog" aria-modal="true" aria-labelledby="bgT" hidden>
+ <div class="dlgh"><h2 id="bgT">La cartouche BG10 : 10 paramètres en une goutte de sang</h2><button type="button" data-close>✕ Fermer</button></div>
+ <svg id="bgAnim" viewBox="0 0 400 160" role="img" aria-label="Animation : la goutte de sang entre dans la cartouche, la cartouche entre dans l'analyseur, les 10 capteurs s'allument, le résultat s'affiche"></svg>
+ <table>
+  <thead><tr><th>Mesuré</th><th>Normes</th><th>À quoi ça sert chez nous</th></tr></thead>
+  <tbody>
+  <tr><td>pH</td><td>7,35–7,45</td><td>Acidose ou alcalose, et sa gravité.</td></tr>
+  <tr><td>pCO₂</td><td>35–45 mmHg</td><td>La part respiratoire : le patient ventile-t-il assez, ou trop ?</td></tr>
+  <tr><td>pO₂</td><td>80–100 mmHg</td><td>L'oxygénation (OAP, pneumonie). À croiser avec la SpO₂ ; pas interprétable sur un KT.</td></tr>
+  <tr><td>Na⁺</td><td>136–145 mmol/L</td><td>Hypo- ou hypernatrémie ; écart avec le sodium du bain (crampes, hypotension, soif).</td></tr>
+  <tr><td>K⁺</td><td>3,5–5,0 mmol/L</td><td><b>Le paramètre de l'urgence en dialyse :</b> hyperkaliémie → ECG, brancher vite ; choix du K⁺ du bain.</td></tr>
+  <tr><td>Cl⁻</td><td>98–107 mmol/L</td><td>Sert au trou anionique : acidose par acides en trop (lactates, acides non éliminés) ou par perte de bicarbonate (diarrhée) ?</td></tr>
+  <tr><td>Ca²⁺ ionisé</td><td>1,12–1,32 mmol/L</td><td>Fourmillements, crampes, troubles du rythme ; il baisse en alcalose.</td></tr>
+  <tr><td>Glucose</td><td>3,9–5,8 mmol/L <small>à jeun</small></td><td>Malaise en séance : hypoglycémie, surtout chez le diabétique sous insuline.</td></tr>
+  <tr><td>Lactates</td><td>&lt; 2 mmol/L</td><td>Manque d'O₂ des tissus : choc, sepsis, hypoxie. &gt; 2 : alerte ; &gt; 4 : grave.</td></tr>
+  <tr><td>Hématocrite</td><td>36–50 %</td><td>Anémie ; hémoconcentration quand l'UF retire l'eau du sang trop vite (voir la page Volémie). Chez le dialysé, souvent 30–36 % (Hb visée 10–12 g/dL).</td></tr>
+  <tr class="sec"><td colspan="3">Calculés par l'appareil à partir des mesures</td></tr>
+  <tr><td>HCO₃⁻</td><td>22–26 mmol/L</td><td>La réserve de base : le plateau droit de la balance. Bas avant la séance chez le dialysé.</td></tr>
+  <tr><td>Excès de base (BE)</td><td>−2 à +2 mmol/L</td><td>La part métabolique du trouble : négatif = il manque de la base.</td></tr>
+  <tr><td>sO₂</td><td>95–100 %</td><td>Saturation calculée à partir de la pO₂ et du pH, pas mesurée.</td></tr>
+  <tr><td>Hémoglobine</td><td>12–17 g/dL</td><td>Estimée à partir de l'hématocrite.</td></tr>
+  </tbody>
+ </table>
+ <p class="src">Cartouche BG10 de l'analyseur EDAN i15 : pH, pCO₂, pO₂, Na⁺, K⁺, Cl⁻, Ca²⁺, glucose, lactates, hématocrite, sur sang total hépariné, artériel ou veineux. Normes adultes indicatives : celles affichées par l'appareil, le laboratoire et le protocole du service priment.</p>
+</div>
+
+<script>
+{
+const back=document.getElementById('dlgBack');let last=null,cur=null;
+function open(id,b){if(cur)cur.hidden=true;cur=document.getElementById(id);last=b;cur.hidden=false;back.hidden=false;cur.scrollTop=0;cur.querySelector('[data-close]').focus();if(id==='bg')anim()}
+function close(){if(!cur)return;cur.hidden=true;back.hidden=true;cur=null;if(last&&last.focus)last.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('.nq,.bgq');if(b){e.preventDefault();open(b.classList.contains('bgq')?'bg':'nb',b);return}if(e.target.closest('[data-close]'))close()});
+back.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close()});
+// animation de l'analyseur : goutte → cartouche → analyseur → 10 capteurs → résultat (8 s, en boucle)
+const P=['pH','pCO₂','pO₂','Na⁺','K⁺','Cl⁻','Ca²⁺','Glu','Lac','Hct'];
+function anim(){const s=document.getElementById('bgAnim');if(s.dataset.done)return;s.dataset.done=1;
+ let kf='',lab='';
+ P.forEach((p,i)=>{const a=34+i*4.5,x=196+(i%2)*62,y=44+Math.floor(i/2)*15;
+  kf+=`@keyframes bgL${i}{0%,${a}%{opacity:.18}${a+2}%,92%{opacity:1}100%{opacity:.18}}`;
+  lab+=`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="#7fe0a8" style="animation:bgL${i} 8s linear infinite">${p}</text>`;
+  });
+ s.innerHTML=`<style>${kf}
+ @keyframes bgDrop{0%{transform:translate(0,0);opacity:0}4%{opacity:1}14%{transform:translate(0,46px);opacity:1}17%,100%{transform:translate(0,46px);opacity:0}}
+ @keyframes bgCart{0%,18%{transform:translateX(0)}30%,92%{transform:translateX(118px)}100%{transform:translateX(0)}}
+ @keyframes bgFill{0%,13%{width:0}17%,92%{width:44px}100%{width:0}}
+ @keyframes bgGo{0%,82%{fill:#c9d3da}84%,96%{fill:#1f8a55}100%{fill:#c9d3da}}
+ @keyframes bgRun{0%,30%{fill:#c9d3da}32%,82%{fill:#e3a21a}84%,100%{fill:#c9d3da}}
+ @keyframes bgOk{0%,82%{opacity:0}85%,95%{opacity:1}100%{opacity:0}}
+ #bgAnim .dr{animation:bgDrop 8s ease-in infinite}#bgAnim .ca{animation:bgCart 8s ease-in-out infinite}
+ #bgAnim .fi{animation:bgFill 8s linear infinite}#bgAnim .go{animation:bgGo 8s steps(1) infinite}#bgAnim .ru{animation:bgRun 8s steps(1) infinite}#bgAnim .ok{animation:bgOk 8s linear infinite}
+ @media (prefers-reduced-motion:reduce){#bgAnim *{animation:none!important}#bgAnim text{opacity:1!important}}</style>
+ <path class="dr" d="M52 18c-6 9-9 13-9 17a9 9 0 0 0 18 0c0-4-3-8-9-17z" fill="#c62828"/>
+ <g class="ca"><rect x="20" y="70" width="88" height="40" rx="6" fill="#f4f7f9" stroke="#5a6b78" stroke-width="2"/>
+  <circle cx="34" cy="78" r="5" fill="#fff" stroke="#5a6b78"/><rect x="44" y="76" width="0" height="4" rx="2" fill="#c62828" class="fi"/>
+  ${P.map((p,i)=>`<rect x="${30+(i%5)*15}" y="${88+Math.floor(i/5)*10}" width="9" height="6" rx="1.5" fill="#e3a21a" opacity=".8"/>`).join('')}
+  <text x="64" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">BG10</text></g>
+ <rect x="150" y="14" width="232" height="140" rx="16" fill="light-dark(#e9eef2,#22313c)" stroke="var(--mut)" stroke-width="2"/>
+ <rect x="168" y="26" width="160" height="96" rx="8" fill="#13212c"/>
+ <text x="248" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#7fe0a8" class="ok">✓ résultat imprimé</text>
+ ${lab}
+ <circle cx="356" cy="40" r="7" class="ru"/><circle cx="356" cy="62" r="7" class="go"/>
+ <rect x="146" y="78" width="8" height="44" rx="3" fill="#13212c"/>
+ <rect x="334" y="132" width="36" height="5" rx="2" fill="#5a6b78"/>`;
+}
 }
 </script>
 </body>
