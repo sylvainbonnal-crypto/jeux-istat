@@ -4,7 +4,7 @@ Pages web de la formation infirmière « gestes d'urgence en dialyse ».
 
 | Fichier | Contenu |
 |---|---|
-| `index.html` | Sommaire, avec retour au portail de la formation (https://sylvainbonnal-crypto.github.io/quizz/) |
+| `index.html` | Sommaire, avec retour au portail de la formation (https://sylvainbonnal-crypto.github.io/urgence-dialyse/) |
 | `volemie.html` | Volémie en dialyse : VSR, refilling, régulation automatique, 4 cas cliniques |
 | `equilibre.html` | Équilibre acido-basique : balance, causes, compensation, potassium |
 | `istat.html` | i-STAT : QR code du jeu, réponses des participants en direct, tickets à présenter |
@@ -21,7 +21,7 @@ Pages web de la formation infirmière « gestes d'urgence en dialyse ».
 
 `https://sylvainbonnal-crypto.github.io/jeux-istat/`
 
-Portail de toute la formation : `https://sylvainbonnal-crypto.github.io/quizz/`
+Portail de toute la formation : `https://sylvainbonnal-crypto.github.io/urgence-dialyse/`
 
 Le bouton « QR code du jeu », en haut de chaque page, affiche le QR code en grand. Il pointe automatiquement vers `jeu-istat.html` du même site, avec le code de la session en cours.
 
