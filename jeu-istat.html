@@ -57,6 +57,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .who p{margin:0}#fbS{margin:8px 0 0;font-size:14px}#fbS.ok{color:var(--ok)}#fbS.bad{color:var(--acid);font-weight:700}.who .st{font-size:14px;color:var(--mut);margin-top:4px}.who .st.ok{color:var(--ok)}.who .st.bad{color:var(--acid);font-weight:700}
 .who button.lk{border:0;background:none;color:var(--base);text-decoration:underline;min-height:32px;padding:0 4px}
 .rz{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 16px}.rz button[data-armed]{background:var(--acid);color:#fff;border-color:var(--acid)}
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 8px;max-height:38vh;overflow:auto}.noms button{font-weight:700;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -189,7 +190,10 @@ function send(t){if(!TOPIC||!me.n)return;
  fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify({id:me.id,n:me.n,t:t||null})})
   .then(r=>{if(!r.ok)throw 0;st(t?'Ticket '+t+' envoyé au formateur ✓':'Connecté à l\'écran du formateur ✓','ok')})
   .catch(()=>st(t?'Envoi impossible : montrez votre écran au formateur.':'Pas de connexion avec l\'écran du formateur : jouez quand même, et montrez votre écran.','bad'))}
-$('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wn').value.trim().slice(0,20);if(!v)return;me.n=v;saveMe();whoView();send(null);[...solved].forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))});
+$('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wn').value.trim().slice(0,20);if(!v)return;me.n=v;me.s=SES;saveMe();whoView();send(null);[...solved].forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))});
+/* liste de l'espace formateur, reçue dans le QR code : on touche son prénom */
+const NOMS=(()=>{const m=location.hash.match(/^#p=(.+)$/);if(!m)return [];try{return m[1].split(",").map(x=>decodeURIComponent(x).trim().slice(0,20)).filter(Boolean).slice(0,40)}catch(e){return []}})();
+if(NOMS.length){const f=$('wf'),l=f.querySelector("label"),d=document.createElement("div");d.className="noms";NOMS.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{$('wn').value=n;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))};d.appendChild(b)});const t=document.createElement("b");t.textContent="Touchez votre prénom";l.textContent="Pas dans la liste ? Entrez votre prénom";f.prepend(t,d);if(me.n&&!NOMS.includes(me.n)&&me.s!==SES)me.n=""}
 whoView();if(TOPIC&&me.n)send(null);
 chips();ticket();
 }

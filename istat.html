@@ -1358,9 +1358,11 @@ const $=id=>document.getElementById(id);
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 function getSes(){let s;try{s=localStorage.getItem('istat-ses')}catch(e){}if(!s){s=newCode();try{localStorage.setItem('istat-ses',s)}catch(e){}}return s}
-function gameUrl(){return new URL('jeu-istat.html',location.href.split('#')[0].split('?')[0]).href+'?s='+getSes()}
+/* noms entrés dans l'espace formateur : mis dans le QR code du jeu */
+const nomsJeu=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";const z=x=>String(x||"").toLowerCase();return "#p="+f.p.map(p=>encodeURIComponent((p.n&&f.p.some(x=>x!==p&&z(x.p)===z(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20)).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16))).join(",")}catch(e){return ""}};
+function gameUrl(){return new URL('jeu-istat.html',location.href.split('#')[0].split('?')[0]).href+'?s='+getSes()+nomsJeu()}
 function newSession(){const s=newCode();try{localStorage.setItem('istat-ses',s)}catch(e){}if(window.ISTAT&&window.ISTAT.onChange)window.ISTAT.onChange(s);if(!$('qrov').hidden)fillOv();return s}
-function fillOv(){const u=gameUrl();$('qbig').innerHTML=makeQR(u,600);$('qcode').textContent='Session '+getSes();$('qurl').textContent=u}
+function fillOv(){const u=gameUrl();$('qbig').innerHTML=makeQR(u,600);$('qcode').textContent='Session '+getSes();$('qurl').textContent=u.split('#')[0]}
 let lastFocus=null;
 function openOv(){lastFocus=document.activeElement;fillOv();$('qrov').hidden=false;$('qclose').focus()}
 function closeOv(){$('qrov').hidden=true;if(location.hash==='#qr')history.replaceState(null,'',location.pathname+location.search);if(lastFocus)lastFocus.focus()}
@@ -1401,12 +1403,12 @@ $('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
 // suivi en direct (ntfy.sh)
 const players=new Map();let es=null,SES='';
 function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';
- if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des participants… Ils scannent le QR code et entrent leur prénom.';box.appendChild(d);return}
+ if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des participants… Ils scannent le QR code et choisissent leur prénom.';box.appendChild(d);return}
  const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Participant',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
  const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow();r.insertCell().textContent=p.n;for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
  const f=tb.createTFoot().insertRow();f.insertCell().textContent=players.size+' participant'+(players.size>1?'s':'');for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
  box.appendChild(tb)}
-function setQR(){const u=ISTAT.gameUrl();$('qr').innerHTML=makeQR(u,260);$('qc').textContent='Session '+SES;$('qu').textContent=u}
+function setQR(){const u=ISTAT.gameUrl();$('qr').innerHTML=makeQR(u,260);$('qc').textContent='Session '+SES;$('qu').textContent=u.split('#')[0]}
 function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
  const topic='istat-dialyse-'+SES.toLowerCase();$('lvS').textContent='connexion…';$('lvS').className='st';
  try{es=new EventSource('https://ntfy.sh/'+topic+'/sse?since=all')}catch(e){$('lvS').textContent='connexion impossible';return}
@@ -1417,7 +1419,7 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
   const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
 $('lvN').onclick=()=>ISTAT.newSession();$('qg').onclick=()=>ISTAT.openOv();
-addEventListener('storage',e=>{if(e.key==='istat-ses')connect()});
+addEventListener('storage',e=>{if(e.key==='istat-ses')connect();if(e.key==='atir-equipe')setQR()});
 connect();
 // arrivée depuis le bouton « QR code du jeu » d'une autre page : QR en grand directement
 if(location.hash==='#qr')ISTAT.openOv();
