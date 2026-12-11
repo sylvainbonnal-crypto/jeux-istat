@@ -24,7 +24,7 @@ h2{font-size:22px;margin:0}
 .top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--panel);border-radius:16px;padding:16px}
-.lh{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}.lh button{margin-left:auto}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}.lh #lvN{margin-left:auto}
 .st{font-size:14px;color:var(--mut)}.st.ok{color:var(--ok);font-weight:700}
 button{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offset:2px}
@@ -75,7 +75,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav><h1 style="margin:0">Gaz du sang : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
 <div class="top">
  <section class="card" aria-labelledby="hL">
-  <div class="lh"><h2 id="hL">Réponses des participants</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button></div>
+  <div class="lh"><h2 id="hL">Réponses des participants</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button><button id="lvP" type="button" title="Ajoute qui a interprété quel ticket au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
   <div id="lvT"></div>
  </section>
  <section class="card qrc" aria-labelledby="hQ">
@@ -1372,6 +1372,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#qr')openOv()});
 window.ISTAT=Object.assign(window.ISTAT||{},{getSes,newSession,gameUrl,openOv});
 }
 </script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/relais-im60.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1418,7 +1419,12 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
   if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
   const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
-$('lvN').onclick=()=>ISTAT.newSession();$('qg').onclick=()=>ISTAT.openOv();
+$('lvN').onclick=()=>ISTAT.newSession();
+/* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a interprété quel ticket, sans classement */
+$('lvP').onclick=()=>{if(!players.size){$('lvS').textContent='Aucun participant à envoyer.';return}
+ const items=TK.map((t,i)=>({k:'ABCDE'[i],l:'Ticket '+'ABCDE'[i],t:(t.a.match(/<b>(.*?)<\/b>/)||[,''])[1].replace(/\.$/,'')}));
+ const pp=[...players.values()].map(p=>({n:p.n,ok:[...p.s],tr:[]}));
+ relaisIm60({type:'GAME_RES',game:'istat',title:'Analyseur sanguin (gaz du sang)',items,people:pp},'GAME_ACK',(t,e)=>{const v=$('lvS');v.textContent=t;v.className='st'+(e==='ok'?' ok':'')})};$('qg').onclick=()=>ISTAT.openOv();
 addEventListener('storage',e=>{if(e.key==='istat-ses')connect();if(e.key==='atir-equipe')setQR()});
 connect();
 // arrivée depuis le bouton « QR code du jeu » d'une autre page : QR en grand directement
