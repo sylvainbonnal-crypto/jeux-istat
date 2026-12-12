@@ -78,7 +78,7 @@ main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
  .tickets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 }
 </style>
-<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=2"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=3"></script>
 <style>
 /* 13/12 · même habillage que les autres jeux : fond bleu nuit, cartes blanches, titres Archivo */
 :root,:root[data-theme]{color-scheme:light}
@@ -1484,6 +1484,8 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
   if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
   const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(m.eq==='R'||m.eq==='B'){p.e=m.eq;if(EQ)EQ.ajoute(m.eq,n)}if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
+/* bouton « Terminer le jeu » (terminer.js) : scores des équipes enregistrés, nouvelle session la prochaine fois */
+window.TERMINER_AVANT=()=>{drawLive();try{localStorage.removeItem('istat-ses')}catch(e){}};
 $('lvN').onclick=()=>{QRV=null;ISTAT.newSession()};
 if(EQ)EQ.boutonQR(()=>{QRV=!qrVisible();qrEtat()});
 document.querySelector('.qrc').addEventListener('click',e=>{if(e.target.closest('button'))return;QRF=document.body.classList.contains('qrP')?'G':'P';qrEtat()});
@@ -1660,6 +1662,7 @@ l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 }
 </script>
 
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/terminer.js?v=1" data-role="ecran" data-module="1"></script>
 <script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/commun.js?v=3"></script>
 </body>
 </html>
