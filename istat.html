@@ -78,6 +78,40 @@ main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
  .tickets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 }
 </style>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=1"></script>
+<style>
+/* 13/12 · même habillage que les autres jeux : fond bleu nuit, cartes blanches, titres Archivo */
+:root,:root[data-theme]{color-scheme:light}
+body{background:#0e3d61;color:#fff}
+main>div:first-child h1,main>h2{color:#fff;font-family:Archivo,system-ui,sans-serif;font-weight:800}
+main>.hint,main>p.hint{color:#d3e6f3}main>.hint b{color:#fff}
+.card{background:#fff;color:#13212c;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+#hL,#hQ{font-family:Archivo,system-ui,sans-serif;font-weight:800}
+.big{background:#ffd27a;border-color:#ffd27a;color:#0b1c2b}
+.fm>button{border-color:#fff}
+/* équipes */
+.eqs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.eqs span{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-radius:12px;padding:8px 14px;color:#fff;background:var(--c);font-weight:700;font-size:clamp(15px,2vh,22px)}
+.eqs b{font:800 clamp(22px,3.4vh,36px) Archivo,sans-serif}
+.lt .pe{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:8px;background:var(--c,#9fb1be);vertical-align:middle}
+/* QR code : grand tant que les équipes ne sont pas faites, puis petit ; toucher pour agrandir / réduire */
+.qrc{cursor:pointer}.qrc .ag{font-size:13px;color:#5a6b78;margin:4px 0 0}
+@media(min-width:901px){
+ .top{transition:grid-template-columns .6s ease}
+ body.qrG .top{grid-template-columns:minmax(0,1fr) minmax(300px,1.4fr)}
+ body.qrM .top{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
+ body.qrP .top{grid-template-columns:minmax(0,2.8fr) minmax(220px,.75fr)}
+ body.qrG #qr svg{width:min(100%,54vh)!important}
+ body.qrM #qr svg{width:min(100%,46vh)!important}
+ body.qrP #qr svg{width:min(100%,26vh)!important}
+ body.qrP .qrc .url,body.qrP .qrc .big{display:none}
+}
+/* barre du temps sous l'animation de la cartouche (8 s, en boucle) */
+.bgt{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 8px}
+.bgt div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bgt u{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563c9,#1f8a55);animation:bgT 8s linear infinite}
+@keyframes bgT{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){.bgt u{animation:none;width:100%}}
+</style>
 </head>
 <body>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du jeu">
@@ -100,6 +134,7 @@ main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
   <div style="margin-top:10px"><div id="qr"></div></div>
   <div class="code" id="qc"></div>
   <div class="url" id="qu"></div>
+  <p class="ag" id="qag">toucher pour agrandir ou réduire</p>
   <p style="margin:10px 0 0"><button class="big" id="qg">Afficher en grand</button></p>
  </section>
 </div>
@@ -1377,7 +1412,7 @@ const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.len
 function getSes(){let s;try{s=localStorage.getItem('istat-ses')}catch(e){}if(!s){s=newCode();try{localStorage.setItem('istat-ses',s)}catch(e){}}return s}
 /* noms entrés dans l'espace formateur : mis dans le QR code du jeu */
 const nomsJeu=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";const z=x=>String(x||"").toLowerCase();return "#p="+f.p.map(p=>encodeURIComponent((p.n&&f.p.some(x=>x!==p&&z(x.p)===z(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20)).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16))).join(",")}catch(e){return ""}};
-function gameUrl(){return new URL('jeu-istat.html',location.href.split('#')[0].split('?')[0]).href+'?s='+getSes()+nomsJeu()}
+function gameUrl(){const h=nomsJeu(),E=window.EQUIPES_FORMATION,q=E?E.hashEquipes():'';return new URL('jeu-istat.html',location.href.split('#')[0].split('?')[0]).href+'?s='+getSes()+(h||(q?'#p=':''))+q}
 function newSession(){const s=newCode();try{localStorage.setItem('istat-ses',s)}catch(e){}if(window.ISTAT&&window.ISTAT.onChange)window.ISTAT.onChange(s);if(!$('qrov').hidden)fillOv();return s}
 function fillOv(){const u=gameUrl();$('qbig').innerHTML=makeQR(u,600);$('qcode').textContent='Session '+getSes();$('qurl').textContent=u.split('#')[0]}
 let lastFocus=null;
@@ -1420,13 +1455,21 @@ $('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
  <details><summary>Interprétation</summary>${t.a}</details></article>`}).join('');
 // suivi en direct (ntfy.sh)
 const players=new Map();let es=null,SES='';
-function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';
+const EQ=window.EQUIPES_FORMATION;let QRF='',qrK='';
+/* équipes : 1 point par ticket interprété par un membre de l’équipe */
+function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of players.values())if(o[p.e]){o[p.e].n++;o[p.e].s+=p.s.size}return o}
+function qrEtat(){const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem('atir-equipe')||'null'),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
+ const k=QRF||(nT===0?'G':nT===1||(att&&players.size<att)?'M':'P');document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qr'+k);
+ $('qag').textContent=k==='P'?'toucher pour agrandir':'toucher pour réduire';const u=ISTAT.gameUrl(),sz=k==='P'?220:520;if(qrK!==sz+u){qrK=sz+u;$('qr').innerHTML=makeQR(u,sz)}}
+function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';qrEtat();const PE=parEquipe();
+ if(EQ&&(PE.R.n||PE.B.n))EQ.score('istat',{lib:'Analyseur sanguin (gaz du sang)',R:PE.R.s,B:PE.B.s,max:5*Math.max(PE.R.n,PE.B.n),det:'1 point par ticket interprété par un membre'});
+ if(PE.R.n||PE.B.n){const d=document.createElement('div');d.className='eqs';d.innerHTML=['R','B'].map(e=>`<span style="--c:${e==='R'?'#d2302a':'#2b7bbb'}">${e==='R'?'Rouge':'Bleue'} · ${PE[e].n} joueur${PE[e].n>1?'s':''}<b>${PE[e].s} ✓</b></span>`).join('');box.appendChild(d)}
  if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des participants… Ils scannent le QR code et choisissent leur prénom.';box.appendChild(d);return}
  const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Participant',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
- const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow();r.insertCell().textContent=p.n;for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
+ const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow(),c0=r.insertCell(),dot=document.createElement('span');dot.className='pe';dot.style.setProperty('--c',p.e==='R'?'#d2302a':p.e==='B'?'#2b7bbb':'#9fb1be');c0.append(dot,p.n);for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
  const f=tb.createTFoot().insertRow();f.insertCell().textContent=players.size+' participant'+(players.size>1?'s':'');for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
  box.appendChild(tb)}
-function setQR(){const u=ISTAT.gameUrl();$('qr').innerHTML=makeQR(u,260);$('qc').textContent='Session '+SES;$('qu').textContent=u.split('#')[0]}
+function setQR(){const u=ISTAT.gameUrl();qrK='';qrEtat();$('qc').textContent='Session '+SES;$('qu').textContent=u.split('#')[0]}
 function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
  const topic='istat-dialyse-'+SES.toLowerCase();$('lvS').textContent='connexion…';$('lvS').className='st';
  try{es=new EventSource('https://ntfy.sh/'+topic+'/sse?since=all')}catch(e){$('lvS').textContent='connexion impossible';return}
@@ -1434,9 +1477,10 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
  es.onerror=()=>{$('lvS').textContent='reconnexion…';$('lvS').className='st'};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}
   if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
-  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
+  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(m.eq==='R'||m.eq==='B'){p.e=m.eq;if(EQ)EQ.ajoute(m.eq,n)}if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
 $('lvN').onclick=()=>ISTAT.newSession();
+document.querySelector('.qrc').addEventListener('click',e=>{if(e.target.closest('button'))return;QRF=document.body.classList.contains('qrP')?'G':'P';qrEtat()});
 /* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a interprété quel ticket, sans classement */
 $('lvP').onclick=()=>{if(!players.size){$('lvS').textContent='Aucun participant à envoyer.';return}
  const items=TK.map((t,i)=>({k:'ABCDE'[i],l:'Ticket '+'ABCDE'[i],t:(t.a.match(/<b>(.*?)<\/b>/)||[,''])[1].replace(/\.$/,'')}));
@@ -1583,6 +1627,7 @@ function anim(){const s=document.getElementById('bgAnim');if(s.dataset.done)retu
  <circle cx="356" cy="40" r="7" class="ru"/><circle cx="356" cy="62" r="7" class="go"/>
  <rect x="146" y="78" width="8" height="44" rx="3" fill="#13212c"/>
  <rect x="334" y="132" width="36" height="5" rx="2" fill="#5a6b78"/>`;
+ const t=document.createElement('div');t.className='bgt';t.setAttribute('aria-hidden','true');t.innerHTML='<span>Début</span><div><u></u></div><span>Fin ↻</span>';s.after(t);
 }
 }
 </script>
