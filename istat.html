@@ -78,7 +78,7 @@ main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
  .tickets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 }
 </style>
-<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=1"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=2"></script>
 <style>
 /* 13/12 · même habillage que les autres jeux : fond bleu nuit, cartes blanches, titres Archivo */
 :root,:root[data-theme]{color-scheme:light}
@@ -89,6 +89,8 @@ main>.hint,main>p.hint{color:#d3e6f3}main>.hint b{color:#fff}
 #hL,#hQ{font-family:Archivo,system-ui,sans-serif;font-weight:800}
 .big{background:#ffd27a;border-color:#ffd27a;color:#0b1c2b}
 .fm>button{border-color:#fff}
+main>div:first-child{padding-left:108px!important}
+body.qrH .qrc{display:none!important}body.qrH .top{grid-template-columns:minmax(0,1fr)!important}
 /* équipes */
 .eqs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .eqs span{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-radius:12px;padding:8px 14px;color:#fff;background:var(--c);font-weight:700;font-size:clamp(15px,2vh,22px)}
@@ -1458,7 +1460,10 @@ const players=new Map();let es=null,SES='';
 const EQ=window.EQUIPES_FORMATION;let QRF='',qrK='';
 /* équipes : 1 point par ticket interprété par un membre de l’équipe */
 function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of players.values())if(o[p.e]){o[p.e].n++;o[p.e].s+=p.s.size}return o}
-function qrEtat(){const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem('atir-equipe')||'null'),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
+let QRV=null;
+/* QR caché une fois le jeu lancé (premier ticket trouvé) ; bouton QR à côté du plein écran */
+function qrVisible(){return QRV!==null?QRV:![...players.values()].some(p=>p.s.size)}
+function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qrH');return}document.body.classList.remove('qrH');const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem('atir-equipe')||'null'),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
  const k=QRF||(nT===0?'G':nT===1||(att&&players.size<att)?'M':'P');document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qr'+k);
  $('qag').textContent=k==='P'?'toucher pour agrandir':'toucher pour réduire';const u=ISTAT.gameUrl(),sz=k==='P'?220:520;if(qrK!==sz+u){qrK=sz+u;$('qr').innerHTML=makeQR(u,sz)}}
 function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';qrEtat();const PE=parEquipe();
@@ -1479,7 +1484,8 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
   if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
   const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(m.eq==='R'||m.eq==='B'){p.e=m.eq;if(EQ)EQ.ajoute(m.eq,n)}if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
-$('lvN').onclick=()=>ISTAT.newSession();
+$('lvN').onclick=()=>{QRV=null;ISTAT.newSession()};
+if(EQ)EQ.boutonQR(()=>{QRV=!qrVisible();qrEtat()});
 document.querySelector('.qrc').addEventListener('click',e=>{if(e.target.closest('button'))return;QRF=document.body.classList.contains('qrP')?'G':'P';qrEtat()});
 /* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a interprété quel ticket, sans classement */
 $('lvP').onclick=()=>{if(!players.size){$('lvS').textContent='Aucun participant à envoyer.';return}
