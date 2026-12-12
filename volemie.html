@@ -84,6 +84,29 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
  .fig{height:calc((100vh - var(--navh,0px) - 260px)*.58)}.fig.small{height:calc((100vh - var(--navh,0px) - 260px)*.3);margin-top:0}
 }
 </style>
+<style>
+/* 12/12 · tout tient dans l'écran pendant la séance : réglages en menus déroulants (ils s'ouvrent par-dessus le schéma) ; bandeau entre le bouton ⛶ et le logo */
+.cpick{padding:0 52px}
+.ctl{grid-template-columns:minmax(0,.72fr) minmax(0,.72fr) minmax(0,2.1fr);gap:10px;margin-top:8px;align-items:stretch}
+.ctl>.card{padding:6px 12px}
+.ctl>.card>h2{display:inline-block;margin:0 12px 0 0;vertical-align:middle}
+.ctl>.card .seg{display:inline-flex;margin:0;vertical-align:middle}.ctl>.card .seg button{min-height:36px;padding:4px 9px;font-size:13.5px}.ctl h2{font-size:14px!important}
+.dd{position:relative}
+.dd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:38px}
+.dd>summary::-webkit-details-marker{display:none}
+.dd>summary::after{content:"▾";margin-left:auto;font-size:18px;color:var(--mut)}.dd[open]>summary::after{content:"▴"}
+.dd>summary h2{margin:0!important;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:1600px){.ddr{display:none}}
+.ctl>.card:last-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ctl>.card:last-child>h2{white-space:nowrap}.ctl>.card .seg{flex-wrap:wrap;gap:5px}
+.ddr{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddp{position:absolute;left:0;bottom:calc(100% + 6px);z-index:20;width:min(460px,92vw);background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:4px 14px 12px;box-shadow:0 14px 40px rgb(0 0 0/.3)}
+.secret .ddp{border-left:5px solid var(--warn)}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}.ddp{position:static;width:auto;box-shadow:none;border:0;padding:0}}
+@media (max-height:1100px) and (min-width:1001px){
+ #schema{max-height:calc(100vh - var(--navh,0px) - 410px)}.top .card .msg{min-height:0}
+ .fig{height:calc((100vh - var(--navh,0px) - 330px)*.58)}.fig.small{height:calc((100vh - var(--navh,0px) - 330px)*.3)}
+ .band{padding-bottom:8px}
+}
+</style>
 </head>
 <body>
 <div class="band">
@@ -139,8 +162,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 </div>
 
 <div class="ctl">
- <div class="card">
-  <h2>Ce qu'on donne à la machine</h2>
+ <details class="card dd">
+  <summary><h2>Ce qu'on donne à la machine</h2><span class="ddr" id="ddM"></span></summary><div class="ddp">
   <label>Perte de poids prescrite <output id="oUF"></output></label>
   <input type="range" id="iUF" min="0.5" max="5" step="0.1">
   <label>Durée de séance <output id="oD"></output></label>
@@ -150,9 +173,9 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <label>Cible VSR de fin de séance <output id="oL"></output></label>
   <input type="range" id="iL" min="75" max="98" step="1">
   <p class="hint">En auto, la machine suit une courbe prévue du branchement jusqu'à la cible : UF forte au début, douce à la fin. Elle adapte l'UF horaire (0 à 1,5 L/h) selon le refilling.</p>
- </div>
- <div class="card secret">
-  <h2>Ce que la machine ne sait pas</h2>
+ </div></details>
+ <details class="card secret dd">
+  <summary><h2>Ce que la machine ne sait pas</h2><span class="ddr" id="ddS"></span></summary><div class="ddp">
   <label>Surcharge réelle du patient <output id="oS"></output></label>
   <input type="range" id="iS" min="0" max="5" step="0.1">
   <label>Capacité de refilling</label>
@@ -164,7 +187,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <input type="range" id="iP" min="100" max="190" step="5">
   <label>Tachycardie de compensation</label>
   <div class="seg" id="fcc"><button data-v="1">Normale</button><button data-v="0.25">Faible (âgé, bêtabloquant)</button></div>
- </div>
+ </div></details>
  <div class="card">
   <h2>Pendant la séance</h2>
   <div class="seg">
@@ -175,8 +198,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
    <button id="eMeal" aria-pressed="false">Repas</button>
    <button id="eVaso" aria-pressed="false">Vasoplégie (sepsis, anaphylaxie)</button>
   </div>
-  <p class="hint">Assis : du sang reste dans les jambes, la courbe baisse sans UF supplémentaire. Repas, vasoplégie : la PA chute sans que la courbe bouge.</p>
-  <p class="hint" style="margin-top:10px">Modèle pédagogique simplifié : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Les biais et les limites sont détaillés dans l'onglet <a href="volemie-biais.html">Volémie biais</a>.</p>
  </div>
 </div>
 </div>
@@ -555,5 +576,19 @@ l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 }
 </script>
 
+<script>
+/* 12/12 · résumé des réglages sur les menus déroulants fermés ; un seul menu ouvert à la fois ; clic ailleurs = fermer */
+(function(){var g=function(i){var e=document.getElementById(i);return e?e.textContent.trim():""},
+pr=function(i){var b=document.querySelector("#"+i+" button[aria-pressed=true]");return b?b.textContent.trim():""};
+function maj(){var m=document.getElementById("ddM"),s=document.getElementById("ddS");
+ if(m)m.textContent=[g("oUF"),g("oD"),pr("mode").replace(/ \(.*\)/,"")].filter(Boolean).join(" · ");
+ if(s)s.textContent=["surcharge "+g("oS"),"refilling "+pr("ref").toLowerCase(),"réserve "+g("oC")].join(" · ")}
+setInterval(maj,500);maj();
+var dd=document.querySelectorAll("details.dd");
+dd.forEach(function(d){d.addEventListener("toggle",function(){if(d.open)dd.forEach(function(o){if(o!==d)o.open=false})})});
+document.addEventListener("click",function(e){if(!e.target.closest("details.dd"))dd.forEach(function(o){o.open=false})});
+})();
+</script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/commun.js?v=3"></script>
 </body>
 </html>

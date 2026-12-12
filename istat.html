@@ -61,6 +61,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--base);outline-offse
 .qrov button{font:inherit;font-size:17px;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid #c9d3da;background:#fff;color:#13212c;cursor:pointer}
 .qrov button.cl{background:#13212c;color:#fff;border-color:#13212c}
 </style>
+<style>
+/* 12/12 · grand écran : réponses + QR code occupent tout le premier écran, les tickets en dessous ; bandeau entre le bouton ⛶ et le logo */
+main{max-width:none;padding:8px 2vw 2vh}
+main>div:first-child{padding:0 52px;margin-bottom:1.2vh!important}
+main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
+@media(min-width:901px){
+ .top{min-height:calc(100vh - 90px);min-height:calc(100dvh - 90px);grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr);align-items:stretch;gap:1.6vw}
+ .top>.card{display:flex;flex-direction:column;padding:2vh 1.6vw}
+ #hL,#hQ{font-size:clamp(20px,3vh,34px)}
+ .qrc{justify-content:center;align-items:center;gap:1vh}
+ #qr svg{width:min(100%,50vh)!important}
+ .code{font-size:clamp(22px,4vh,46px)}
+ .lt{font-size:clamp(17px,2.4vh,28px)}.lt th,.lt td{padding:1vh 12px}
+ .wait{font-size:clamp(18px,2.6vh,28px)}
+ .tickets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+}
+</style>
 </head>
 <body>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du jeu">
@@ -1592,5 +1609,6 @@ l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 }
 </script>
 
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/commun.js?v=3"></script>
 </body>
 </html>
