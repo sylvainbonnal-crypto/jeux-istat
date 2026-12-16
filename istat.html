@@ -78,7 +78,8 @@ main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
  .tickets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 }
 </style>
-<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=3"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=4"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/relais.js?v=2"></script>
 <style>
 /* 13/12 · même habillage que les autres jeux : fond bleu nuit, cartes blanches, titres Archivo */
 :root,:root[data-theme]{color-scheme:light}
@@ -1455,7 +1456,7 @@ $('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
  ${t.x.slice(1).map(x=>`<tr><td>${x[0]}</td><td class="${x[2]}">${x[1]}</td><td class="nm">${NORM[x[0]]}</td></tr>`).join('')}</table>
  <a class="open" href="equilibre.html?ticket=${i}">Ouvrir sur la balance</a>
  <details><summary>Interprétation</summary>${t.a}</details></article>`}).join('');
-// suivi en direct (ntfy.sh)
+// suivi en direct (relais MQTT, relais.js)
 const players=new Map();let es=null,SES='';
 const EQ=window.EQUIPES_FORMATION;let QRF='',qrK='';
 /* équipes : 1 point par ticket interprété par un membre de l’équipe */
@@ -1477,7 +1478,7 @@ function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHT
 function setQR(){const u=ISTAT.gameUrl();qrK='';qrEtat();$('qc').textContent='Session '+SES;$('qu').textContent=u.split('#')[0]}
 function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
  const topic='istat-dialyse-'+SES.toLowerCase();$('lvS').textContent='connexion…';$('lvS').className='st';
- try{es=new EventSource('https://ntfy.sh/'+topic+'/sse?since=all')}catch(e){$('lvS').textContent='connexion impossible';return}
+ try{es=RELAIS.ecoute(topic)}catch(e){$('lvS').textContent='connexion impossible';return}
  es.onopen=()=>{$('lvS').textContent='● connecté';$('lvS').className='st ok'};
  es.onerror=()=>{$('lvS').textContent='reconnexion…';$('lvS').className='st'};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}

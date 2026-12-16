@@ -59,7 +59,8 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .rz{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 16px}.rz button[data-armed]{background:var(--acid);color:#fff;border-color:var(--acid)}
 .noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 8px;max-height:38vh;overflow:auto}.noms button{font-weight:700;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;cursor:pointer;font:inherit}
 </style>
-<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=3"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=4"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/relais.js?v=2"></script>
 <style>.bgt{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 8px}
 .bgt div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bgt u{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563c9,#1f8a55);animation:bgT 8s linear infinite}
 @keyframes bgT{from{width:0}to{width:100%}}@media (prefers-reduced-motion:reduce){.bgt u{animation:none;width:100%}}</style>
@@ -180,7 +181,7 @@ $('dx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 $('rz').onclick=()=>{const b=$('rz');
  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer : tout effacer';$('rzc').textContent='Touchez encore pour confirmer.';setTimeout(()=>{delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';$('rzc').textContent=''},4000);return}
  delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';solved.clear();save();cur=0;chips();ticket();$('aide').open=false;$('rzc').textContent='Jeu remis à zéro.';scrollTo({top:0,behavior:'smooth'})};
-// ---------- suivi en direct (ntfy.sh)
+// ---------- suivi en direct (relais MQTT, relais.js)
 const SES=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12);
 const TOPIC=SES?'istat-dialyse-'+SES.toLowerCase():null;
 let me={id:Math.random().toString(36).slice(2,10),n:''};
@@ -192,7 +193,7 @@ function whoView(){if(!TOPIC)return;$('who').hidden=false;const has=!!me.n;$('wf
   const EQF=window.EQUIPES_FORMATION;if(EQF&&me.e)$('wd').appendChild(EQF.pastille(me.e,()=>EQF.choisirTel('istat-'+SES,me.n,x=>{me.e=x;saveMe();whoView();send(null)},true)))}
  else st('Entrez votre prénom pour que vos réponses s\'affichent sur l\'écran du formateur.')}
 function send(t){if(!TOPIC||!me.n)return;
- fetch('https://ntfy.sh/'+TOPIC,{method:'POST',body:JSON.stringify({id:me.id,n:me.n,eq:me.e||'',t:t||null})})
+ RELAIS.envoie(TOPIC,{id:me.id,n:me.n,eq:me.e||'',t:t||null},'t'+(t||''))
   .then(r=>{if(!r.ok)throw 0;st(t?'Ticket '+t+' envoyé au formateur ✓':'Connecté à l\'écran du formateur ✓','ok')})
   .catch(()=>st(t?'Envoi impossible : montrez votre écran au formateur.':'Pas de connexion avec l\'écran du formateur : jouez quand même, et montrez votre écran.','bad'))}
 $('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wn').value.trim().slice(0,20);if(!v)return;me.n=v;me.s=SES;saveMe();
