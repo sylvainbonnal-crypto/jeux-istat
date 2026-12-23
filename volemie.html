@@ -151,6 +151,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   </div>
   <svg id="schema" class="big" viewBox="0 28 1000 480" role="img" aria-label="Côté patient : silhouette humaine avec, de haut en bas, les cellules entourées du secteur interstitiel, le refilling et le secteur plasmatique ; jauge de surcharge totale à gauche, jauge du volume d'UF en miroir à droite ; bras avec fistule et deux aiguilles. Côté machine : générateur de dialyse, lignes à sang, capteur, rein artificiel, circuit de dialysat et volume d'UF">
    <g id="deco"></g>
+   <g id="ecg"></g>
    <g id="dyn"></g>
    <g id="qs"></g>
   </svg>
@@ -402,7 +403,7 @@ const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})" opacity=".5
  const needle=(h,t,c,l)=>{const mx=h[0]+(t[0]-h[0])*.28,my=h[1]+(t[1]-h[1])*.28,an=Math.atan2(t[1]-h[1],t[0]-h[0])*57.3;
   return ln(h+' '+t,5.5,'var(--ink)')+ln(h+' '+t,3,'light-dark(#e3e9ee,#dfe7ec)')+`<g transform="translate(${mx},${my})"><rect transform="rotate(${an})" x="-6" y="-11" width="12" height="22" rx="4" fill="${c}" stroke="var(--bg)" stroke-width="1"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${l}</text></g>`};
  $('deco').innerHTML=`
- <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--water)"/></marker></defs>
+ <defs><clipPath id="ecgc"><rect x="326" y="108" width="132" height="50"/></clipPath><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--water)"/></marker></defs>
  <circle cx="748" cy="489" r="8" fill="var(--ink)"/><circle cx="864" cy="489" r="8" fill="var(--ink)"/>
  <rect x="690" y="204" width="28" height="12" fill="var(--mut)"/>
  <rect x="716" y="34" width="180" height="450" rx="16" fill="var(--bg)" stroke="var(--mut)" stroke-width="2.5"/>
@@ -416,19 +417,30 @@ const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})" opacity=".5
  <path d="M72 146H65V448H72" fill="none" stroke="var(--water)" stroke-width="2"/>
  <text transform="translate(57,297) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--water)">Extracellulaire ≈ 20 % · même Na</text>`;
 }
+// tracé ECG d'un cycle, déformé par la kaliémie : T pointue, PR allongé, QRS élargi, onde U si K bas
+function ecgCycle(k){
+ const tA=Math.max(1.5,Math.min(15,6+(k-5)*3.4)),qw=Math.max(3,Math.min(14,4+Math.max(0,k-5.5)*4.5));
+ const pA=Math.max(0,Math.min(3,3-Math.max(0,k-6)*3)),uA=k<3.5?2.5:0;
+ const q0=14+Math.max(0,Math.min(7,(k-6)*3.5)),r0=q0+1,s0=r0+qw/2,e0=s0+qw/2,t0=e0+6,t1=t0+10;
+ const p=[[0,0],[5,0],[7,-pA],[9,-pA],[11,0],[q0,0],[r0,2.5],[s0,-18],[e0,4],[e0+2,0],[t0,0],[t0+3,-tA],[t0+7,-tA],[t1,0]];
+ if(uA)p.push([t1+4,0],[t1+6,-uA],[t1+8,0]);
+ return {p,w:Math.max(58,t1+16)};
+}
 const CELLS=[[136,172,1],[182,168,.95],[228,173,1.05],[274,170,.95],
  [134,214,.95],[180,210,1],[226,216,.95],[272,212,1.05],
  [138,258,1.05],[184,254,.95],[230,259,1],[276,256,.95]];
 const TXZ=[125,188,285,243]; // zone des données intracellulaires : pas de point d'eau dessous
 // places de l'eau en excès : entre les cellules, jamais sous une cellule ni sous un texte
+const EC={x:322,y:92,w:140,h:80};
+const ecgTxt=k=>k>=7.5?['QRS très large · risque d\'arrêt','var(--blood)']:k>=6.5?['QRS élargi · P effacée','var(--blood)']:k>=5.5?['T amples et pointues','var(--warn)']:k<3.5?['T aplatie · onde U','var(--warn)']:['tracé normal','#5fd39a'];
 const WI=[];for(let g=0;g<20000&&WI.length<90;g++){const x=X0+7+rnd()*(X1-X0-14),y=155+rnd()*120;
  if(CELLS.some(c=>Math.hypot(x-c[0],y-c[1])<c[2]*15+4)||y<155||y>275||(x>TXZ[0]&&x<TXZ[2]&&y>TXZ[1]&&y<TXZ[3])||WI.some(p=>Math.hypot(x-p[0],y-p[1])<6.2))continue;WI.push([x,y])}
 // animation (temps réel, indépendante de la vitesse de simulation)
-const wps=[];let spawn=0,bph=0,hph=0,sph=0,dph=0,rph=0,oph=0;
+const wps=[];let spawn=0,bph=0,hph=0,sph=0,eph=0,dph=0,rph=0,oph=0;
 const RED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate(dt){
  if(RED)dt=0;
- hph+=dt*S.fc/60;sph+=dt*30;bph+=dt*45;dph+=dt*32;
+ hph+=dt*S.fc/60;sph+=dt*30;eph+=dt*26;bph+=dt*45;dph+=dt*32;
  rph+=dt*Math.max(-70,Math.min(90,S.qref/10));
  oph+=dt*Math.min(50,S.qic*1.2);
  if(run&&S.quf>5&&!S.done){spawn+=dt*S.quf/140;while(spawn>1){spawn--;const y=158+Math.random()*104;wps.push({s:0,p:[[DB+4,y],[DD-2,y],[DD,150],[DZ.x+DZ.w,148],[GX,148],[GX,GN.y+GN.h/2],...(x=>[[x,GN.y+GN.h/2],[x,Math.max(GN.y+GN.h/2,TK.y+TK.h-S.uf/5000*TK.h)]])(TK.x+8+Math.random()*14)]})}}
@@ -467,7 +479,7 @@ function schema(){
  const GY=TK.y,GH=TK.h,gf=Math.max(0,Math.min(1,tot/5))*GH,uL=Math.max(0,S.uf/1000),uh=Math.min(1,uL/5)*GH,oy=GY+GH-Math.min(1,S.ufT/5)*GH;
  // les deux jauges ont la même échelle : ce qui quitte la gauche arrive à droite
  let gt='',ut='';for(let l=1;l<5;l++){const y=GY+GH-l/5*GH;gt+=`<path d="M30 ${y}H38" stroke="var(--ink)"/><text x="28" y="${y+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`;ut+=`<path d="M962 ${y}H970" stroke="var(--ink)"/><text x="973" y="${y+4}" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`}
-  const hdfOn=P.hdf!=='hd',qs=P.hdf==='pre'?200:90,ry=P.hdf==='pre'?148:272;
+  const hdfOn=P.hdf!=='hd',qs=hdfOn?(P.hdf==='pre'?200:90):0,ry=P.hdf==='pre'?148:272;
  const SB=hdfOn?SUBL(ry):[],LS=P.hdf==='pre'?LSPRE:LSPOST,conv=hdfOn?qs*S.t/1000+S.uf/1000:0;
  let sd='';if(hdfOn)for(let u=sph%24;u<LS;u+=24){const p=along(SB,u);if(p)sd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1.2"/>`}
  const oOn=S.qic>3;
@@ -478,6 +490,14 @@ function schema(){
   for(const a of [30,150,270]){const t=a*Math.PI/180,A=rr+(naOut?2:14),B=rr+(naOut?14:2);
    fx+=`<line x1="${(c[0]+Math.cos(t)*A).toFixed(1)}" y1="${(c[1]+Math.sin(t)*A).toFixed(1)}" x2="${(c[0]+Math.cos(t)*B).toFixed(1)}" y2="${(c[1]+Math.sin(t)*B).toFixed(1)}" stroke="var(--water)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#fl)"/>`}}
  const mid=(DZ.y+DZ.h/2);
+{const c=ecgCycle(S.ke),base=EC.y+54,[txt,col]=ecgTxt(S.ke);
+  let tr='',off=-(eph%c.w);
+  for(let i=0;i<5&&off<EC.w;i++,off+=c.w)tr+=`<polyline points="${c.p.map(q=>(EC.x+6+off+q[0]*1.6).toFixed(1)+','+(base+q[1]*1.6).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  $('ecg').innerHTML=`<rect x="${EC.x}" y="${EC.y}" width="${EC.w}" height="${EC.h}" rx="10" fill="#0b1a16" stroke="var(--ink)" stroke-width="2"/>
+   <path transform="translate(${EC.x+14},${EC.y+14}) scale(${(.5+0.09*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="#ff6b6b"/>
+   <text x="${EC.x+26}" y="${EC.y+18}" font-size="12" font-weight="700" fill="#cfe6fb">ECG · K ${nf(S.ke,1)}</text>
+   <g clip-path="url(#ecgc)">${tr}</g>
+   <text x="${EC.x+EC.w/2}" y="${EC.y+72}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${col}">${txt}</text>`}
  $('dyn').innerHTML=`
  <text x="812" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#8fe0b4">Générateur</text>
  <circle cx="742" cy="54" r="5" fill="${mal?'#ff5252':'#5fd39a'}"/>
@@ -528,12 +548,13 @@ ${tube(UFL,'var(--uf)','var(--ufbg)')}
  <text x="${GX}" y="${GN.y+22}" text-anchor="middle" font-size="12" font-weight="700" fill="#13212c">UF</text>
  <text x="${GX}" y="${GN.y+38}" text-anchor="middle" font-size="10" fill="#13212c">pompe</text>
  <text x="660" y="${DZ.y-14}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Rein artificiel</text>
- <text x="844" y="${GN.y+4}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--uf)">${Math.round(qf)} mL/h</text>
+ <text x="846" y="${hdfOn?GN.y-16:GN.y+4}" text-anchor="middle" font-size="${hdfOn?13:16}" font-weight="700" fill="var(--uf)">${Math.round(qf+qs*60)} mL/h${hdfOn?' au total':''}</text>
+ ${hdfOn?`<text x="846" y="${GN.y-2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--dial)">dont ${qs*60} réinjectés</text>`:''}
  <text x="660" y="${DZ.y+DZ.h+18}" text-anchor="middle" font-size="11" fill="var(--mut)">sang ↓ · dialysat ↑</text>
  <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
  <text x="728" y="293" font-size="11" fill="var(--mut)">dialysat</text>
  <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-NA0)<.5?'var(--mut)':'var(--na)'}">Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}<tspan dx="10" fill="var(--k)">K ${P.kd}</tspan></text>
- <text x="844" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--uf)">eau retirée →</text>
+ <text x="846" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--uf)">${hdfOn?'net '+Math.round(qf)+' mL/h':'eau retirée →'}</text>
  <rect x="525" y="201" width="70" height="18" rx="4" fill="var(--ink)"/>
  <text x="560" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
  <text x="550" y="190" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${n} globules vus</text>
@@ -601,6 +622,7 @@ const QI={
    <p><b>Pré-dilution</b> — réinjection <b>avant</b> le rein. Le sang est dilué avant de traverser : pas d'hémoconcentration, membrane préservée, utile si l'hématocrite est élevé, si l'abord ne donne pas un bon débit ou si le dialyseur coagule. En contrepartie, le sang arrive déjà dilué : il faut 2 à 3 fois plus de volume pour la même épuration, et les petites molécules sont un peu moins bien retirées. Repère : volume de substitution sous 60 % du débit sang.</p>
    <p><b>Ce qu'en dit la littérature.</b> L'essai européen CONVINCE a montré qu'une HDF post-dilution délivrant au moins 23 L de volume convectif par séance réduisait la mortalité toutes causes d'environ 23 % par rapport à une HD high-flux, sur un suivi médian de 30 mois ; le volume moyen atteint y était d'environ 25 L. Les analyses groupées des essais antérieurs vont dans le même sens : c'est la <b>dose convective délivrée</b> qui compte, pas le fait d'écrire « HDF » sur la prescription.</p>
    <p><b>Les contraintes.</b> Un abord vasculaire performant, une eau et un dialysat ultrapurs contrôlés, une surveillance de la coagulation du circuit, des aiguilles et un dialyseur adaptés, et un coût plus élevé. Chez un patient à petit débit de fistule, la post-dilution n'atteindra pas la cible : la pré-dilution est alors une solution.</p>
+   <p><b>Attention à ne pas s'y tromper : l'HDF n'apporte pas d'eau au patient.</b> C'est un circuit fermé. La machine ultrafiltre, en plus de la perte de poids, exactement le volume qu'elle réinjecte : avec 90 mL/min de substitution, elle retire 5 400 mL/h de plus par la membrane et en réinjecte autant par le raccord. Le patient ne perd que l'UF nette, celle qui est prescrite. C'est ce que montre le détail affiché à la pompe UF.</p>
    <p class="hint">Sur ce simulateur, la technique ne change ni le bilan hydrique ni la courbe du potassium : ce qui est réinjecté vient en plus de l'ultrafiltration, et la convection ne modifie guère l'épuration des petites molécules. Le schéma montre le trajet et la dose convective.
    <br>Sources : <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2304820" target="_blank" rel="noopener">CONVINCE, NEJM</a> · <a href="https://www.em-consulte.com/article/1601767/hemodiafiltration-en-ligne-theorie-pratique-et-res" target="_blank" rel="noopener">HDF en ligne, EM-Consulte</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10689160/" target="_blank" rel="noopener">Commentaire CONVINCE, CKJ</a></p>`},
  cap:{x:508,y:211,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
