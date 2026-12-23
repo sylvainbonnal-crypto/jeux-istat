@@ -102,7 +102,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .secret .ddp{border-left:5px solid var(--warn)}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}.ddp{position:static;width:auto;box-shadow:none;border:0;padding:0}}
 @media (max-height:1100px) and (min-width:1001px){
- #schema{max-height:calc(100vh - var(--navh,0px) - 410px)}.top .card .msg{min-height:0}
+ #schema{max-height:calc(100vh - var(--navh,0px) - 452px)}.top .card .msg{min-height:0}
  .fig{height:calc((100vh - var(--navh,0px) - 330px)*.58)}.fig.small{height:calc((100vh - var(--navh,0px) - 330px)*.3)}
  .band{padding-bottom:8px}
 }
@@ -140,7 +140,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
    <button class="bx" id="bubX" aria-label="Fermer">✕</button>
    <div id="bubTx"></div>
   </div>
-  <svg id="schema" viewBox="0 0 1000 490" role="img" aria-label="Côté patient : cellules (secteur intracellulaire), secteur extracellulaire (interstitiel et plasmatique), refilling, bras avec fistule et deux aiguilles. Côté machine : générateur de dialyse, lignes à sang, capteur, rein artificiel, circuit de dialysat et volume d'UF">
+  <svg id="schema" viewBox="0 0 1000 520" role="img" aria-label="Côté patient : silhouette humaine avec, de haut en bas, les cellules entourées du secteur interstitiel, le refilling et le secteur plasmatique ; jauge de surcharge totale à gauche ; bras avec fistule et deux aiguilles. Côté machine : générateur de dialyse, lignes à sang, capteur, rein artificiel, circuit de dialysat et volume d'UF">
    <g id="deco"></g>
    <g id="dyn"></g>
    <g id="qs"></g>
@@ -317,14 +317,16 @@ function status(){
  if(S.stop)return setMsg('UF arrêtée : le refilling continue, le VSR remonte.','good');
  setMsg('','');
 }
-// ---------- géométrie du schéma (viewBox 1000 × 490)
-const CY=210,X0=220,X1=480,MX=(X0+X1)/2,RX=655,DV=566,NX=562; // NX : départ des lignes, au niveau des aiguilles
+// ---------- géométrie du schéma (viewBox 1000 × 520)
+const CY=408,X0=112,X1=362,MX=(X0+X1)/2,TH=92; // vaisseau, dans le bas du tronc
+const LA=(a,b)=>[425+a*.731+b*.682,405-a*.682+b*.731]; // repère de l'avant-bras : a = coude → main, b = travers
+const NA=LA(125,40),NV=LA(70,42); // départ des lignes, au niveau des aiguilles
 const DZ={x:690,y:130,w:60,h:160}; // rein artificiel
 const DB=706,DD=736; // compartiment sang (gauche) et dialysat (droite) dans le rein
 const TK={x:885,y:100,w:90,h:190}; // réservoir du volume d'UF
 const GN={x:781,y:186,w:48,h:48},GX=GN.x+GN.w/2; // générateur : retire l'eau du dialysat
-const ART=[[NX,CY-24],[RX,CY-24],[RX,148],[DZ.x,148]];
-const VEN=[[DZ.x,272],[RX,272],[RX,CY+24],[NX,CY+24]];
+const ART=[NA,[625,NA[1]],[625,148],[DZ.x,148]];
+const VEN=[[DZ.x,272],[645,272],[645,NV[1]],NV];
 const BLOOD=[...ART,[DB,148],[DB,272],...VEN];
 // boucle du dialysat : générateur → rein (en bas) → remonte → générateur (en haut)
 const DIAL=[[GX,GN.y+GN.h],[GX,272],[DZ.x+DZ.w,272],[DD,272],[DD,148],[DZ.x+DZ.w,148],[GX,148],[GX,GN.y]];
@@ -337,23 +339,33 @@ const tube=(p,c,inner)=>`<polyline points="${pts(p)}" fill="none" stroke="${c}" 
 // ---------- dessins fixes : générateur, bras, fistule, aiguilles (dessinés une seule fois)
 const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M-15 -3C-15 -13 -5 -16 4 -14C14 -12 17 -4 15 4C13 13 4 16 -5 14C-13 12 -15 6 -15 -3z" fill="light-dark(#dcc8ef,#4a2f63)" stroke="#7b3fb3" stroke-width="2"/><circle cx="1" cy="0" r="5" fill="#7b3fb3"/></g>`;
 {
- const hand=(c,e)=>[[506,64],[517,54],[528,56],[539,66]].map(([x,y])=>`<line x1="${x}" y1="104" x2="${x}" y2="${y}" stroke="${c}" stroke-width="${9+e}" stroke-linecap="round"/>`).join('')+`<line x1="540" y1="122" x2="555" y2="100" stroke="${c}" stroke-width="${9+e}" stroke-linecap="round"/><path d="M503 98L542 98L543 124Q541 134 544 150Q560 200 559 308L490 308Q488 200 503 150Q506 134 502 124z" fill="${c}" stroke="${c}" stroke-width="${e}" stroke-linejoin="round"/>`;
+ const P2=(a,b)=>LA(a,b).map(v=>v.toFixed(1)).join(' ');
+ const ln=(p,w,c)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ // silhouette : dessinée une fois en contour, une fois en remplissage
+ const body=(c,e)=>`<ellipse cx="237" cy="72" rx="${33+e/2}" ry="${39+e/2}" fill="${c}"/>`+ln('237,100 237,140',32+e,c)
+  +ln('100,174 76,320 74,440',32+e,c)+ln('370,174 425,405',46+e,c)
+  +`<path d="M120 140Q165 132 222 126L252 126Q309 132 354 140Q380 148 382 185L372 330L376 530L98 530L102 330L92 185Q94 148 120 140z" fill="${c}" stroke="${c}" stroke-width="${e}"/>`
+  +`<path d="M${P2(0,-23)}L${P2(172,-14)}L${P2(172,14)}L${P2(60,26)}L${P2(0,23)}z" fill="${c}" stroke="${c}" stroke-width="${e}" stroke-linejoin="round"/>`
+  +ln(P2(172,0)+' '+P2(190,0),30+e,c)+[[-12,219],[-4,227],[4,226],[12,217]].map(([k,l])=>ln(P2(190,k)+' '+P2(l,k),6.5+e,c)).join('')+ln(P2(178,-10)+' '+P2(200,-27),7+e,c);
  // aiguilles : pointes dirigées vers le cœur, artérielle côté main, veineuse côté coude
- const needle=(y,c,l)=>`<line x1="${NX}" y1="${y}" x2="532" y2="${y+18}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><line x1="${NX}" y1="${y}" x2="532" y2="${y+18}" stroke="light-dark(#e3e9ee,#b9c6d0)" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(554,${y+5}) rotate(-31)"><rect x="-5" y="-11" width="10" height="22" rx="4" fill="${c}" stroke="var(--bg)" stroke-width="1"/><text transform="rotate(31)" y="3.5" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${l}</text></g>`;
+ const needle=(h,t,c,l)=>{const mx=h[0]+(t[0]-h[0])*.28,my=h[1]+(t[1]-h[1])*.28,an=Math.atan2(t[1]-h[1],t[0]-h[0])*57.3;
+  return ln(h+' '+t,5.5,'var(--ink)')+ln(h+' '+t,3,'light-dark(#e3e9ee,#dfe7ec)')+`<g transform="translate(${mx},${my})"><rect transform="rotate(${an})" x="-6" y="-11" width="12" height="22" rx="4" fill="${c}" stroke="var(--bg)" stroke-width="1"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${l}</text></g>`};
  $('deco').innerHTML=`
- <circle cx="800" cy="468" r="9" fill="var(--ink)"/><circle cx="958" cy="468" r="9" fill="var(--ink)"/>
- <rect x="748" y="${CY-6}" width="24" height="12" fill="var(--mut)"/>
- <rect x="766" y="34" width="228" height="428" rx="16" fill="var(--bg)" stroke="var(--mut)" stroke-width="2.5"/>
+ <circle cx="800" cy="498" r="9" fill="var(--ink)"/><circle cx="958" cy="498" r="9" fill="var(--ink)"/>
+ <rect x="748" y="204" width="24" height="12" fill="var(--mut)"/>
+ <rect x="766" y="34" width="228" height="458" rx="16" fill="var(--bg)" stroke="var(--mut)" stroke-width="2.5"/>
  <rect x="780" y="42" width="200" height="24" rx="6" fill="#13212c"/>
- ${hand('light-dark(#a86f4a,#d9a680)',3)}${hand('light-dark(#f3cfb0,#7a5440)',0)}
- <path d="M466 198C498 198 507 186 508 162C509 148 514 145 520 146" fill="none" stroke="var(--blood)" stroke-width="6"/>
- <path d="M518 146C531 146 531 165 531 185L531 250C531 284 500 262 492 242C488 230 480 226 466 226" fill="none" stroke="var(--blood)" stroke-width="12"/>
- ${needle(CY-24,'#c62828','A')}${needle(CY+24,'#1f5fa8','V')}
- <text x="524" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Bras, fistule</text>
- <text x="524" y="343" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">et 2 aiguilles</text>
- <path d="M12 458L12 466L488 466L488 458" fill="none" stroke="var(--water)" stroke-width="2.5"/>
- <text x="250" y="484" text-anchor="middle" font-size="14" font-weight="700" fill="var(--water)">Secteur extracellulaire = interstitiel + plasmatique</text>`;
+ ${body('light-dark(#c08a64,#b98a69)',3.5)}${body('light-dark(#fbe6d4,#4a352a)',0)}
+ <path d="M350 398C392 398 412 398 ${P2(22,-9)}L${P2(145,-8)}Q${P2(163,-7)} ${P2(163,1)}" fill="none" stroke="var(--blood)" stroke-width="6" stroke-linecap="round"/>
+ <path d="M${P2(163,1)}Q${P2(162,9)} ${P2(145,9)}L${P2(28,9)}C420 412 400 420 350 420" fill="none" stroke="var(--blood)" stroke-width="12" stroke-linecap="round"/>
+ ${needle(NA,LA(98,10),'#c62828','A')}${needle(NV,LA(43,10),'#1f5fa8','V')}
+ <text x="476" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Bras, fistule</text>
+ <text x="476" y="267" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">et 2 aiguilles</text>`;
 }
+const CELLS=[[136,202,1.05],[187,197,1],[239,203,1.1],[290,197,1],[338,204,1.05],[162,242,1.05],[213,239,1],[264,243,1.1],[314,241,1]];
+// places de l'eau en excès : entre les cellules, jamais sous une cellule ni sous un texte
+const WI=[];for(let g=0;g<6000&&WI.length<90;g++){const x=X0+7+rnd()*(X1-X0-14),y=157+rnd()*142;
+ if(CELLS.some(c=>Math.hypot(x-c[0],y-c[1])<c[2]*15+5)||(x>116&&x<362&&y<181)||y>264||WI.some(p=>Math.hypot(x-p[0],y-p[1])<6.5))continue;WI.push([x,y])}
 // animation (temps réel, indépendante de la vitesse de simulation)
 const wps=[];let spawn=0,bph=0,hph=0,dph=0,rph=0,oph=0;
 const RED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -378,11 +390,11 @@ function tank(x,y,w,h,L,max,title,col,extra=''){
 function nGlob(r){return Math.round(10+Math.max(0,Math.min(1,(100-r)/30))*90)}
 function schema(){
  const r=vsr(),ratio=r/100;
- const tubeH=Math.max(56,150*(1-1.2*(1-ratio))*(1-0.38*S.vc));
+ const tubeH=Math.max(40,TH*(1-1.2*(1-ratio))*(1-0.38*S.vc));
  const qr=S.qref,qf=S.quf;
  const t=performance.now()/1000,n=nGlob(r);
  // globules (rouges) et eau en excès (bleu) dans le secteur plasmatique
- let d='';for(let i=0;i<n;i++){const o=dots[i];const x=X0+18+((o.x+t*0.05)%1)*(X1-X0-36);const y=CY+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="var(--blood)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7" fill="var(--bloodbg)" opacity=".7"/>`}
+ let d='';for(let i=0;i<n;i++){const o=dots[i];const x=X0+18+((o.x+t*0.05)%1)*(X1-X0-36);const y=CY+(o.y-0.5)*(tubeH-16);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="var(--blood)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.5" fill="var(--bloodbg)" opacity=".7"/>`}
  const exc=bv()-BVN,nW=Math.round(Math.max(0,Math.min(70,exc/10)));
  for(let i=0;i<nW;i++){const o=wdots[i];const x=X0+16+((o.x+t*0.035*o.v)%1)*(X1-X0-32);const y=CY+(o.y-0.5)*(tubeH-14);d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--water)" stroke="var(--bg)" stroke-width="1"/>`}
  // sang dans les lignes et le rein
@@ -391,45 +403,55 @@ function schema(){
  let dl='';for(let s=dph%26;s<LD;s+=26){const p=along(DIAL,s);if(p)dl+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1"/>`}
  // eau ultrafiltrée : traverse la membrane puis part avec le dialysat vers le réservoir
  let wd='';for(const w of wps){const p=along(w.p,w.s);if(p)wd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="var(--water)" stroke="var(--bg)" stroke-width="1"/>`}
- const vx=exc/1000,bw=190,bx=MX-bw/2,by=392,zero=bx+bw*0.45,sc2=bw*0.55/0.8,vw=Math.max(-0.7,Math.min(0.8,vx))*sc2;
+ const vx=exc/1000,tot=(P.sur*1000-S.uf)/1000; // tot : litres au-dessus du poids sec
  const isL=Math.max(0,S.is)/1000,mal=S.pas<90,urg=S.pas<80,pcol=S.pas<90?'var(--blood)':S.pas<100?'var(--warn)':'var(--ink)';
  const tr=hist.length>8?S.pas-hist[hist.length-8].p:0,arr=tr<-3?'↘':tr>3?'↗':'→';
  // refilling : pointillés qui avancent de l'interstitiel vers le plasma (ou reculent)
  const rOn=Math.abs(qr)>5,rw=Math.max(2.5,Math.min(7,2+Math.abs(qr)/120));
- let rf='';for(const y of [168,210,252])rf+=`<line x1="131" y1="${y}" x2="${X0+14}" y2="${y}" stroke="${rOn?'var(--water)':'var(--line)'}" stroke-width="${rOn?rw.toFixed(1):3}" stroke-dasharray="10 9" stroke-dashoffset="${(-rph).toFixed(1)}" stroke-linecap="round"/>`;
+ const vt=CY-tubeH/2;
+ let rf='';for(const x of [126,146,328,348])rf+=`<line x1="${x}" y1="306" x2="${x}" y2="${vt+9}" stroke="${rOn?'var(--water)':'var(--line)'}" stroke-width="${rOn?rw.toFixed(1):3}" stroke-dasharray="9 8" stroke-dashoffset="${(-rph).toFixed(1)}" stroke-linecap="round"/>`;
+ // eau en excès autour des cellules : 1 point ≈ 55 mL
+ let wi='';for(let i=0,k=Math.min(WI.length,Math.round(isL*18));i<k;i++){const x=WI[i][0]+1.2*Math.sin(t+i),y=WI[i][1]+1.2*Math.cos(t*.8+i*2);wi+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="var(--water)" stroke="var(--bg)" stroke-width="1"/>`}
+ // jauge fine, toute la hauteur : surcharge totale
+ const GY=66,GH=384,gf=Math.max(0,Math.min(1,tot/5))*GH;let gt='';for(let l=1;l<5;l++)gt+=`<line x1="36" x2="44" y1="${GY+GH-l/5*GH}" y2="${GY+GH-l/5*GH}" stroke="var(--ink)"/><text x="33" y="${GY+GH-l/5*GH+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">${l} L</text>`;
  const oOn=S.qic>3;
  const mid=(DZ.y+DZ.h/2);
  $('dyn').innerHTML=`
- <text x="280" y="22" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2" fill="var(--mut)">CÔTÉ PATIENT</text>
+ <text x="237" y="22" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2" fill="var(--mut)">CÔTÉ PATIENT</text>
  <text x="800" y="22" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="2" fill="var(--mut)">CÔTÉ MACHINE</text>
- <line x1="${DV}" y1="34" x2="${DV}" y2="478" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/>
  <text x="888" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#8fe0b4">Générateur de dialyse</text>
  <circle cx="795" cy="54" r="5" fill="${mal?'#ff5252':'#5fd39a'}"/>
- <rect x="10" y="35" width="198" height="64" rx="12" fill="light-dark(#efe7f8,#271a33)" stroke="#7b3fb3" stroke-width="2"/>
- <text x="66" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">Secteur</text>
- <text x="66" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#7b3fb3">intracellulaire</text>
- <text x="66" y="90" text-anchor="middle" font-size="11" fill="var(--mut)">a cédé ${nf(S.ic/1000,2)} L</text>
- ${cell(148,54,.95)}${cell(182,58,1.05)}${cell(158,82,.9)}${cell(190,86,.75)}
- <line x1="66" y1="101" x2="66" y2="146" stroke="${oOn?'#7b3fb3':'var(--line)'}" stroke-width="${oOn?4:2}" stroke-dasharray="6 6" stroke-dashoffset="${(-oph).toFixed(1)}"/>
- ${oOn?`<path d="M59 140 l7 10 l7 -10z" fill="#7b3fb3"/>`:''}
- <text x="74" y="130" font-size="11" fill="var(--mut)">osmose</text>
- <rect x="11" y="150" width="118" height="229" rx="11" fill="var(--waterbg)"/>
- ${tank(10,150,120,230,isL,5,'secteur interstitiel','var(--water)',cell(38,196,.9)+cell(70,232,1)+cell(36,270,1)+cell(72,306,.9)+cell(38,344,1))}
- <rect x="140" y="${DZ.y}" width="66" height="${DZ.h}" rx="12" fill="var(--waterbg)" stroke="var(--ink)" stroke-width="2"/>
+ <text x="4" y="54" font-size="13" font-weight="700" fill="var(--ink)">Surcharge</text>
+ <rect x="10" y="${GY}" width="34" height="${GH}" rx="10" fill="var(--bg)"/>
+ <rect x="10" y="${GY+GH-gf}" width="34" height="${gf}" rx="${Math.min(10,gf/2)}" fill="var(--water)" opacity=".75"/>${gt}
+ <rect x="10" y="${GY}" width="34" height="${GH}" rx="10" fill="none" stroke="var(--ink)" stroke-width="2"/>
+ <text x="4" y="474" font-size="20" font-weight="700" fill="${tot<-0.05?'var(--blood)':'var(--water)'}">${nf(Math.abs(tot)<0.05?0:tot)} L</text>
+ <text x="4" y="490" font-size="11" fill="var(--mut)">${tot<-0.05?'sous le':'au-dessus du'}</text><text x="4" y="503" font-size="11" fill="var(--mut)">poids sec</text>
+ ${S.pas<100?`<ellipse cx="237" cy="72" rx="33" ry="39" fill="light-dark(#dfe6ea,#8b979f)" opacity="${mal?.85:.45}"/>`:''}
+ <g fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round">${urg?'<path d="M220 66l8 6m0 -6l-8 6M246 66l8 6m0 -6l-8 6"/>':mal?'<path d="M219 69h10M245 69h10"/>':'<path d="M224 67v3M250 67v3"/>'}<path d="${mal?'M227 93Q237 84 247 93':S.pas<100?'M228 90h18':'M226 87Q237 96 248 87'}"/></g>
+ <rect x="${X0}" y="150" width="${X1-X0}" height="156" rx="18" fill="var(--waterbg)" stroke="var(--water)" stroke-width="2"/>
+ ${wi}
+ ${CELLS.map(c=>cell(...c)).join('')}
+ <rect x="122" y="156" width="206" height="20" rx="8" fill="var(--waterbg)"/>
+ <text x="128" y="171" font-size="13" font-weight="700" fill="var(--water)">Secteur interstitiel : +${nf(isL)} L</text>
+ <rect x="122" y="267" width="206" height="33" rx="8" fill="var(--waterbg)"/>
+ <text x="225" y="281" text-anchor="middle" font-size="13" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">Cellules (intracellulaire)</text>
+ <text x="225" y="296" text-anchor="middle" font-size="11" ${oOn?'font-weight="700"':''} fill="${oOn?'light-dark(#7b3fb3,#c79bee)':'var(--mut)'}">${oOn?'cèdent de l\'eau (osmose) :':'eau cédée par osmose :'} ${nf(S.ic/1000,2)} L</text>
+ <rect x="${X0}" y="${vt}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+5*S.vc).toFixed(1)}"/>
  ${rf}
- <text x="173" y="${DZ.y-12}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Refilling</text>
- <text x="173" y="${DZ.y+DZ.h+22}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--water)">${Math.round(qr)} mL/h</text>
- <text x="${MX}" y="100" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Secteur plasmatique</text>
- <text x="${MX}" y="116" text-anchor="middle" font-size="12" fill="var(--mut)">le sang dans les vaisseaux</text>
- <path transform="translate(244,98) scale(${(1+0.16*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="var(--blood)"/>
- <rect x="${X0}" y="${CY-tubeH/2}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(40,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+5*S.vc).toFixed(1)}"/>
- ${S.vc>0.08?`<text x="${MX}" y="${CY-tubeH/2-8}" text-anchor="middle" font-size="13" font-weight="700" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
+ <text x="${MX}" y="324" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling</text>
+ <text x="${MX}" y="341" text-anchor="middle" font-size="15" font-weight="700" fill="var(--water)">${Math.round(qr)} mL/h</text>
+ ${S.vc>0.08?`<text x="${MX}" y="${vt-6}" text-anchor="middle" font-size="12" font-weight="700" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
+ <path transform="translate(120,471) scale(${(.8+0.14*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="var(--blood)"/>
+ <text x="135" y="475" font-size="13" font-weight="700" fill="var(--blood)">Secteur plasmatique : ${vx>=0?'+':'−'}${nf(Math.abs(vx),2)} L</text>
+ <text x="${MX}" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--water)">Extracellulaire = interstitiel + plasmatique</text>
+ ${S.sit?`<text x="${MX}" y="511" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warn)">assis : 0,3 L stagnent dans les jambes</text>`:''}
  ${tube(ART,'var(--blood)','var(--bloodbg)')}${tube(VEN,'var(--blood)','var(--bloodbg)')}
  ${tube(DIAL.slice(0,3),'var(--dial)','var(--waterbg)')}${tube(DIAL.slice(5),'var(--dial)','var(--waterbg)')}
  ${tube(UFL,'var(--water)','var(--waterbg)')}
  ${d}
- <text x="572" y="${CY-38}" font-size="11" fill="var(--mut)">ligne artérielle</text>
- <text x="572" y="${CY+46}" font-size="11" fill="var(--mut)">ligne veineuse</text>
+ <text x="546" y="${NA[1]-9}" font-size="11" fill="var(--mut)">ligne artérielle</text>
+ <text x="524" y="${NV[1]-9}" font-size="11" fill="var(--mut)">ligne veineuse</text>
  <rect x="${DZ.x}" y="${DZ.y}" width="${DZ.w}" height="${DZ.h}" rx="24" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>
  <rect x="${DZ.x+4}" y="${DZ.y+12}" width="${DD-DZ.x-10}" height="${DZ.h-24}" rx="6" fill="var(--bloodbg)"/>
  <rect x="${DD-2}" y="${DZ.y+12}" width="${DZ.x+DZ.w-DD-2}" height="${DZ.h-24}" rx="6" fill="var(--waterbg)"/>
@@ -445,17 +467,12 @@ function schema(){
  <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
  <text x="${GX}" y="292" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat</text>
  <text x="${(GN.x+GN.w+TK.x)/2}" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--water)">eau retirée</text>
- <rect x="570" y="${CY-33}" width="70" height="18" rx="4" fill="var(--ink)"/>
- <text x="605" y="${CY-20}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
- <text x="607" y="${CY+5}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${n} globules vus</text>
- <text x="${MX}" y="334" text-anchor="middle" font-size="40" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
- <text x="${MX}" y="358" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>
- <text x="${MX}" y="${by-8}" text-anchor="middle" font-size="13" fill="var(--ink)"><tspan fill="var(--water)">●</tspan> eau en excès dans le secteur plasmatique</text>
- <rect x="${bx}" y="${by}" width="${bw}" height="20" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/>
- <rect x="${vw>=0?zero:zero+vw}" y="${by+2}" width="${Math.abs(vw)}" height="16" rx="4" fill="${vw>=0?'var(--water)':'var(--blood)'}" opacity=".8"/>
- <line x1="${zero}" x2="${zero}" y1="${by-4}" y2="${by+24}" stroke="var(--ink)" stroke-width="2"/>
- <text x="${MX}" y="${by+44}" text-anchor="middle" font-size="18" font-weight="700" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx<0?'déficit ':''}${vx>=0?'+':''}${nf(vx,2)} L</text>
- ${S.sit?`<text x="${MX}" y="${by+64}" text-anchor="middle" font-size="13" fill="var(--warn)">assis : 0,3 L stagnent dans les jambes</text>`:''}
+ <rect x="590" y="201" width="70" height="18" rx="4" fill="var(--ink)"/>
+ <text x="625" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
+ <text x="616" y="190" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${n} globules vus</text>
+ <text x="610" y="442" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
+ <text x="610" y="467" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>
+ <text x="610" y="494" text-anchor="middle" font-size="13" fill="var(--ink)"><tspan fill="var(--water)">●</tspan> eau en excès   <tspan fill="var(--blood)">●</tspan> globules rouges</text>
  <text x="${TK.x+TK.w/2}" y="${TK.y-14}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Volume d'UF</text>
  ${tank(TK.x,TK.y,TK.w,TK.h,S.uf/1000,5,'réservoir','var(--water)',`<line x1="${TK.x}" x2="${TK.x+TK.w}" y1="${TK.y+TK.h-S.ufT/5*TK.h}" y2="${TK.y+TK.h-S.ufT/5*TK.h}" stroke="var(--blood)" stroke-width="2" stroke-dasharray="5 4"/><text x="${TK.x+5}" y="${TK.y+TK.h-S.ufT/5*TK.h-4}" font-size="11" font-weight="700" fill="var(--blood)">objectif</text>`)}
  <g class="${mal?'urg':''}">
@@ -469,10 +486,10 @@ function schema(){
 }
 // ---------- les « ? » du schéma (fixes : ils ne sont pas redessinés à chaque image)
 const QI={
- ic:{x:208,y:37,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie.</p>`},
- is:{x:24,y:146,l:'Le secteur interstitiel',side:'right',h:`<b>Le secteur interstitiel</b><p class="big">≈ 15 % du poids · ≈ 10 à 11 L pour 70 kg</p><p>L'eau autour des cellules, entre les organes et les vaisseaux : les trois quarts de l'eau extracellulaire.</p><p>C'est là que s'accumule la plus grande partie de la prise de poids entre deux séances : œdèmes des chevilles, des jambes, des poumons. Pour 3 kg pris, l'essentiel est ici, pas dans les vaisseaux.</p><p>Il rend son eau au plasma par le <b>refilling</b> : vite si l'albumine est bonne et la surcharge importante, lentement chez le diabétique, le dénutri, l'inflammatoire.</p>`},
- pl:{x:470,y:94,l:'Le secteur plasmatique',side:'right',h:`<b>Le secteur plasmatique (intravasculaire)</b><p class="big">≈ 5 % du poids · ≈ 3 à 3,5 L de plasma pour 70 kg</p><p>Avec les globules, le volume sanguin fait ≈ 5 L (≈ 70 mL/kg).</p><p>C'est le seul secteur où la machine prend l'eau. Il ne garde qu'une petite part de la surcharge (ici quelques centaines de mL : les <span style="color:var(--water);font-weight:700">points bleus</span>). Sans refilling, 3 L d'UF le videraient de presque toute son eau : d'où le malaise.</p>`},
- cap:{x:605,y:CY-66,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
+ ic:{x:342,y:284,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie.</p>`},
+ is:{x:346,y:166,l:'Le secteur interstitiel',side:'right',h:`<b>Le secteur interstitiel</b><p class="big">≈ 15 % du poids · ≈ 10 à 11 L pour 70 kg</p><p>L'eau autour des cellules, entre les organes et les vaisseaux : les trois quarts de l'eau extracellulaire.</p><p>C'est là que s'accumule la plus grande partie de la prise de poids entre deux séances : œdèmes des chevilles, des jambes, des poumons. Pour 3 kg pris, l'essentiel est ici, pas dans les vaisseaux.</p><p>Il rend son eau au plasma par le <b>refilling</b> : vite si l'albumine est bonne et la surcharge importante, lentement chez le diabétique, le dénutri, l'inflammatoire.</p>`},
+ pl:{x:360,y:472,l:'Le secteur plasmatique',side:'right',h:`<b>Le secteur plasmatique (intravasculaire)</b><p class="big">≈ 5 % du poids · ≈ 3 à 3,5 L de plasma pour 70 kg</p><p>Avec les globules, le volume sanguin fait ≈ 5 L (≈ 70 mL/kg).</p><p>C'est le seul secteur où la machine prend l'eau. Il ne garde qu'une petite part de la surcharge (ici quelques centaines de mL : les <span style="color:var(--water);font-weight:700">points bleus</span>). Sans refilling, 3 L d'UF le videraient de presque toute son eau : d'où le malaise.</p>`},
+ cap:{x:572,y:211,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
    <ul><li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
     <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
     <li><b>Haemo-Master</b> (Nikkiso) : infrarouge réfléchi par les globules. Il suit une courbe idéale propre au patient (pente et valeur finale tirées des séances précédentes), en jouant sur l'UF et/ou la conductivité.</li></ul>
