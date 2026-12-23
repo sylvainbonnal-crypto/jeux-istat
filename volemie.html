@@ -313,7 +313,7 @@ function step(dt){
  if(S.pas<80&&S.syncVsr===null)S.syncVsr=vsr();
  if(S.t>=P.dur){S.done=true;S.quf=0;S.qref=0;S.qic=0;if(!sc){run=false;$('bPlay').textContent='▶ Nouvelle séance';}}
 }
-function snap(){hist.push({t:S.t,r:vsr(),p:S.pas,na:S.na,nad:S.nad})}
+function snap(){hist.push({t:S.t,r:vsr(),p:S.pas,na:S.na,nad:S.nad,q:S.quf})}
 function saveSnap(isStep){snaps.push({t:S.t,S:{...S},h:hist.length,sc:sc?{...sc}:null,step:isStep})}
 function restore(sn){S={...sn.S};hist.length=sn.h;sc=sn.sc?{...sn.sc}:null;snaps=snaps.filter(x=>x.t<sn.t||x===sn);
  run=false;wps.length=0;syncToggles();
@@ -459,7 +459,7 @@ function schema(){
  ${wi}${fx}${CELLS.map(c=>cell(c[0],c[1],(c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25))).toFixed(3))).join('')}
  <text x="121" y="159" font-size="13" font-weight="700" fill="var(--water)">Interstitiel ≈ 15 %</text>
  <text x="121" y="176" font-size="15" font-weight="700" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
- <text x="121" y="193" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5"> mmol/L</tspan></text>
+ <text x="121" y="193" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5"> · K ≈ 5 mmol/L</tspan></text>
  <text x="121" y="281" font-size="13" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">Intracellulaire ≈ 40 %</text>
  <text x="121" y="298" font-size="13.5" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>
  <text x="121" y="314" font-size="12.5" font-weight="700" fill="var(--na)">Na ≈ 12<tspan font-size="10.5"> · K ≈ 140 mmol/L</tspan></text>
@@ -470,7 +470,7 @@ function schema(){
  <path transform="translate(122,462) scale(${(.75+0.13*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="var(--blood)"/>
  <text x="136" y="466" font-size="13" font-weight="700" fill="var(--blood)">Plasmatique ≈ 5 %</text>
  <text x="136" y="483" font-size="15" font-weight="700" fill="var(--blood)">${nf(VB.pl+vx)} L<tspan font-size="11" dx="5" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx>=0?`dont ${nf(vx,2)} en excès`:`déficit ${nf(-vx,2)}`}</tspan></text>
- <text x="136" y="499" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="var(--mut)"> = celui de l'interstitiel</tspan></text>
+ <text x="136" y="499" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5"> · K ≈ 5 mmol/L</tspan></text>
  ${S.sit?`<text x="${MX}" y="${CY+4}" text-anchor="middle" font-size="11" font-weight="700" stroke="var(--bloodbg)" stroke-width="4" paint-order="stroke" fill="var(--warn)">assis : 0,3 L dans les jambes</text>`:''}
  ${tube(ART,'var(--blood)','var(--bloodbg)')}${tube(VEN,'var(--blood)','var(--bloodbg)')}
  ${tube(DIAL.slice(0,3),'var(--dial)','var(--waterbg)')}${tube(DIAL.slice(5),'var(--dial)','var(--waterbg)')}
@@ -522,7 +522,10 @@ function schema(){
 }
 // ---------- les « ? » du schéma (fixes : ils ne sont pas redessinés à chaque image)
 const QI={
- ic:{x:280,y:279,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p><p><b>C'est le sodium qui commande.</b> Natrémie qui monte : l'eau sort des cellules. Natrémie qui baisse : elle y entre.</p>`},
+ ic:{x:280,y:279,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
+   <p><b>Na ≈ 12, K ≈ 140 : c'est l'inverse du dehors.</b> Dehors (interstitiel et plasma), le sodium domine, ≈ 140, et le potassium est bas, ≈ 5. Dedans, c'est le potassium qui domine, ≈ 140, et le sodium est presque absent. La pompe Na/K de la membrane entretient cet écart en permanence.</p>
+   <p>Au total, il y a <b>autant de particules des deux côtés</b> (≈ 290 mOsm/L), mais ce ne sont pas les mêmes : c'est pour cela que l'eau ne bouge pas. Si le sodium du dehors monte, le dehors devient plus concentré et l'eau sort des cellules.</p>
+   <p class="hint">C'est aussi la réserve de potassium du corps : environ 98 % du potassium est ici. Une hyperkaliémie se joue sur les 2 % qui restent dans le sang. Le potassium n'est pas simulé sur cette page : les valeurs en K sont des ordres de grandeur.</p>`},
  is:{x:280,y:158,l:'Le secteur interstitiel',side:'right',h:`<b>Le secteur interstitiel</b><p class="big">≈ 15 % du poids · ≈ 10 à 11 L pour 70 kg</p><p>L'eau autour des cellules, entre les organes et les vaisseaux : les trois quarts de l'eau extracellulaire.</p><p>C'est là que s'accumule la plus grande partie de la prise de poids entre deux séances : œdèmes des chevilles, des jambes, des poumons. Pour 3 kg pris, l'essentiel est ici, pas dans les vaisseaux.</p><p>Il rend son eau au plasma par le <b>refilling</b> : vite si l'albumine est bonne et la surcharge importante, lentement chez le diabétique, le dénutri, l'inflammatoire.</p><p><b>Le sel fixe son volume</b> : environ 9 g de sel retiennent 1 L d'eau, dont les trois quarts ici. Mais le sodium traverse librement les capillaires : entre l'interstitiel et le plasma, ce sont l'albumine et la pression capillaire qui commandent.</p>`},
  pl:{x:284,y:462,l:'Le secteur plasmatique',side:'right',h:`<b>Le secteur plasmatique (intravasculaire)</b><p class="big">≈ 5 % du poids · ≈ 3 à 3,5 L de plasma pour 70 kg</p><p>Avec les globules, le volume sanguin fait ≈ 5 L (≈ 70 mL/kg).</p><p>C'est le seul secteur où la machine prend l'eau. Il ne garde qu'une petite part de la surcharge (ici quelques centaines de mL : les <span style="color:var(--water);font-weight:700">points bleus</span>). Sans refilling, 3 L d'UF le videraient de presque toute son eau : d'où le malaise.</p>`},
  na:{x:872,y:309,l:'Le sodium du dialysat',side:'left',h:`<b>Le sodium du dialysat (conductivité)</b>
@@ -543,23 +546,28 @@ function openQ(k){const b=$('bub');if(qOpen===k||!k){b.hidden=true;qOpen=null;re
 $('qs').addEventListener('click',e=>{const g=e.target.closest('.qg');if(g)openQ(g.dataset.q)});
 $('qs').addEventListener('keydown',e=>{const g=e.target.closest('.qg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openQ(g.dataset.q)}});
 $('bubX').onclick=()=>openQ(null);
-function chart(svg,key,ymin,ymax,ticks,lines,unit,na){
+function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
- const L=48,R=na?40:12,T=12,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
- let g='';
+ const L=48,R=main?40:12,T=12,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+ let g='',late='';
+ if(main){const UM=1500,UY=v=>(H-B)-Math.max(0,Math.min(1,v/UM))*(H-T-B)*0.5,c='var(--uf)';
+  if(hist.length>1){const p=hist.map(h=>sx(h.t).toFixed(1)+','+UY(h.q||0).toFixed(1)).join(' ');
+   g+=`<polygon points="${sx(hist[0].t).toFixed(1)},${H-B} ${p} ${sx(hist[hist.length-1].t).toFixed(1)},${H-B}" fill="${c}" opacity=".3"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`}
+  for(const v of [750,1500])late+=`<line x1="${L}" x2="${L+12}" y1="${UY(v)}" y2="${UY(v)}" stroke="${c}" stroke-width="2"/><text x="${L+15}" y="${UY(v)+4}" font-size="10.5" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="${c}">${v}</text>`;
+  const l=hist[hist.length-1];if(l&&W>420)late+=`<text x="${W-R-4}" y="${H-B-7}" text-anchor="end" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" fill="${c}">UF ${Math.round(l.q||0)} mL/h</text>`}
  for(const v of ticks)g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}${unit}</text>`;
  for(let h=0;h<=P.dur;h+=60)g+=`<text x="${sx(h)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${h/60} h</text>`;
  for(const l of lines){if(l.pts){g+=`<polyline points="${l.pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 5"/>`+(W>420?`<text x="${W-R-4}" y="${sy(l.pts[l.pts.length-1][1])+18}" text-anchor="end" font-size="12" fill="${l.c}">${l.t}</text>`:'');continue}
   if(l.v<ymin||l.v>ymax)continue;
   g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-width="2" stroke-dasharray="6 5"/>`+(W>420?`<text x="${l.left?L+6:W-R-4}" y="${sy(l.v)+(l.below?16:-6)}" text-anchor="${l.left?'start':'end'}" font-size="12" fill="${l.c}">${l.t}</text>`:'')}
- if(na){const NY=v=>T+(148-v)/20*(H-T-B),col='var(--na)';
+ if(main){const NY=v=>T+(148-v)/20*(H-T-B),col='var(--na)';
   for(const v of [148,143,138,133,128])g+=`<text x="${W-R+4}" y="${NY(v)+4}" font-size="11" fill="${col}">${v===148?'Na 148':v}</text>`;
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.nad))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
   const l=hist[hist.length-1];if(l&&W>420)g+=`<text x="${sx(l.t)-6}" y="${NY(l.na)-8}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">Na patient ${nf(l.na,1)}</text><text x="${sx(l.t)-6}" y="${NY(l.nad)+(l.nad>l.na?-8:16)}" text-anchor="end" font-size="11" fill="${col}">dialysat ${Math.round(l.nad)}</text>`}
  const pl=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
  g+=`<polyline points="${pl}" fill="none" stroke="${key==='r'?'var(--blood)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
- svg.innerHTML=g;
+ svg.innerHTML=g+late;
 }
 function render(){
  schema();
