@@ -313,7 +313,7 @@ function step(dt){
  if(S.pas<80&&S.syncVsr===null)S.syncVsr=vsr();
  if(S.t>=P.dur){S.done=true;S.quf=0;S.qref=0;S.qic=0;if(!sc){run=false;$('bPlay').textContent='▶ Nouvelle séance';}}
 }
-function snap(){hist.push({t:S.t,r:vsr(),p:S.pas})}
+function snap(){hist.push({t:S.t,r:vsr(),p:S.pas,na:S.na,nad:S.nad})}
 function saveSnap(isStep){snaps.push({t:S.t,S:{...S},h:hist.length,sc:sc?{...sc}:null,step:isStep})}
 function restore(sn){S={...sn.S};hist.length=sn.h;sc=sn.sc?{...sn.sc}:null;snaps=snaps.filter(x=>x.t<sn.t||x===sn);
  run=false;wps.length=0;syncToggles();
@@ -484,7 +484,7 @@ function schema(){
  <text x="660" y="${DZ.y+DZ.h+18}" text-anchor="middle" font-size="11" fill="var(--mut)">sang ↓ · dialysat ↑</text>
  <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
  <text x="728" y="293" font-size="11" fill="var(--mut)">dialysat</text>
- <text x="728" y="314" font-size="17" font-weight="700" fill="${S.nad>NA0+.5?'var(--warn)':S.nad<NA0-.5?'light-dark(#7b3fb3,#c79bee)':'var(--mut)'}">Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}</text>
+ <text x="728" y="315" font-size="18" font-weight="700" fill="${S.nad>NA0+.5?'var(--warn)':S.nad<NA0-.5?'light-dark(#7b3fb3,#c79bee)':'var(--mut)'}">Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}</text>
  <text x="844" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--water)">eau retirée →</text>
  <rect x="525" y="201" width="70" height="18" rx="4" fill="var(--ink)"/>
  <text x="560" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
@@ -507,8 +507,8 @@ function schema(){
   <text x="806" y="390" text-anchor="middle" font-size="28" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
   <text x="806" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>
- <text x="806" y="454" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">Na patient ${nf(S.na,Math.abs(S.na-NA0)<.05?0:1)}</text>
- ${Math.abs(sel())>=.5?`<text x="806" y="472" text-anchor="middle" font-size="12" font-weight="700" fill="${sel()>0?'var(--warn)':'light-dark(#7b3fb3,#c79bee)'}">sel ${sel()>0?'gardé : +':'perdu : −'}${nf(Math.abs(sel()))} g</text>`:''}`;
+ <text x="806" y="452" text-anchor="middle" font-size="15" font-weight="700" fill="${Math.abs(S.na-NA0)<.05?'var(--ink)':'light-dark(#7b3fb3,#c79bee)'}">Na patient ${nf(S.na,Math.abs(S.na-NA0)<.05?0:1)}${S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':''}</text>
+ ${Math.abs(sel())>=.5?`<text x="806" y="470" text-anchor="middle" font-size="12" font-weight="700" fill="${sel()>0?'var(--warn)':'light-dark(#7b3fb3,#c79bee)'}">sel ${sel()>0?'gardé : +':'perdu : −'}${nf(Math.abs(sel()))} g</text>`:''}`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
@@ -535,15 +535,20 @@ function openQ(k){const b=$('bub');if(qOpen===k||!k){b.hidden=true;qOpen=null;re
 $('qs').addEventListener('click',e=>{const g=e.target.closest('.qg');if(g)openQ(g.dataset.q)});
 $('qs').addEventListener('keydown',e=>{const g=e.target.closest('.qg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openQ(g.dataset.q)}});
 $('bubX').onclick=()=>openQ(null);
-function chart(svg,key,ymin,ymax,ticks,lines,unit){
+function chart(svg,key,ymin,ymax,ticks,lines,unit,na){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
- const L=48,R=12,T=10,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
+ const L=48,R=na?40:12,T=12,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
  let g='';
  for(const v of ticks)g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}${unit}</text>`;
  for(let h=0;h<=P.dur;h+=60)g+=`<text x="${sx(h)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${h/60} h</text>`;
  for(const l of lines){if(l.pts){g+=`<polyline points="${l.pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 5"/>`+(W>420?`<text x="${W-R-4}" y="${sy(l.pts[l.pts.length-1][1])+18}" text-anchor="end" font-size="12" fill="${l.c}">${l.t}</text>`:'');continue}
   if(l.v<ymin||l.v>ymax)continue;
   g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-width="2" stroke-dasharray="6 5"/>`+(W>420?`<text x="${l.left?L+6:W-R-4}" y="${sy(l.v)+(l.below?16:-6)}" text-anchor="${l.left?'start':'end'}" font-size="12" fill="${l.c}">${l.t}</text>`:'')}
+ if(na){const NY=v=>T+(148-v)/20*(H-T-B),col='light-dark(#7b3fb3,#c79bee)';
+  for(const v of [148,143,138,133,128])g+=`<text x="${W-R+4}" y="${NY(v)+4}" font-size="11" fill="${col}">${v===148?'Na 148':v}</text>`;
+  g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.nad))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
+  g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
+  const l=hist[hist.length-1];if(l&&W>420)g+=`<text x="${sx(l.t)-6}" y="${NY(l.na)-8}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">Na patient ${nf(l.na,1)}</text><text x="${sx(l.t)-6}" y="${NY(l.nad)+(l.nad>l.na?-8:16)}" text-anchor="end" font-size="11" fill="${col}">dialysat ${Math.round(l.nad)}</text>`}
  const pl=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
  g+=`<polyline points="${pl}" fill="none" stroke="${key==='r'?'var(--blood)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
  svg.innerHTML=g;
@@ -553,7 +558,7 @@ function render(){
  const tv=tolVsr(),lines=[];
  if(P.mode==='auto'){const p=[];for(let m=0;m<=P.dur;m+=5)p.push([m,refAt(m)]);lines.push({pts:p,c:'var(--ink)',t:'courbe prévue → cible '+P.lim+' %'})}
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
- chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %');
+ chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %',true);
  chart($('gPa'),'p',50,190,[60,100,140,180],[{v:90,c:'var(--blood)',t:'90 mmHg : malaise'}],'');
  const r=vsr(),sl=slope(),mal=S.pas<90;
  $('sQ').textContent=Math.round(S.quf)+' mL/h';$('sRf').textContent=Math.round(Math.max(0,S.qref))+' mL/h';$('sUF').textContent=nf(S.uf/1000)+' / '+nf(S.ufT)+' L';
