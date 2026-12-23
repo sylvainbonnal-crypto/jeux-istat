@@ -183,6 +183,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <div class="seg" id="mode"><button data-v="man">UF fixe</button><button data-v="auto">Régulation auto (BVM / hémocontrôle)</button></div>
   <label>Sodium du dialysat</label>
   <div class="seg" id="nam"><button data-v="bas">Bas</button><button data-v="neu">Égal au patient</button><button data-v="haut">Élevé</button><button data-v="auto">Auto (selon le VSR)</button></div>
+  <label>Technique</label>
+  <div class="seg" id="hdf"><button data-v="hd">HD</button><button data-v="pre">HDF pré-dilution</button><button data-v="post">HDF post-dilution</button></div>
   <label>Potassium du dialysat <output id="oKd"></output></label>
   <input type="range" id="iKd" min="0" max="4" step="1">
   <label>Cible VSR de fin de séance <output id="oL"></output></label>
@@ -256,7 +258,7 @@ const CASES={
  libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance. Les ? du schéma expliquent chaque secteur.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
-const P={speed:4,nam:'neu',kd:2,ke0:5.5,...CASES.libre.p};
+const P={speed:4,nam:'neu',hdf:'hd',kd:2,ke0:5.5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
 const NA0=138,NAK=200,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
 const nadOf=()=>{
@@ -369,14 +371,17 @@ const VEN=[[DZ.x,272],[580,272],[580,NV[1]],NV];
 const BLOOD=[...ART,[DB,148],[DB,272],...VEN];
 // boucle du dialysat : générateur → rein (en bas) → remonte → générateur (en haut)
 const DIAL=[[GX,GN.y+GN.h],[GX,272],[DZ.x+DZ.w,272],[DD,272],[DD,148],[DZ.x+DZ.w,148],[GX,148],[GX,GN.y]];
+const SUBP={x:628,y:330,w:64,h:28}; // pompe de substitution, sous le rein artificiel
+const SUBF=[[716,344],[692,344]];                   // arrivée du liquide depuis le générateur
+const SUBL=y=>[[628,344],[604,344],[604,y]];        // réinjection : avant (y=148) ou après (y=272) le rein
 const UFL=[[GN.x+GN.w,GN.y+GN.h/2],[TK.x,GN.y+GN.h/2]]; // eau retirée → volume d'UF
 function plen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
 function along(p,s){for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=l){const u=l?s/l:0;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}s-=l}return null}
-const LB=plen(BLOOD),LD=plen(DIAL);
+const LB=plen(BLOOD),LD=plen(DIAL),LSPRE=plen(SUBL(148)),LSPOST=plen(SUBL(272));
 const pts=p=>p.map(q=>q.join(',')).join(' ');
 const tube=(p,c,inner)=>`<polyline points="${pts(p)}" fill="none" stroke="${c}" stroke-width="11" stroke-linejoin="round"/><polyline points="${pts(p)}" fill="none" stroke="${inner}" stroke-width="6" stroke-linejoin="round"/>`;
 // ---------- dessins fixes : générateur, bras, fistule, aiguilles (dessinés une seule fois)
-const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M-15 -3C-15 -13 -5 -16 4 -14C14 -12 17 -4 15 4C13 13 4 16 -5 14C-13 12 -15 6 -15 -3z" fill="light-dark(#dcc8ef,#4a2f63)" stroke="#7b3fb3" stroke-width="2"/><circle cx="1" cy="0" r="5" fill="#7b3fb3"/></g>`;
+const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})" opacity=".5"><path d="M-15 -3C-15 -13 -5 -16 4 -14C14 -12 17 -4 15 4C13 13 4 16 -5 14C-13 12 -15 6 -15 -3z" fill="light-dark(#dcc8ef,#4a2f63)" stroke="#7b3fb3" stroke-width="2"/><circle cx="1" cy="0" r="5" fill="#7b3fb3"/></g>`;
 {
  const P2=(a,b)=>LA(a,b).map(v=>v.toFixed(1)).join(' ');
  const ln=(p,w,c)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -404,16 +409,19 @@ const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M-
  <path d="M72 146H65V448H72" fill="none" stroke="var(--water)" stroke-width="2"/>
  <text transform="translate(57,297) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--water)">Extracellulaire ≈ 20 % · même Na</text>`;
 }
-const CELLS=[[136,214,.98],[183,210,.95],[230,215,1],[273,214,.92],[158,251,.98],[206,250,1],[254,253,.98]];
+const CELLS=[[136,172,1],[182,168,.95],[228,173,1.05],[274,170,.95],
+ [134,214,.95],[180,210,1],[226,216,.95],[272,212,1.05],
+ [138,258,1.05],[184,254,.95],[230,259,1],[276,256,.95]];
+const TXZ=[125,188,285,243]; // zone des données intracellulaires : pas de point d'eau dessous
 // places de l'eau en excès : entre les cellules, jamais sous une cellule ni sous un texte
-const WI=[];for(let g=0;g<20000&&WI.length<90;g++){const x=X0+7+rnd()*(X1-X0-14),y=200+rnd()*66;
- if(CELLS.some(c=>Math.hypot(x-c[0],y-c[1])<c[2]*15+4)||y<200||y>266||WI.some(p=>Math.hypot(x-p[0],y-p[1])<6.2))continue;WI.push([x,y])}
+const WI=[];for(let g=0;g<20000&&WI.length<90;g++){const x=X0+7+rnd()*(X1-X0-14),y=155+rnd()*120;
+ if(CELLS.some(c=>Math.hypot(x-c[0],y-c[1])<c[2]*15+4)||y<155||y>275||(x>TXZ[0]&&x<TXZ[2]&&y>TXZ[1]&&y<TXZ[3])||WI.some(p=>Math.hypot(x-p[0],y-p[1])<6.2))continue;WI.push([x,y])}
 // animation (temps réel, indépendante de la vitesse de simulation)
-const wps=[];let spawn=0,bph=0,hph=0,dph=0,rph=0,oph=0;
+const wps=[];let spawn=0,bph=0,hph=0,sph=0,dph=0,rph=0,oph=0;
 const RED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate(dt){
  if(RED)dt=0;
- hph+=dt*S.fc/60;bph+=dt*45;dph+=dt*32;
+ hph+=dt*S.fc/60;sph+=dt*30;bph+=dt*45;dph+=dt*32;
  rph+=dt*Math.max(-70,Math.min(90,S.qref/10));
  oph+=dt*Math.min(50,S.qic*1.2);
  if(run&&S.quf>5&&!S.done){spawn+=dt*S.quf/140;while(spawn>1){spawn--;const y=158+Math.random()*104;wps.push({s:0,p:[[DB+4,y],[DD-2,y],[DD,150],[DZ.x+DZ.w,148],[GX,148],[GX,GN.y+GN.h/2],...(x=>[[x,GN.y+GN.h/2],[x,Math.max(GN.y+GN.h/2,TK.y+TK.h-S.uf/5000*TK.h)]])(TK.x+8+Math.random()*14)]})}}
@@ -452,6 +460,9 @@ function schema(){
  const GY=TK.y,GH=TK.h,gf=Math.max(0,Math.min(1,tot/5))*GH,uL=Math.max(0,S.uf/1000),uh=Math.min(1,uL/5)*GH,oy=GY+GH-Math.min(1,S.ufT/5)*GH;
  // les deux jauges ont la même échelle : ce qui quitte la gauche arrive à droite
  let gt='',ut='';for(let l=1;l<5;l++){const y=GY+GH-l/5*GH;gt+=`<path d="M30 ${y}H38" stroke="var(--ink)"/><text x="28" y="${y+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`;ut+=`<path d="M962 ${y}H970" stroke="var(--ink)"/><text x="973" y="${y+4}" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`}
+  const hdfOn=P.hdf!=='hd',qs=P.hdf==='pre'?200:90,ry=P.hdf==='pre'?148:272;
+ const SB=hdfOn?SUBL(ry):[],LS=P.hdf==='pre'?LSPRE:LSPOST,conv=hdfOn?qs*S.t/1000+S.uf/1000:0;
+ let sd='';if(hdfOn)for(let u=sph%24;u<LS;u+=24){const p=along(SB,u);if(p)sd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1.2"/>`}
  const oOn=S.qic>3;
  const kHi=S.ke>=6,kCol=kHi?'var(--blood)':S.ke<3.5?'var(--warn)':'var(--k)',kA=S.ke<P.ke0-.05?' ↓':'';
  const dNa=S.nad-S.na,naOut=dNa>0.25,naIn=dNa<-0.25,naA=S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':'';
@@ -473,12 +484,12 @@ function schema(){
  <g transform="translate(203,73)" fill="none" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round">${urg?'<path d="M-14 -6l6 5m0 -5l-6 5M8 -6l6 5m0 -5l-6 5"/>':mal?'<path d="M-15 -3h8M7 -3h8"/>':'<path d="M-11 -5v3M11 -5v3"/>'}<path d="${mal?'M-8 18Q0 11 8 18':S.pas<100?'M-7 15h14':'M-9 12Q0 20 9 12'}"/></g>
  <rect x="${X0}" y="142" width="${X1-X0}" height="176" rx="16" fill="var(--waterbg)" stroke="var(--water)" stroke-width="2"/>
  ${wi}${fx}${CELLS.map(c=>cell(c[0],c[1],(c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25))).toFixed(3))).join('')}
- <text x="121" y="159" font-size="13" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">Intracellulaire ≈ 40 %</text>
- <text x="121" y="176" font-size="13.5" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>
- <text x="121" y="193" font-size="12.5" font-weight="700" fill="var(--na)">Na ≈ 12<tspan font-size="10.5" fill="var(--k)"> · K ≈ 140 mmol/L</tspan></text>
- <text x="121" y="281" font-size="13" font-weight="700" fill="var(--water)">Interstitiel ≈ 15 %</text>
- <text x="121" y="298" font-size="15" font-weight="700" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
- <text x="121" y="314" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA} mmol/L</tspan></text>
+ <text x="${MX}" y="199" text-anchor="middle" font-size="13" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="light-dark(#7b3fb3,#c79bee)">Intracellulaire ≈ 40 %</text>
+ <text x="${MX}" y="218" text-anchor="middle" font-size="14" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>
+ <text x="${MX}" y="236" text-anchor="middle" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ≈ 12<tspan font-size="10.5" fill="var(--k)"> · K ≈ 140 mmol/L</tspan></text>
+ <text x="121" y="281" font-size="13" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">Interstitiel ≈ 15 %</text>
+ <text x="121" y="298" font-size="15" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
+ <text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA} mmol/L</tspan></text>
  <rect x="${X0}" y="${vt}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(36,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+4*S.vc).toFixed(1)}"/>
  ${rf}
  <text x="${MX}" y="338" text-anchor="middle" font-size="13" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling <tspan font-size="15" fill="var(--water)">${Math.round(qr)} mL/h</tspan></text>
@@ -490,7 +501,13 @@ function schema(){
  ${S.sit?`<text x="${MX}" y="${CY+4}" text-anchor="middle" font-size="11" font-weight="700" stroke="var(--bloodbg)" stroke-width="4" paint-order="stroke" fill="var(--warn)">assis : 0,3 L dans les jambes</text>`:''}
  ${tube(ART,'var(--blood)','var(--bloodbg)')}${tube(VEN,'var(--blood)','var(--bloodbg)')}
  ${tube(DIAL.slice(0,3),'var(--dial)','var(--waterbg)')}${tube(DIAL.slice(5),'var(--dial)','var(--waterbg)')}
- ${tube(UFL,'var(--uf)','var(--ufbg)')}
+${tube(UFL,'var(--uf)','var(--ufbg)')}
+ ${hdfOn?`${tube(SUBF,'var(--dial)','var(--waterbg)')}${tube(SB,'var(--dial)','var(--waterbg)')}
+  <rect x="${SUBP.x}" y="${SUBP.y}" width="${SUBP.w}" height="${SUBP.h}" rx="7" fill="var(--ink)"/>
+  <text x="660" y="${SUBP.y+19}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--bg)">SUB</text>
+  ${sd}<circle cx="604" cy="${ry}" r="7" fill="var(--dial)" stroke="var(--ink)" stroke-width="2.5"/>
+  <text x="652" y="373" text-anchor="middle" font-size="12" font-weight="700" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">réinjection ${P.hdf==='pre'?'avant':'après'} le rein</text>
+  <text x="652" y="388" text-anchor="middle" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qs} mL/min · convectif ${nf(conv)} L</text>`:''}
  ${d}
  <text x="481" y="${NA[1]-9}" font-size="11" fill="var(--mut)">ligne artérielle</text>
  <text x="446" y="${NV[1]-9}" font-size="11" fill="var(--mut)">ligne veineuse</text>
@@ -540,7 +557,7 @@ function schema(){
 }
 // ---------- les « ? » du schéma (fixes : ils ne sont pas redessinés à chaque image)
 const QI={
- ic:{x:280,y:158,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
+ ic:{x:281,y:199,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
    <p><b>Na ≈ 12, K ≈ 140 : c'est l'inverse du dehors.</b> Dehors (interstitiel et plasma), le sodium domine, ≈ 140, et le potassium est bas, ≈ 5. Dedans, c'est le potassium qui domine, ≈ 140, et le sodium est presque absent. La pompe Na/K de la membrane entretient cet écart en permanence.</p>
    <p>Au total, il y a <b>autant de particules des deux côtés</b> (≈ 290 mOsm/L), mais ce ne sont pas les mêmes : c'est pour cela que l'eau ne bouge pas. Si le sodium du dehors monte, le dehors devient plus concentré et l'eau sort des cellules.</p>
    <p class="hint">C'est aussi la réserve de potassium du corps : environ 98 % du potassium est ici. Une hyperkaliémie se joue sur les 2 % qui restent dans le sang. Le potassium n'est pas simulé sur cette page : les valeurs en K sont des ordres de grandeur.</p>`},
@@ -567,6 +584,15 @@ const QI={
    <p><b>Le rebond est constant.</b> Le potassium continue de sortir des cellules quand l'épuration s'arrête : un dosage fait juste après la séance sous-estime la valeur réelle de quelques heures plus tard.</p>
    <p class="src">Sources : <a href="https://www.ajkd.org/article/s0272-6386(16)30560-1/fulltext" target="_blank" rel="noopener">DOPPS, Am J Kidney Dis</a> · <a href="https://academic.oup.com/ndt/article/34/Supplement_3/iii19/5652184" target="_blank" rel="noopener">Fluctuations du potassium plasmatique, NDT</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8357640/" target="_blank" rel="noopener">Variations de K et repolarisation cardiaque</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4595334/" target="_blank" rel="noopener">Dialysat pauvre en K et mort subite</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/18587727/" target="_blank" rel="noopener">Modèle à deux compartiments du K</a></p>
    <p class="hint">Les protocoles du service et la prescription médicale priment sur ces repères.</p>`},
+ hdf:{x:588,y:122,l:'Le raccord de réinjection : HD, HDF pré ou post-dilution',side:'left',h:`<b>Le raccord de réinjection (HDF)</b>
+   <p><b>Le principe.</b> En hémodialyse simple, les déchets passent par <b>diffusion</b> : ils traversent la membrane parce que le dialysat en contient moins que le sang. Ce mécanisme marche très bien pour les petites molécules, comme l'urée ou le potassium, beaucoup moins pour les plus grosses.</p>
+   <p>En hémodiafiltration, on ajoute de la <b>convection</b> : la machine ultrafiltre bien plus que la perte de poids prescrite — 20 à 60 litres sur la séance — et réinjecte aussitôt, par ce raccord, un liquide de substitution stérile fabriqué en ligne à partir du dialysat ultrapur. L'eau qui traverse la membrane entraîne les molécules avec elle. C'est ce flux qui épure les <b>moyennes molécules</b> : bêta-2-microglobuline, myoglobine, certaines toxines liées à l'inflammation, au prurit, à l'amylose.</p>
+   <p><b>Post-dilution</b> — réinjection <b>après</b> le rein. À volume égal, c'est la plus efficace : le sang traverse la membrane sans être dilué. Mais il s'y concentre, d'où une limite de fraction de filtration, autour de 25 % du débit sang : risque de coagulation du dialyseur, besoin d'un bon abord vasculaire et d'un débit sang élevé. Repère : viser 23 L et plus par séance.</p>
+   <p><b>Pré-dilution</b> — réinjection <b>avant</b> le rein. Le sang est dilué avant de traverser : pas d'hémoconcentration, membrane préservée, utile si l'hématocrite est élevé, si l'abord ne donne pas un bon débit ou si le dialyseur coagule. En contrepartie, le sang arrive déjà dilué : il faut 2 à 3 fois plus de volume pour la même épuration, et les petites molécules sont un peu moins bien retirées. Repère : volume de substitution sous 60 % du débit sang.</p>
+   <p><b>Ce qu'en dit la littérature.</b> L'essai européen CONVINCE a montré qu'une HDF post-dilution délivrant au moins 23 L de volume convectif par séance réduisait la mortalité toutes causes d'environ 23 % par rapport à une HD high-flux, sur un suivi médian de 30 mois ; le volume moyen atteint y était d'environ 25 L. Les analyses groupées des essais antérieurs vont dans le même sens : c'est la <b>dose convective délivrée</b> qui compte, pas le fait d'écrire « HDF » sur la prescription.</p>
+   <p><b>Les contraintes.</b> Un abord vasculaire performant, une eau et un dialysat ultrapurs contrôlés, une surveillance de la coagulation du circuit, des aiguilles et un dialyseur adaptés, et un coût plus élevé. Chez un patient à petit débit de fistule, la post-dilution n'atteindra pas la cible : la pré-dilution est alors une solution.</p>
+   <p class="hint">Sur ce simulateur, la technique ne change ni le bilan hydrique ni la courbe du potassium : ce qui est réinjecté vient en plus de l'ultrafiltration, et la convection ne modifie guère l'épuration des petites molécules. Le schéma montre le trajet et la dose convective.
+   <br>Sources : <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2304820" target="_blank" rel="noopener">CONVINCE, NEJM</a> · <a href="https://www.em-consulte.com/article/1601767/hemodiafiltration-en-ligne-theorie-pratique-et-res" target="_blank" rel="noopener">HDF en ligne, EM-Consulte</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10689160/" target="_blank" rel="noopener">Commentaire CONVINCE, CKJ</a></p>`},
  cap:{x:508,y:211,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
    <ul><li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
     <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
@@ -574,6 +600,7 @@ const QI={
    <p class="hint">Le capteur ne voit que le sang de la ligne artérielle : il mesure une variation, pas le volume réel.</p>`}
 };
 let qOpen=null;
+function majQ(){const g=document.querySelector('[data-q=hdf]');if(!g)return;const on=P.hdf!=='hd';g.style.display=on?'':'none';if(on)g.setAttribute('transform',P.hdf==='pre'?'translate(588,122)':'translate(604,248)')}
 $('qs').innerHTML=Object.entries(QI).map(([k,q])=>`<g class="qg" data-q="${k}" role="button" tabindex="0" aria-label="${q.l}" transform="translate(${q.x},${q.y})"><circle r="12" fill="var(--water)" stroke="var(--bg)" stroke-width="2.5"/><text y="5.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">?</text></g>`).join('');
 function openQ(k){const b=$('bub');if(qOpen===k||!k){b.hidden=true;qOpen=null;return}qOpen=k;$('bubTx').innerHTML=QI[k].h;b.classList.toggle('right',QI[k].side==='right');b.hidden=false}
 $('qs').addEventListener('click',e=>{const g=e.target.closest('.qg');if(g)openQ(g.dataset.q)});
@@ -607,7 +634,7 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
  svg.innerHTML=g+late;
 }
 function render(){
- schema();
+ schema();majQ();
  const tv=tolVsr(),lines=[];
  if(P.mode==='auto'){const p=[];for(let m=0;m<=P.dur;m+=5)p.push([m,refAt(m)]);lines.push({pts:p,c:'var(--ink)',t:'courbe prévue → cible '+P.lim+' %'})}
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
@@ -672,16 +699,17 @@ function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).t
  for(const b of $('ref').children)b.setAttribute('aria-pressed',+b.dataset.v===P.k);
  for(const b of $('fcc').children)b.setAttribute('aria-pressed',+b.dataset.v===P.fcc);
  for(const b of $('nam').children)b.setAttribute('aria-pressed',b.dataset.v===P.nam);
+ for(const b of $('hdf').children)b.setAttribute('aria-pressed',b.dataset.v===P.hdf);
  const scripted=cas!=='libre';$('speed').style.display=$('spLab').style.display=scripted?'none':'';$('lect').style.display=scripted?'':'none';}
 for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf','ke0'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
-seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);seg('nam',v=>{P.nam=v;S.nad=nadOf()});
+seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);seg('nam',v=>{P.nam=v;S.nad=nadOf()});seg('hdf',v=>P.hdf=v);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openQ(null)});
 $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg,.fm'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
-function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',kd:2,ke0:5.5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
+function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',hdf:'hd',kd:2,ke0:5.5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
  if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
 function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
@@ -718,7 +746,7 @@ l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 (function(){var g=function(i){var e=document.getElementById(i);return e?e.textContent.trim():""},
 pr=function(i){var b=document.querySelector("#"+i+" button[aria-pressed=true]");return b?b.textContent.trim():""};
 function maj(){var m=document.getElementById("ddM"),s=document.getElementById("ddS");
- if(m)m.textContent=[g("oUF"),g("oD"),pr("mode").replace(/ \(.*\)/,""),"Na "+pr("nam").replace(/ \(.*\)/,"").toLowerCase()].filter(Boolean).join(" · ");
+ if(m)m.textContent=[g("oUF"),g("oD"),pr("mode").replace(/ \(.*\)/,""),pr("hdf"),"Na "+pr("nam").replace(/ \(.*\)/,"").toLowerCase()].filter(Boolean).join(" · ");
  if(s)s.textContent=["surcharge "+g("oS"),"refilling "+pr("ref").toLowerCase(),"réserve "+g("oC")].join(" · ")}
 setInterval(maj,500);maj();
 var dd=document.querySelectorAll("details.dd");
