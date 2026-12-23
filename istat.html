@@ -78,7 +78,7 @@ main>div:first-child h1{font-size:clamp(26px,4.2vh,46px)}
  .tickets{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 }
 </style>
-<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=5"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=6"></script>
 <script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/relais.js?v=3"></script>
 <style>
 /* 13/12 · même habillage que les autres jeux : fond bleu nuit, cartes blanches, titres Archivo */
@@ -126,7 +126,7 @@ body.qrH .qrc{display:none!important}body.qrH .top{grid-template-columns:minmax(
 </div>
 
 <main>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav><h1 style="margin:0">Gaz du sang : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">Gaz du sang (EDAN i15)</a></div></nav><h1 style="margin:0">Gaz du sang : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
 <div class="top">
  <section class="card" aria-labelledby="hL">
   <div class="lh"><h2 id="hL">Réponses des équipes</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button><button id="lvP" type="button" title="Ajoute qui a interprété quel ticket au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
@@ -1423,7 +1423,6 @@ function openOv(){lastFocus=document.activeElement;fillOv();$('qrov').hidden=fal
 function closeOv(){$('qrov').hidden=true;if(location.hash==='#qr')history.replaceState(null,'',location.pathname+location.search);if(lastFocus)lastFocus.focus()}
 $('qclose').onclick=closeOv;$('qnew').onclick=newSession;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('qrov').hidden)closeOv()});
-addEventListener('hashchange',()=>{if(location.hash==='#qr')openOv()});
 window.ISTAT=Object.assign(window.ISTAT||{},{getSes,newSession,gameUrl,openOv});
 }
 </script>
@@ -1459,22 +1458,29 @@ $('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
 // suivi en direct (relais MQTT, relais.js)
 const players=new Map();let es=null,SES='';
 const EQ=window.EQUIPES_FORMATION;let QRF='',qrK='';
-/* jeu d’équipe (23/12) : une ligne par couleur, 1 point par ticket interprété */
-function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of players.values())if(o[p.e]){o[p.e].n++;o[p.e].s+=p.s.size}return o}
+/* jeu d’équipe : une ligne par couleur. Barème (Sylvain, 23/12) : 1 point du premier coup, 0,5 après une erreur, 0 à la deuxième.
+   À égalité, l’équipe qui a fermé ses 5 tickets la première gagne. p.s : ticket → {e : erreurs, ok} */
+const ferme=x=>!!x&&(x.ok||x.e>1),ptsT=x=>x&&x.ok?Math.max(0,1-x.e/2):0,fr1=n=>String(n).replace('.',',');
+const KF=()=>'istat-fin-'+SES;   /* heure de fin de chaque équipe, vue par ce PC, gardée au rechargement */
+const fins=()=>{try{return JSON.parse(localStorage.getItem(KF())||'{}')||{}}catch(e){return {}}};
+function noteFin(e,ts){const f=fins();if(!f[e]){f[e]=ts;try{localStorage.setItem(KF(),JSON.stringify(f))}catch(x){}}}
+function gagne(PE){if(!PE.R.n||!PE.B.n)return null;const f=fins();if(PE.R.s!==PE.B.s)return {e:PE.R.s>PE.B.s?'R':'B',v:0,fini:f.R&&f.B};const a=f.R||Infinity,b=f.B||Infinity;return a===b?null:{e:a<b?'R':'B',v:1,fini:f.R&&f.B}}
+function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of players.values())if(o[p.e]){o[p.e].n++;for(const x of p.s.values())o[p.e].s+=ptsT(x)}return o}
 let QRV=null;
-/* QR caché une fois le jeu lancé (premier ticket trouvé) ; bouton QR à côté du plein écran */
-function qrVisible(){return QRV!==null?QRV:![...players.values()].some(p=>p.s.size)}
+/* 23/12 : jeu sur les tablettes d’équipe seulement (tablettes.js), plus de QR code pour les téléphones */
+function qrVisible(){return false}
 function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qrH');return}document.body.classList.remove('qrH');const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);
  const k=QRF||(nT===0?'G':nT===1?'M':'P');document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qr'+k);
  $('qag').textContent=k==='P'?'toucher pour agrandir':'toucher pour réduire';const u=ISTAT.gameUrl(),sz=k==='P'?220:520;if(qrK!==sz+u){qrK=sz+u;$('qr').innerHTML=makeQR(u,sz)}}
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';qrEtat();const PE=parEquipe();
- if(EQ&&(PE.R.n||PE.B.n))EQ.score('istat',{lib:'Analyseur sanguin (gaz du sang)',R:PE.R.s,B:PE.B.s,max:5*Math.max(PE.R.n,PE.B.n),det:'1 point par ticket interprété'});
- if(PE.R.n||PE.B.n){const d=document.createElement('div');d.className='eqs';d.innerHTML=['R','B'].map(e=>`<span style="--c:${e==='R'?'#d2302a':'#2b7bbb'}">${e==='R'?'Rouge':'Bleue'} · ${PE[e].n?esc(((players.get('eq-'+e)||{}).ns||[]).join(', '))||'prête':'en attente'}<b>${PE[e].s} ✓</b></span>`).join('');box.appendChild(d)}
- if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des équipes… Le jeu s’ouvre tout seul sur les deux tablettes ; sinon, un téléphone par équipe scanne le QR code.';box.appendChild(d);return}
+function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';qrEtat();const PE=parEquipe(),G=gagne(PE);
+ if(EQ&&(PE.R.n||PE.B.n))EQ.score('istat',{lib:'Analyseur sanguin (gaz du sang)',R:PE.R.s,B:PE.B.s,max:5,det:'1 point du premier coup, 0,5 après une erreur'+(G&&G.v?', égalité : équipe '+(G.e==='R'?'rouge':'bleue')+' plus rapide':'')});
+ if(PE.R.n||PE.B.n){const d=document.createElement('div');d.className='eqs';d.innerHTML=['R','B'].map(e=>`<span style="--c:${e==='R'?'#d2302a':'#2b7bbb'}">${e==='R'?'Rouge':'Bleue'} · ${PE[e].n?esc(((players.get('eq-'+e)||{}).ns||[]).join(', '))||'prête':'en attente'}<b>${fr1(PE[e].s)} pt${PE[e].s>=2?'s':''}</b></span>`).join('');box.appendChild(d);
+  if(G&&G.fini){const w=document.createElement('p');w.id='lvG';w.style.cssText='margin:0 0 10px;text-align:center;font:800 clamp(20px,3vh,32px) Archivo,sans-serif';w.textContent='🏆 L’équipe '+(G.e==='R'?'rouge':'bleue')+' gagne'+(G.v?' : même score, mais plus rapide !':' !');box.appendChild(w)}}
+ if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des tablettes… Le jeu s’y ouvre tout seul.';box.appendChild(d);return}
  const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Équipe',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
- const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow(),c0=r.insertCell(),dot=document.createElement('span');dot.className='pe';dot.style.setProperty('--c',p.e==='R'?'#d2302a':p.e==='B'?'#2b7bbb':'#9fb1be');c0.append(dot,p.n);for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
- const f=tb.createTFoot().insertRow();f.insertCell().textContent='Ont trouvé';for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
+ const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow(),c0=r.insertCell(),dot=document.createElement('span');dot.className='pe';dot.style.setProperty('--c',p.e==='R'?'#d2302a':p.e==='B'?'#2b7bbb':'#9fb1be');c0.append(dot,p.n);for(const t of T){const c=r.insertCell();const x=p.s.get(t);if(ferme(x)){c.textContent=x.ok?fr1(ptsT(x)):'0';c.className=(x.ok?'y':'')+(p.fresh===t?' lv-new':'')}else if(x&&x.e)c.textContent='1 erreur'}}
+ const f=tb.createTFoot().insertRow();f.insertCell().textContent='Ont trouvé';for(const t of T){let n=0;for(const p of players.values())if((p.s.get(t)||{}).ok)n++;f.insertCell().textContent=n}
  box.appendChild(tb)}
 function setQR(){const u=ISTAT.gameUrl();qrK='';qrEtat();$('qc').textContent='Session '+SES;$('qu').textContent=u.split('#')[0]}
 function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
@@ -1484,24 +1490,21 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
  es.onerror=()=>{$('lvS').textContent='reconnexion…';$('lvS').className='st'};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}
   if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;if(m.eq!=='R'&&m.eq!=='B')return;const id='eq-'+m.eq,n=m.eq==='R'?'Équipe rouge':'Équipe bleue',ns=(Array.isArray(m.ns)?m.ns:[]).map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);
-  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;p.e=m.eq;if(ns.length){p.ns=ns;if(EQ)EQ.setEquipe(m.eq,ns)}if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
+  const p=players.get(id)||{n,s:new Map()};p.n=n;p.fresh=null;p.e=m.eq;if(ns.length){p.ns=ns;if(EQ)EQ.remplaceEquipe(m.eq,ns)}if(['A','B','C','D','E'].includes(m.t)){const x=p.s.get(m.t)||{e:0,ok:0},av=ferme(x);if(!av){x.e=Math.max(x.e,Math.min(2,+m.e||0));x.ok=m.ok&&x.e<2?1:0;p.s.set(m.t,x);if(ferme(x))p.fresh=m.t}if([...p.s.values()].filter(ferme).length===5)noteFin(m.eq,d.time||Date.now()/1000)}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
 /* bouton « Terminer le jeu » (terminer.js) : scores des équipes enregistrés, nouvelle session la prochaine fois */
 window.TERMINER_AVANT=()=>{drawLive();try{localStorage.removeItem('istat-ses')}catch(e){}};
 $('lvN').onclick=()=>{QRV=null;ISTAT.newSession()};
-if(EQ)EQ.boutonQR(()=>{QRV=!qrVisible();qrEtat()});
 document.querySelector('.qrc').addEventListener('click',e=>{if(e.target.closest('button'))return;QRF=document.body.classList.contains('qrP')?'G':'P';qrEtat()});
 /* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a interprété quel ticket, sans classement */
 $('lvP').onclick=()=>{if(!players.size){$('lvS').textContent='Aucune équipe à envoyer.';return}
  const items=TK.map((t,i)=>({k:'ABCDE'[i],l:'Ticket '+'ABCDE'[i],t:(t.a.match(/<b>(.*?)<\/b>/)||[,''])[1].replace(/\.$/,'')}));
- const pp=[...players.values()].flatMap(p=>(p.ns&&p.ns.length?p.ns:[p.n]).map(n=>({p,n}))).map(({p,n})=>({n,ok:[...p.s],tr:[]}));
+ const pp=[...players.values()].flatMap(p=>(p.ns&&p.ns.length?p.ns:[p.n]).map(n=>({p,n}))).map(({p,n})=>({n,ok:[...p.s].filter(([,x])=>x.ok).map(([k])=>k),tr:[...p.s].filter(([,x])=>!x.ok).map(([k])=>k)}));
  relaisIm60({type:'GAME_RES',game:'istat',title:'Analyseur sanguin (gaz du sang)',items,people:pp},'GAME_ACK',(t,e)=>{const v=$('lvS');v.textContent=t;v.className='st'+(e==='ok'?' ok':'')})};$('qg').onclick=()=>ISTAT.openOv();
 /* tablettes d'équipe (tablettes.js) */
 window.TAB_JEU={j:'istat',url:()=>ISTAT.gameUrl()};
 addEventListener('storage',e=>{if(e.key==='istat-ses')connect();if(e.key==='atir-equipe')setQR()});
 connect();
-// arrivée depuis le bouton « QR code du jeu » d'une autre page : QR en grand directement
-if(location.hash==='#qr')ISTAT.openOv();
 }
 </script>
 <style>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* jeu d’équipe : sur les tablettes d’équipe seulement (ouvert par tablette.html, &tab=1) */if(!new URLSearchParams(location.search).get("tab"))location.replace("../urgence-dialyse/tablette.html")</script>
 <title>Jeu gaz du sang (EDAN i15)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -48,7 +49,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .cmp div{background:var(--bg);border-radius:10px;padding:6px}.cmp b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .cmp span{font-size:12px;color:var(--mut)}.cmp .m b{color:var(--ok)}
 .dx{display:grid;gap:8px;margin-top:10px}
-.dx button{text-align:left}.dx button.good{background:var(--ok);color:#fff;border-color:var(--ok)}.dx button.bad{background:var(--acidbg);border-color:var(--acid)}
+.dx button{text-align:left}.dx button.good{background:var(--ok);color:#fff;border-color:var(--ok)}.chips button.nul{border-color:var(--acid);color:var(--acid)}.dx button:disabled{cursor:default}.dx button.bad{text-decoration:line-through;background:var(--acidbg);border-color:var(--acid)}
 .fb{margin-top:10px;font-size:16px}.fb b{display:block}
 .score{margin-top:16px;font-weight:700;text-align:center}
 .hint{font-size:13px;color:var(--mut)}
@@ -101,6 +102,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 <details open>
  <summary>Votre diagnostic</summary>
  <div class="dx" id="dx"></div>
+ <p class="hint" style="margin:8px 0 0">Du premier coup : 1 point. Après une erreur : 0,5. Deux erreurs : 0. À égalité, l’équipe la plus rapide gagne.</p>
  <div class="fb" id="fb" aria-live="polite"></div>
  <p class="st" id="fbS"></p>
 </details>
@@ -135,11 +137,14 @@ const TK=[
 ];
 /* tickets trouvés gardés par partie : une tablette ne reprend pas ceux d'une formation précédente */
 const KJ='istat-jeu2-'+((new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12)||'local');
-let cur=0;let solved=new Set();
-try{solved=new Set(JSON.parse(localStorage.getItem(KJ)||'[]'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KJ,JSON.stringify([...solved]))}catch(e){}};
-function chips(){$('chips').innerHTML=TK.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${solved.has(t.k)?'ok':''}">${t.k}</button>`).join('');
- $('score').textContent=solved.size+' / '+TK.length+' trouvés'+(solved.size===TK.length?' : bravo !':'')}
+let cur=0;
+/* barème (Sylvain, 23/12) : bonne réponse du premier coup 1 point, après une erreur 0,5, deux erreurs 0 (ticket fermé, réponse montrée).
+   T[ticket] = {x : réponses fausses, ok : trouvé} ; fermé = trouvé ou deux erreurs */
+let T={};const et=k=>T[k]||{x:[],ok:0},ferme=k=>et(k).ok||et(k).x.length>1,ptsDe=k=>et(k).ok?1-et(k).x.length/2:0,fr1=n=>String(n).replace('.',',');
+try{T=JSON.parse(localStorage.getItem(KJ)||'{}')||{};if(Array.isArray(T))T={}}catch(e){}
+const save=()=>{try{localStorage.setItem(KJ,JSON.stringify(T))}catch(e){}};
+function chips(){$('chips').innerHTML=TK.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${et(t.k).ok?'ok':ferme(t.k)?'nul':''}">${t.k}</button>`).join('');
+ const n=TK.filter(t=>ferme(t.k)).length,p=TK.reduce((a,t)=>a+ptsDe(t.k),0);$('score').textContent=fr1(p)+' point'+(p>=2?'s':'')+' · '+n+' ticket'+(n>1?'s':'')+' sur '+TK.length+(n===TK.length?' : terminé !':'')}
 function rowsOf(t){const p=ph(t.b,t.c);
  return [['pH',nf(p,2),p<7.35?'hi':p>7.45?'lo':''],['PCO₂',t.c+' mmHg',t.c>45?'hi':t.c<35?'lo':''],['PO₂',t.o2+' mmHg',t.o2<80?'hi':''],['HCO₃',t.b+' mmol/L',t.b<22?'hi':t.b>26?'lo':''],['SatO₂',t.sat+' %',t.sat<95?'hi':''],['K⁺',nf(t.k2,1),t.k2>5?'hi':t.k2<3.5?'lo':''],['Lactates',nf(t.l,1),t.l>=2?'hi':'']]}
 function ticket(){const t=TK[cur];
@@ -173,16 +178,17 @@ function bal(){const v=vals(),c=v.c,b=v.b;$('lgi').textContent=LG[TK[cur].lung].
  $('cmp').innerHTML=box(ok[0],'pH',nf(tp,2),nf(p,2))+box(ok[1],'PCO₂',t.c,c)+box(ok[2],'PO₂',t.o2,v.po)+box(ok[3],'SatO₂',t.sat+' %',v.sat+' %')+box(ok[4],'HCO₃',t.b,nf(b,1))+box(ok[5],'K⁺',nf(t.k2,1),nf(v.k,1));
  $('lvF').innerHTML=box(ok[1],'PCO₂',t.c,c+' mmHg')+box(ok[2],'PO₂',t.o2,v.po+' mmHg')+box(ok[3],'SatO₂',t.sat+' %',v.sat+' %');
  $('itp').textContent=(ok.every(Boolean)?'✓ Vous y êtes. ':'')+classify(c,b)}
-function dx(){$('dx').innerHTML=DX.map(d=>`<button data-d="${d.id}"></button>`).join('');$('dx').querySelectorAll('button').forEach((b,i)=>b.textContent=DX[i].t);$('fb').textContent=''}
+function dx(){const t=TK[cur],s=et(t.k),fin=ferme(t.k);$('dx').innerHTML=DX.map(d=>`<button data-d="${d.id}"${fin||s.x.includes(d.id)?' disabled':''} class="${s.x.includes(d.id)?'bad':fin&&d.id===t.dx?'good':''}"></button>`).join('');$('dx').querySelectorAll('button').forEach((b,i)=>b.textContent=DX[i].t);
+ const fb=$('fb');if(!s.ok&&!s.x.length){fb.textContent='';return}fb.innerHTML='<b></b><span></span>';
+ fb.querySelector('b').textContent=s.ok?'Bravo ! '+(s.x.length?'+ 0,5 point.':'+ 1 point.'):fin?'Deux erreurs : 0 point. La réponse :':'Pas tout à fait. Encore un essai, pour 0,5 point. Indice :';fb.querySelector('span').textContent=fin?t.why:t.hint}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;chips();ticket()});
 $('sF').oninput=bal;$('sB').oninput=bal;$('sK').oninput=bal;
-$('dx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=TK[cur],ok=b.dataset.d===t.dx;
- b.classList.add(ok?'good':'bad');const fb=$('fb');fb.innerHTML='<b></b><span></span>';
- fb.querySelector('b').textContent=ok?'Bravo !':'Pas tout à fait. Indice :';fb.querySelector('span').textContent=ok?t.why:t.hint;
- if(ok){solved.add(t.k);save();chips();send(t.k)}});
+$('dx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const t=TK[cur],s=T[t.k]=et(t.k);if(ferme(t.k))return;
+ if(b.dataset.d===t.dx)s.ok=1;else if(!s.x.includes(b.dataset.d))s.x.push(b.dataset.d);
+ save();chips();dx();send(t.k)});
 $('rz').onclick=()=>{const b=$('rz');
  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirmer : tout effacer';$('rzc').textContent='Touchez encore pour confirmer.';setTimeout(()=>{delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';$('rzc').textContent=''},4000);return}
- delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';solved.clear();save();cur=0;chips();ticket();$('aide').open=false;$('rzc').textContent='Jeu remis à zéro.';scrollTo({top:0,behavior:'smooth'})};
+ delete b.dataset.armed;b.textContent='↺ Remettre le jeu à zéro';T={};save();cur=0;chips();ticket();$('aide').open=false;$('rzc').textContent='Jeu remis à zéro.';scrollTo({top:0,behavior:'smooth'})};
 // ---------- suivi en direct (relais MQTT, relais.js)
 const SES=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12);
 const TOPIC=SES?'istat-dialyse-'+SES.toLowerCase():null;
@@ -193,12 +199,13 @@ const saveMe=()=>{try{localStorage.setItem('istat-me',JSON.stringify(me))}catch(
 const st=(t,c)=>{$('st').textContent=t;$('st').className='st '+(c||'');const f=$('fbS');if(f){f.textContent=t;f.className='st '+(c||'')}};
 /* jeu d'équipe (23/12) : un appareil par équipe ; couleur puis prénoms (equipes.js), rien à toucher sur une tablette d'équipe déjà connue */
 const Q=new URLSearchParams(location.search),TAB=!!Q.get('tab'),E0=/^[RB]$/.test(Q.get('e')||'')?Q.get('e'):'',EQF=window.EQUIPES_FORMATION;
-function rejoint(changer){EQF.rejoindre({tab:TAB,changer,e:me.e||E0,noms:me.ns||[],fin:(e,noms)=>{me.e=e;me.ns=noms;me.n=EQF.COUL[e].n;me.s=SES;saveMe();whoView();send(null);[...solved].forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))}})}
+function rejoint(changer){EQF.rejoindre({tab:TAB,changer,e:me.e||E0,noms:me.ns||[],fin:(e,noms)=>{me.e=e;me.ns=noms;me.n=EQF.COUL[e].n;me.s=SES;saveMe();whoView();send(null);Object.keys(T).forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))}})}
 function whoView(){$('who').hidden=false;$('wf').hidden=true;$('wd').hidden=false;$('wd').innerHTML='<b></b> <button class="lk" type="button" id="wc">changer</button>';$('wd').querySelector('b').textContent=(me.ns||[]).join(', ');$('wd').prepend(EQF.pastille(me.e),' ');$('wc').onclick=()=>rejoint(true)}
 function send(t){if(!TOPIC||!me.n)return;
- RELAIS.envoie(TOPIC,{id:me.id,n:me.n,eq:me.e||'',ns:me.ns||[],t:t||null},'t'+(t||''))
-  .then(r=>{if(!r.ok)throw 0;st(t?'Ticket '+t+' envoyé au formateur ✓':'Connecté à l\'écran du formateur ✓','ok')})
+ RELAIS.envoie(TOPIC,{id:me.id,n:me.n,eq:me.e||'',ns:me.ns||[],t:t||null,e:t?et(t).x.length:0,ok:t?et(t).ok:0},'t'+(t||''))
+  .then(r=>{if(!r.ok)throw 0;st(t?'Ticket '+t+' : réponse envoyée ✓':'Connecté à l\'écran du formateur ✓','ok')})
   .catch(()=>st(t?'Envoi impossible : montrez votre écran au formateur.':'Pas de connexion avec l\'écran du formateur : jouez quand même, et montrez votre écran.','bad'))}
+if(TOPIC)document.querySelector('.rz').hidden=true;
 if(TOPIC){if(me.n&&me.e&&(!TAB||me.e===E0)){whoView();send(null)}else rejoint()}
 chips();ticket();
 }
