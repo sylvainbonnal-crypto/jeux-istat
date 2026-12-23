@@ -432,7 +432,7 @@ const CELLS=[[136,172,1],[182,168,.95],[228,173,1.05],[274,170,.95],
 const TXZ=[125,188,285,243]; // zone des données intracellulaires : pas de point d'eau dessous
 // places de l'eau en excès : entre les cellules, jamais sous une cellule ni sous un texte
 const EC={x:322,y:92,w:140,h:80};
-const ecgTxt=k=>k>=7.5?['QRS très large · risque d\'arrêt','var(--blood)']:k>=6.5?['QRS élargi · P effacée','var(--blood)']:k>=5.5?['T amples et pointues','var(--warn)']:k<3.5?['T aplatie · onde U','var(--warn)']:['tracé normal','#5fd39a'];
+const ecgTxt=k=>k>=7.5?['QRS très large · danger','var(--blood)']:k>=6.5?['QRS élargi · P effacée','var(--blood)']:k>=5.5?['T amples et pointues','var(--warn)']:k<3.5?['T aplatie · onde U','var(--warn)']:['tracé normal','#5fd39a'];
 const WI=[];for(let g=0;g<20000&&WI.length<90;g++){const x=X0+7+rnd()*(X1-X0-14),y=155+rnd()*120;
  if(CELLS.some(c=>Math.hypot(x-c[0],y-c[1])<c[2]*15+4)||y<155||y>275||(x>TXZ[0]&&x<TXZ[2]&&y>TXZ[1]&&y<TXZ[3])||WI.some(p=>Math.hypot(x-p[0],y-p[1])<6.2))continue;WI.push([x,y])}
 // animation (temps réel, indépendante de la vitesse de simulation)
