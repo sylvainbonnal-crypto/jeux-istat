@@ -129,7 +129,7 @@ body.qrH .qrc{display:none!important}body.qrH .top{grid-template-columns:minmax(
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px"><nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">Accueil</a><a href="volemie.html">Volémie / UF</a><a href="volemie-biais.html">Volémie biais</a><a href="equilibre.html">Équilibre acido-basique</a><a href="istat.html" aria-current="page">Gaz du sang (EDAN i15)</a><a class="qr" href="istat.html#qr">QR code du jeu</a></div></nav><h1 style="margin:0">Gaz du sang : le jeu et les tickets</h1><button class="bgq" type="button" aria-label="La cartouche BG10 : ce qu'elle mesure"><svg viewBox="0 0 34 28" aria-hidden="true"><rect x="1" y="2" width="32" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="6" width="17" height="13" rx="2" fill="currentColor" opacity=".35"/><circle class="lt1" cx="27" cy="9" r="2.5"/><rect x="24" y="15" width="6" height="6" rx="1" fill="currentColor"/></svg>Cartouche BG10</button></div>
 <div class="top">
  <section class="card" aria-labelledby="hL">
-  <div class="lh"><h2 id="hL">Réponses des participants</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button><button id="lvP" type="button" title="Ajoute qui a interprété quel ticket au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
+  <div class="lh"><h2 id="hL">Réponses des équipes</h2><span class="st" id="lvS"></span><button id="lvN">Nouvelle session</button><button id="lvP" type="button" title="Ajoute qui a interprété quel ticket au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
   <div id="lvT"></div>
  </section>
  <section class="card qrc" aria-labelledby="hQ">
@@ -1459,21 +1459,22 @@ $('tickets').innerHTML=TK.map((t,i)=>{const p=ph(t.b,t.c);
 // suivi en direct (relais MQTT, relais.js)
 const players=new Map();let es=null,SES='';
 const EQ=window.EQUIPES_FORMATION;let QRF='',qrK='';
-/* équipes : 1 point par ticket interprété par un membre de l’équipe */
+/* jeu d’équipe (23/12) : une ligne par couleur, 1 point par ticket interprété */
 function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of players.values())if(o[p.e]){o[p.e].n++;o[p.e].s+=p.s.size}return o}
 let QRV=null;
 /* QR caché une fois le jeu lancé (premier ticket trouvé) ; bouton QR à côté du plein écran */
 function qrVisible(){return QRV!==null?QRV:![...players.values()].some(p=>p.s.size)}
-function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qrH');return}document.body.classList.remove('qrH');const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem('atir-equipe')||'null'),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
- const k=QRF||(nT===0?'G':nT===1||(att&&players.size<att)?'M':'P');document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qr'+k);
+function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qrH');return}document.body.classList.remove('qrH');const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);
+ const k=QRF||(nT===0?'G':nT===1?'M':'P');document.body.classList.remove('qrG','qrM','qrP');document.body.classList.add('qr'+k);
  $('qag').textContent=k==='P'?'toucher pour agrandir':'toucher pour réduire';const u=ISTAT.gameUrl(),sz=k==='P'?220:520;if(qrK!==sz+u){qrK=sz+u;$('qr').innerHTML=makeQR(u,sz)}}
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function drawLive(){const T=['A','B','C','D','E'];const box=$('lvT');box.innerHTML='';qrEtat();const PE=parEquipe();
- if(EQ&&(PE.R.n||PE.B.n))EQ.score('istat',{lib:'Analyseur sanguin (gaz du sang)',R:PE.R.s,B:PE.B.s,max:5*Math.max(PE.R.n,PE.B.n),det:'1 point par ticket interprété par un membre'});
- if(PE.R.n||PE.B.n){const d=document.createElement('div');d.className='eqs';d.innerHTML=['R','B'].map(e=>`<span style="--c:${e==='R'?'#d2302a':'#2b7bbb'}">${e==='R'?'Rouge':'Bleue'} · ${PE[e].n} joueur${PE[e].n>1?'s':''}<b>${PE[e].s} ✓</b></span>`).join('');box.appendChild(d)}
- if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des participants… Ils scannent le QR code et choisissent leur prénom.';box.appendChild(d);return}
- const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Participant',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
+ if(EQ&&(PE.R.n||PE.B.n))EQ.score('istat',{lib:'Analyseur sanguin (gaz du sang)',R:PE.R.s,B:PE.B.s,max:5*Math.max(PE.R.n,PE.B.n),det:'1 point par ticket interprété'});
+ if(PE.R.n||PE.B.n){const d=document.createElement('div');d.className='eqs';d.innerHTML=['R','B'].map(e=>`<span style="--c:${e==='R'?'#d2302a':'#2b7bbb'}">${e==='R'?'Rouge':'Bleue'} · ${PE[e].n?esc(((players.get('eq-'+e)||{}).ns||[]).join(', '))||'prête':'en attente'}<b>${PE[e].s} ✓</b></span>`).join('');box.appendChild(d)}
+ if(!players.size){const d=document.createElement('div');d.className='wait';d.textContent='En attente des équipes… Le jeu s’ouvre tout seul sur les deux tablettes ; sinon, un téléphone par équipe scanne le QR code.';box.appendChild(d);return}
+ const tb=document.createElement('table');tb.className='lt';const h=tb.createTHead().insertRow();['Équipe',...T].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th)});
  const body=tb.createTBody();for(const [id,p] of players){const r=body.insertRow(),c0=r.insertCell(),dot=document.createElement('span');dot.className='pe';dot.style.setProperty('--c',p.e==='R'?'#d2302a':p.e==='B'?'#2b7bbb':'#9fb1be');c0.append(dot,p.n);for(const t of T){const c=r.insertCell();if(p.s.has(t)){c.textContent='✓';c.className='y'+(p.fresh===t?' lv-new':'')}}}
- const f=tb.createTFoot().insertRow();f.insertCell().textContent=players.size+' participant'+(players.size>1?'s':'');for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
+ const f=tb.createTFoot().insertRow();f.insertCell().textContent='Ont trouvé';for(const t of T){let n=0;for(const p of players.values())if(p.s.has(t))n++;f.insertCell().textContent=n}
  box.appendChild(tb)}
 function setQR(){const u=ISTAT.gameUrl();qrK='';qrEtat();$('qc').textContent='Session '+SES;$('qu').textContent=u.split('#')[0]}
 function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();drawLive();
@@ -1482,8 +1483,8 @@ function connect(){SES=ISTAT.getSes();setQR();if(es)es.close();players.clear();d
  es.onopen=()=>{$('lvS').textContent='● connecté';$('lvS').className='st ok'};
  es.onerror=()=>{$('lvS').textContent='reconnexion…';$('lvS').className='st'};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=='message')return;m=JSON.parse(d.message)}catch(x){return}
-  if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;const id=m.id.slice(0,16),n=m.n.slice(0,20);
-  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;if(m.eq==='R'||m.eq==='B'){p.e=m.eq;if(EQ)EQ.ajoute(m.eq,n)}if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
+  if(!m||typeof m.id!=='string'||typeof m.n!=='string')return;if(m.eq!=='R'&&m.eq!=='B')return;const id='eq-'+m.eq,n=m.eq==='R'?'Équipe rouge':'Équipe bleue',ns=(Array.isArray(m.ns)?m.ns:[]).map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);
+  const p=players.get(id)||{n,s:new Set()};p.n=n;p.fresh=null;p.e=m.eq;if(ns.length){p.ns=ns;if(EQ)EQ.setEquipe(m.eq,ns)}if(['A','B','C','D','E'].includes(m.t)&&!p.s.has(m.t)){p.s.add(m.t);p.fresh=m.t}players.set(id,p);drawLive()}}
 ISTAT.onChange=()=>connect();
 /* bouton « Terminer le jeu » (terminer.js) : scores des équipes enregistrés, nouvelle session la prochaine fois */
 window.TERMINER_AVANT=()=>{drawLive();try{localStorage.removeItem('istat-ses')}catch(e){}};
@@ -1491,10 +1492,12 @@ $('lvN').onclick=()=>{QRV=null;ISTAT.newSession()};
 if(EQ)EQ.boutonQR(()=>{QRV=!qrVisible();qrEtat()});
 document.querySelector('.qrc').addEventListener('click',e=>{if(e.target.closest('button'))return;QRF=document.body.classList.contains('qrP')?'G':'P';qrEtat()});
 /* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a interprété quel ticket, sans classement */
-$('lvP').onclick=()=>{if(!players.size){$('lvS').textContent='Aucun participant à envoyer.';return}
+$('lvP').onclick=()=>{if(!players.size){$('lvS').textContent='Aucune équipe à envoyer.';return}
  const items=TK.map((t,i)=>({k:'ABCDE'[i],l:'Ticket '+'ABCDE'[i],t:(t.a.match(/<b>(.*?)<\/b>/)||[,''])[1].replace(/\.$/,'')}));
- const pp=[...players.values()].map(p=>({n:p.n,ok:[...p.s],tr:[]}));
+ const pp=[...players.values()].flatMap(p=>(p.ns&&p.ns.length?p.ns:[p.n]).map(n=>({p,n}))).map(({p,n})=>({n,ok:[...p.s],tr:[]}));
  relaisIm60({type:'GAME_RES',game:'istat',title:'Analyseur sanguin (gaz du sang)',items,people:pp},'GAME_ACK',(t,e)=>{const v=$('lvS');v.textContent=t;v.className='st'+(e==='ok'?' ok':'')})};$('qg').onclick=()=>ISTAT.openOv();
+/* tablettes d'équipe (tablettes.js) */
+window.TAB_JEU={j:'istat',url:()=>ISTAT.gameUrl()};
 addEventListener('storage',e=>{if(e.key==='istat-ses')connect();if(e.key==='atir-equipe')setQR()});
 connect();
 // arrivée depuis le bouton « QR code du jeu » d'une autre page : QR en grand directement
@@ -1664,6 +1667,7 @@ l.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 </script>
 
 <script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/terminer.js?v=1" data-role="ecran" data-module="1"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/tablettes.js?v=1"></script>
 <script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/commun.js?v=3"></script>
 </body>
 </html>

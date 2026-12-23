@@ -59,7 +59,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .rz{display:flex;flex-direction:column;align-items:center;gap:4px;margin:10px 0 16px}.rz button[data-armed]{background:var(--acid);color:#fff;border-color:var(--acid)}
 .noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 8px;max-height:38vh;overflow:auto}.noms button{font-weight:700;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;cursor:pointer;font:inherit}
 </style>
-<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=5"></script>
+<script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/equipes.js?v=6"></script>
 <script src="https://sylvainbonnal-crypto.github.io/urgence-dialyse/relais.js?v=3"></script>
 <style>.bgt{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 8px}
 .bgt div{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bgt u{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563c9,#1f8a55);animation:bgT 8s linear infinite}
@@ -133,9 +133,11 @@ const TK=[
  {k:'E',n:'Mme L',ctx:'Angoissée au branchement, peur de la ponction. Fourmillements des mains et autour de la bouche, FR 25/min, PA 150/85. Poumons libres.',c:26,b:23,k2:3.9,l:1.0,o2:100,sat:99,lung:'sain',dx:'ang',
   why:'Elle respire trop vite et souffle son CO₂ : le pH monte. Alcalose respiratoire, mais oxygène normal et poumons sains : ce n\'est pas un OAP. Les fourmillements viennent de la baisse du calcium ionisé. Rassurer, faire ralentir la respiration.',hint:'Le CO₂ est bas comme dans le ticket A… mais regardez l\'oxygène.'}
 ];
+/* tickets trouvés gardés par partie : une tablette ne reprend pas ceux d'une formation précédente */
+const KJ='istat-jeu2-'+((new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,12)||'local');
 let cur=0;let solved=new Set();
-try{solved=new Set(JSON.parse(localStorage.getItem('istat-jeu2')||'[]'))}catch(e){}
-const save=()=>{try{localStorage.setItem('istat-jeu2',JSON.stringify([...solved]))}catch(e){}};
+try{solved=new Set(JSON.parse(localStorage.getItem(KJ)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KJ,JSON.stringify([...solved]))}catch(e){}};
 function chips(){$('chips').innerHTML=TK.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===cur}" class="${solved.has(t.k)?'ok':''}">${t.k}</button>`).join('');
  $('score').textContent=solved.size+' / '+TK.length+' trouvés'+(solved.size===TK.length?' : bravo !':'')}
 function rowsOf(t){const p=ph(t.b,t.c);
@@ -186,23 +188,18 @@ const SES=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0
 const TOPIC=SES?'istat-dialyse-'+SES.toLowerCase():null;
 let me={id:Math.random().toString(36).slice(2,10),n:''};
 try{const m=JSON.parse(localStorage.getItem('istat-me')||'null');if(m&&m.id)me=m}catch(e){}
+if(me.s!==SES){me.n='';me.e='';me.ns=[]}
 const saveMe=()=>{try{localStorage.setItem('istat-me',JSON.stringify(me))}catch(e){}};
 const st=(t,c)=>{$('st').textContent=t;$('st').className='st '+(c||'');const f=$('fbS');if(f){f.textContent=t;f.className='st '+(c||'')}};
-function whoView(){if(!TOPIC)return;$('who').hidden=false;const has=!!me.n;$('wf').hidden=has;$('wd').hidden=!has;
- if(has){$('wd').innerHTML='Joueur : <b></b> <button class="lk" type="button" id="wc">changer</button>';$('wd').querySelector('b').textContent=me.n;$('wc').onclick=()=>{me.n='';me.e='';saveMe();whoView()};
-  const EQF=window.EQUIPES_FORMATION;if(EQF&&me.e)$('wd').appendChild(EQF.pastille(me.e,()=>EQF.choisirTel('istat-'+SES,me.n,x=>{me.e=x;saveMe();whoView();send(null)},true)))}
- else st('Entrez votre prénom pour que vos réponses s\'affichent sur l\'écran du formateur.')}
+/* jeu d'équipe (23/12) : un appareil par équipe ; couleur puis prénoms (equipes.js), rien à toucher sur une tablette d'équipe déjà connue */
+const Q=new URLSearchParams(location.search),TAB=!!Q.get('tab'),E0=/^[RB]$/.test(Q.get('e')||'')?Q.get('e'):'',EQF=window.EQUIPES_FORMATION;
+function rejoint(changer){EQF.rejoindre({tab:TAB,changer,e:me.e||E0,noms:me.ns||[],fin:(e,noms)=>{me.e=e;me.ns=noms;me.n=EQF.COUL[e].n;me.s=SES;saveMe();whoView();send(null);[...solved].forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))}})}
+function whoView(){$('who').hidden=false;$('wf').hidden=true;$('wd').hidden=false;$('wd').innerHTML='<b></b> <button class="lk" type="button" id="wc">changer</button>';$('wd').querySelector('b').textContent=(me.ns||[]).join(', ');$('wd').prepend(EQF.pastille(me.e),' ');$('wc').onclick=()=>rejoint(true)}
 function send(t){if(!TOPIC||!me.n)return;
- RELAIS.envoie(TOPIC,{id:me.id,n:me.n,eq:me.e||'',t:t||null},'t'+(t||''))
+ RELAIS.envoie(TOPIC,{id:me.id,n:me.n,eq:me.e||'',ns:me.ns||[],t:t||null},'t'+(t||''))
   .then(r=>{if(!r.ok)throw 0;st(t?'Ticket '+t+' envoyé au formateur ✓':'Connecté à l\'écran du formateur ✓','ok')})
   .catch(()=>st(t?'Envoi impossible : montrez votre écran au formateur.':'Pas de connexion avec l\'écran du formateur : jouez quand même, et montrez votre écran.','bad'))}
-$('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wn').value.trim().slice(0,20);if(!v)return;me.n=v;me.s=SES;saveMe();
- /* équipe rouge ou bleue : retrouvée toute seule si elle est connue, sinon on la demande */
- const go=()=>{whoView();send(null);[...solved].forEach((k,i)=>setTimeout(()=>send(k),300*(i+1)))};const EQF=window.EQUIPES_FORMATION;if(EQF&&TOPIC)EQF.choisirTel('istat-'+SES,v,x=>{me.e=x;saveMe();go()});else go()});
-/* liste de l'espace formateur, reçue dans le QR code : on touche son prénom */
-const NOMS=(()=>{const m=location.hash.match(/^#p=([^&]*)/);if(!m)return [];try{return m[1].split(",").map(x=>decodeURIComponent(x).trim().slice(0,20)).filter(Boolean).slice(0,40)}catch(e){return []}})();
-if(NOMS.length){const f=$('wf'),l=f.querySelector("label"),d=document.createElement("div");d.className="noms";NOMS.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{$('wn').value=n;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))};d.appendChild(b)});const t=document.createElement("b");t.textContent="Touchez votre prénom";l.textContent="Pas dans la liste ? Entrez votre prénom";f.prepend(t,d);if(me.n&&!NOMS.includes(me.n)&&me.s!==SES)me.n=""}
-whoView();if(TOPIC&&me.n)send(null);
+if(TOPIC){if(me.n&&me.e&&(!TAB||me.e===E0)){whoView();send(null)}else rejoint()}
 chips();ticket();
 }
 </script>
