@@ -550,9 +550,9 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
  const L=48,R=main?40:12,T=12,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
  let g='',late='';
- if(main){const UM=1500,UY=v=>(H-B)-Math.max(0,Math.min(1,v/UM))*(H-T-B)*0.5,c='var(--uf)';
+ if(main){const UM=1500,UY=v=>sy(ymin+Math.max(0,Math.min(1,v/UM))*(100-ymin)),c='var(--uf)';
   if(hist.length>1){const p=hist.map(h=>sx(h.t).toFixed(1)+','+UY(h.q||0).toFixed(1)).join(' ');
-   g+=`<polygon points="${sx(hist[0].t).toFixed(1)},${H-B} ${p} ${sx(hist[hist.length-1].t).toFixed(1)},${H-B}" fill="${c}" opacity=".3"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`}
+   g+=`<polygon points="${sx(hist[0].t).toFixed(1)},${H-B} ${p} ${sx(hist[hist.length-1].t).toFixed(1)},${H-B}" fill="${c}" opacity=".22"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`}
   for(const v of [750,1500])late+=`<line x1="${L}" x2="${L+12}" y1="${UY(v)}" y2="${UY(v)}" stroke="${c}" stroke-width="2"/><text x="${L+15}" y="${UY(v)+4}" font-size="10.5" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="${c}">${v}</text>`;
   const l=hist[hist.length-1];if(l&&W>420)late+=`<text x="${W-R-4}" y="${H-B-7}" text-anchor="end" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" fill="${c}">UF ${Math.round(l.q||0)} mL/h</text>`}
  for(const v of ticks)g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}${unit}</text>`;
