@@ -16,7 +16,7 @@
 --bg:light-dark(#ffffff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);
 --line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);
 --blood:light-dark(#c62828,#ff6b6b);--bloodbg:light-dark(#fbe9e9,#3a1e22);--water:light-dark(#2f7fd1,#6fb2ff);--waterbg:light-dark(#dcecfb,#173149);
---dial:light-dark(#8cc4ef,#3f78a8);--uf:light-dark(#b87400,#ffc233);--ufbg:light-dark(#fdf0d2,#4a3a12);--na:light-dark(#00695f,#5fd3c4);--warn:light-dark(#c96a00,#ffb347);--ok:light-dark(#1f7a4d,#5fd39a)}
+--dial:light-dark(#8cc4ef,#3f78a8);--uf:light-dark(#b87400,#ffc233);--ufbg:light-dark(#fdf0d2,#4a3a12);--na:light-dark(#00695f,#5fd3c4);--k:light-dark(#7b3fb3,#c79bee);--warn:light-dark(#c96a00,#ffb347);--ok:light-dark(#1f7a4d,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -41,7 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 #schema{width:100%;height:auto;display:block;margin:auto}
 #schema .qg{cursor:pointer}#schema .qg:focus{outline:none}#schema .qg:focus-visible circle{stroke:var(--ink);stroke-width:4}
 .fig{position:relative;height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig.small{height:150px;margin-top:4px}
+.fig.small{height:132px;margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .st{background:var(--bg);border-radius:12px;padding:6px 10px}
@@ -66,10 +66,12 @@ button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .secret{border-left:4px solid var(--warn)}
-.bubble{position:absolute;z-index:4;left:12px;max-width:min(560px,calc(100% - 24px));top:12px;background:var(--bg);color:var(--ink);border:2px solid var(--water);border-radius:14px;padding:14px 48px 12px 16px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:15px;line-height:1.45}
+.bubble{position:absolute;z-index:4;left:12px;max-width:min(560px,calc(100% - 24px));top:12px;max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:2px solid var(--water);border-radius:14px;padding:14px 48px 12px 16px;box-shadow:0 10px 30px rgb(0 0 0/.25);font-size:15px;line-height:1.45}
 .bubble.right{left:auto;right:12px}
 .bubble[hidden]{display:none}
 .bubble p{margin:6px 0}.bubble ul{margin:6px 0;padding-left:18px}.bubble li{margin:4px 0}
+.bubble a{color:var(--water)}
+.bubble .src{font-size:13px;color:var(--mut);margin-top:8px}
 .bubble .big{font-size:20px;font-weight:700;color:var(--water);margin:4px 0}
 .bubble .bx{position:absolute;top:6px;right:6px;min-height:36px;padding:4px 10px}
 /* tout tient sur un écran de PC : phases + schéma + chiffres + courbes */
@@ -81,7 +83,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
  .card{padding:8px 10px}.card h2{margin:0;font-size:15px}
  #schema{max-height:calc(100vh - var(--navh,0px) - 290px)}
  .st{padding:3px 10px}.st b{font-size:20px}.msg{min-height:22px;font-size:15px;margin-top:4px}
- .fig{height:calc((100vh - var(--navh,0px) - 260px)*.58)}.fig.small{height:calc((100vh - var(--navh,0px) - 260px)*.3);margin-top:0}
+ .fig{height:calc((100vh - var(--navh,0px) - 260px)*.46)}.fig.small{height:calc((100vh - var(--navh,0px) - 260px)*.21);margin-top:0}
 }
 </style>
 <style>
@@ -110,7 +112,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}.ddp{position:static;width:auto;box-shadow:none;border:0;padding:0}}
 @media (max-height:1100px) and (min-width:1001px){
  #schema{max-height:calc(100vh - var(--navh,0px) - 452px)}.top .card .msg{min-height:0}
- .fig{height:calc((100vh - var(--navh,0px) - 330px)*.58)}.fig.small{height:calc((100vh - var(--navh,0px) - 330px)*.3)}
+ .fig{height:calc((100vh - var(--navh,0px) - 330px)*.46)}.fig.small{height:calc((100vh - var(--navh,0px) - 330px)*.21)}
  .band{padding-bottom:8px}
 }
 </style>
@@ -166,6 +168,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <h2>Écran du générateur</h2>
   <div class="fig"><svg id="gRbv"></svg></div>
   <div class="fig small"><svg id="gPa"></svg></div>
+  <div class="fig small"><svg id="gK"></svg></div>
  </div>
 </div>
 
@@ -180,6 +183,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <div class="seg" id="mode"><button data-v="man">UF fixe</button><button data-v="auto">Régulation auto (BVM / hémocontrôle)</button></div>
   <label>Sodium du dialysat</label>
   <div class="seg" id="nam"><button data-v="bas">Bas</button><button data-v="neu">Égal au patient</button><button data-v="haut">Élevé</button><button data-v="auto">Auto (selon le VSR)</button></div>
+  <label>Potassium du dialysat <output id="oKd"></output></label>
+  <input type="range" id="iKd" min="0" max="4" step="1">
   <label>Cible VSR de fin de séance <output id="oL"></output></label>
   <input type="range" id="iL" min="75" max="98" step="1">
   <p class="hint">En auto, la machine suit une courbe prévue du branchement jusqu'à la cible : UF forte au début, douce à la fin. Elle adapte l'UF horaire (0 à 1,5 L/h) selon le refilling.</p>
@@ -193,6 +198,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <label>Réserve du patient <output id="oC"></output></label>
   <input type="range" id="iC" min="0" max="14" step="1">
   <p class="hint">Baisse de volume sanguin tolérée sous son volume normal. Faible chez le sujet âgé, cardiaque, dysautonome.</p>
+  <label>Kaliémie au branchement <output id="oKe"></output></label>
+  <input type="range" id="iKe" min="3.5" max="7.5" step="0.1">
   <label>PA systolique au branchement <output id="oP"></output></label>
   <input type="range" id="iP" min="100" max="190" step="5">
   <label>Tachycardie de compensation</label>
@@ -249,13 +256,16 @@ const CASES={
  libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance. Les ? du schéma expliquent chaque secteur.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
-const P={speed:4,nam:'neu',...CASES.libre.p};
+const P={speed:4,nam:'neu',kd:2,ke0:5.5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
 const NA0=138,NAK=200,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
 const nadOf=()=>{
  if(P.nam==='haut')return NA0+5;if(P.nam==='bas')return NA0-5;if(P.nam!=='auto')return NA0;
  if(S.t<P.dur*0.6)return NA0+5*Math.max(0,Math.min(1,(100-vsr())/10)); // le VSR baisse : le sodium monte
  return NA0-Math.max(0,Math.min(5,3*(S.na-NA0)))}; // fin de séance : la machine rend la natrémie de départ
+// potassium : le dialyseur vide le plasma vite, les cellules ne le rechargent que lentement
+const KCL=0.13,VE=14,VI=35,KTR=0.20/60; // L/min de clairance, litres, litres, par minute
+const kReb=()=>(VE*S.ke+VI*S.ki)/(VE+VI); // kaliémie d'équilibre : le rebond attendu après la séance
 const sel=()=>(S.na-NA0)*EAU*0.0585; // grammes de sel gardés (+) ou perdus (−) par rapport à un dialysat égal au patient
 let S,hist,run=false,last=0,acc=0,sc=null,snaps=[],pas=false;
 const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
@@ -268,7 +278,7 @@ const refAt=t=>{const u=Math.min(1,Math.max(0,t/(P.reach||60)));return 100-(100-
 function reset(){
  const bv0=BV0();
  const pv0=BVN*(1-H0)+SH()*P.sur*1000;
- S={ufT:P.uf,t:0,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
+ S={ufT:P.uf,t:0,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,ke:P.ke0,ki:P.ke0,kRem:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
  hist=[];snaps=[];run=false;sc=null;wps.length=0;$('bPlay').textContent='▶ Lancer';
  S.nad=nadOf();
  syncToggles();setMsg('','');snap();render();
@@ -296,6 +306,8 @@ function step(dt){
  // osmose : les cellules cèdent un peu d'eau quand le secteur interstitiel se vide
  const qic=S.uf>0?0.6*Math.max(0,Math.min(1,(1000-S.is)/1000)):0;
  S.pv+=(qr-q)*dt;S.is+=(qic-qr)*dt;S.ic+=qic*dt;S.qic=qic*60;S.uf+=q*dt;S.t+=dt;S.quf=q*60;S.qref=qr*60;
+ if(S.t<P.dur){const jk=KCL*(S.ke-P.kd),jc=VI*KTR*(S.ki-S.ke);
+  S.ke+=(-jk+jc)/VE*dt;S.ki-=KTR*(S.ki-S.ke)*dt;S.kRem+=jk*dt}
  S.nad=nadOf();const dna=(S.nad-S.na)/NAK*dt,wna=ICV*dna/S.na;
  S.na+=dna;S.ic+=wna;S.is+=0.75*wna;S.pv+=0.25*wna; // l'eau des cellules se répartit : 3/4 interstitiel, 1/4 plasma
  // PA : la vasoconstriction compense la baisse de volume, puis lâche
@@ -313,7 +325,7 @@ function step(dt){
  if(S.pas<80&&S.syncVsr===null)S.syncVsr=vsr();
  if(S.t>=P.dur){S.done=true;S.quf=0;S.qref=0;S.qic=0;if(!sc){run=false;$('bPlay').textContent='▶ Nouvelle séance';}}
 }
-function snap(){hist.push({t:S.t,r:vsr(),p:S.pas,na:S.na,nad:S.nad,q:S.quf})}
+function snap(){hist.push({t:S.t,r:vsr(),p:S.pas,na:S.na,nad:S.nad,q:S.quf,ke:S.ke})}
 function saveSnap(isStep){snaps.push({t:S.t,S:{...S},h:hist.length,sc:sc?{...sc}:null,step:isStep})}
 function restore(sn){S={...sn.S};hist.length=sn.h;sc=sn.sc?{...sn.sc}:null;snaps=snaps.filter(x=>x.t<sn.t||x===sn);
  run=false;wps.length=0;syncToggles();
@@ -324,15 +336,18 @@ function fmtT(m){const h=Math.floor(m/60),mm=Math.floor(m%60);return h+' h '+Str
 function slope(){return S.uf>200?(vsr()-100)/(S.uf/1000):null}
 const pad=()=>Math.round(S.pas*0.55);
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+c}
+const kFin=()=>' K '+nf(S.ke,1)+', rebond attendu vers '+nf(kReb(),1)+'.';
 const naFin=()=>{const g=sel();return g>=2?' Sel gardé : '+Math.round(g)+' g, donc soif et environ '+nf(g/9)+' L de plus à la prochaine séance.':g<=-2?' Natrémie basse : l\'eau est entrée dans les cellules (crampes, céphalées).':P.nam==='auto'?' Sodium revenu au départ : presque pas de sel gardé.':''};
 function status(){
  const r=vsr();
- if(S.done){const got=S.uf/1000,ok=got>=S.ufT-0.05;return setMsg((ok?'Fin de séance : '+nf(got)+' L retirés, VSR '+nf(r,0)+' %.':'Fin : seulement '+nf(got)+' L retirés sur '+nf(S.ufT)+' L prescrits.')+naFin(),S.minPas<90?'warn':ok?'good':'warn')}
+ if(S.done){const got=S.uf/1000,ok=got>=S.ufT-0.05;return setMsg((ok?'Fin de séance : '+nf(got)+' L retirés, VSR '+nf(r,0)+' %.':'Fin : seulement '+nf(got)+' L retirés sur '+nf(S.ufT)+' L prescrits.')+naFin()+kFin(),S.minPas<90?'warn':ok?'good':'warn')}
  if(S.pas<80)return setMsg('URGENCE : syncope. PA '+Math.round(S.pas)+'/'+pad()+', FC '+Math.round(S.fc)+'. Arrêt UF, Trendelenburg, restitution, remplissage, appel médecin.','bad');
  if(S.pas<90)return setMsg('Malaise : PA '+Math.round(S.pas)+'/'+pad()+', VSR '+nf(r,0)+' %. Arrêt UF, Trendelenburg, bolus si besoin (diapo 10).','bad');
  if(S.pas<100)return setMsg('Signes d\'alerte : bâillements, crampes, nausées… PA '+Math.round(S.pas)+'/'+pad()+'.','warn');
  if((S.vaso||S.meal)&&r>tolVsr()+4)return setMsg('La PA baisse alors que la courbe est rassurante : ce n\'est pas un problème de volume.','warn');
  if(S.vc>0.95&&!S.stop&&S.t>0)return setMsg('Vasoconstriction au maximum : la moindre baisse de volume fera chuter la PA.','warn');
+ if(S.ke>=6)return setMsg('Hyperkaliémie : K '+nf(S.ke,1)+' mmol/L. Scope, ECG, surveillance : c\'est le cœur qui est en jeu. La dialyse est le traitement.','bad');
+ if(S.ke<3.2&&S.t>0.5)return setMsg('Hypokaliémie : K '+nf(S.ke,1)+' mmol/L. Dialysat trop pauvre en potassium : risque de trouble du rythme.','warn');
  if(P.nam!=='neu'&&!S.stop&&S.t>10){
   if(P.nam==='haut')return setMsg('Sodium élevé : l\'eau sort des cellules, le VSR baisse moins. Mais le patient garde du sel (+'+nf(sel())+' g).','warn');
   if(P.nam==='bas')return setMsg('Sodium bas : l\'eau entre dans les cellules, le VSR baisse plus vite. Risque d\'hypotension et de crampes.','warn');
@@ -438,6 +453,7 @@ function schema(){
  // les deux jauges ont la même échelle : ce qui quitte la gauche arrive à droite
  let gt='',ut='';for(let l=1;l<5;l++){const y=GY+GH-l/5*GH;gt+=`<path d="M30 ${y}H38" stroke="var(--ink)"/><text x="28" y="${y+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`;ut+=`<path d="M962 ${y}H970" stroke="var(--ink)"/><text x="973" y="${y+4}" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`}
  const oOn=S.qic>3;
+ const kHi=S.ke>=6,kCol=kHi?'var(--blood)':S.ke<3.5?'var(--warn)':'var(--k)',kA=S.ke<P.ke0-.05?' ↓':'';
  const dNa=S.nad-S.na,naOut=dNa>0.25,naIn=dNa<-0.25,naA=S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':'';
  // flèches : l'eau sort des cellules si le sodium monte, elle y entre s'il baisse
  let fx='';if(naOut||naIn)for(const c of CELLS){const rr=15*c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25));
@@ -457,12 +473,12 @@ function schema(){
  <g transform="translate(203,73)" fill="none" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round">${urg?'<path d="M-14 -6l6 5m0 -5l-6 5M8 -6l6 5m0 -5l-6 5"/>':mal?'<path d="M-15 -3h8M7 -3h8"/>':'<path d="M-11 -5v3M11 -5v3"/>'}<path d="${mal?'M-8 18Q0 11 8 18':S.pas<100?'M-7 15h14':'M-9 12Q0 20 9 12'}"/></g>
  <rect x="${X0}" y="142" width="${X1-X0}" height="176" rx="16" fill="var(--waterbg)" stroke="var(--water)" stroke-width="2"/>
  ${wi}${fx}${CELLS.map(c=>cell(c[0],c[1],(c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25))).toFixed(3))).join('')}
- <text x="121" y="159" font-size="13" font-weight="700" fill="var(--water)">Interstitiel ≈ 15 %</text>
- <text x="121" y="176" font-size="15" font-weight="700" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
- <text x="121" y="193" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5"> · K ≈ 5 mmol/L</tspan></text>
- <text x="121" y="281" font-size="13" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">Intracellulaire ≈ 40 %</text>
- <text x="121" y="298" font-size="13.5" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>
- <text x="121" y="314" font-size="12.5" font-weight="700" fill="var(--na)">Na ≈ 12<tspan font-size="10.5"> · K ≈ 140 mmol/L</tspan></text>
+ <text x="121" y="159" font-size="13" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">Intracellulaire ≈ 40 %</text>
+ <text x="121" y="176" font-size="13.5" font-weight="700" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>
+ <text x="121" y="193" font-size="12.5" font-weight="700" fill="var(--na)">Na ≈ 12<tspan font-size="10.5" fill="var(--k)"> · K ≈ 140 mmol/L</tspan></text>
+ <text x="121" y="281" font-size="13" font-weight="700" fill="var(--water)">Interstitiel ≈ 15 %</text>
+ <text x="121" y="298" font-size="15" font-weight="700" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
+ <text x="121" y="314" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA} mmol/L</tspan></text>
  <rect x="${X0}" y="${vt}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(36,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+4*S.vc).toFixed(1)}"/>
  ${rf}
  <text x="${MX}" y="338" text-anchor="middle" font-size="13" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling <tspan font-size="15" fill="var(--water)">${Math.round(qr)} mL/h</tspan></text>
@@ -470,7 +486,7 @@ function schema(){
  <path transform="translate(122,462) scale(${(.75+0.13*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="var(--blood)"/>
  <text x="136" y="466" font-size="13" font-weight="700" fill="var(--blood)">Plasmatique ≈ 5 %</text>
  <text x="136" y="483" font-size="15" font-weight="700" fill="var(--blood)">${nf(VB.pl+vx)} L<tspan font-size="11" dx="5" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx>=0?`dont ${nf(vx,2)} en excès`:`déficit ${nf(-vx,2)}`}</tspan></text>
- <text x="136" y="499" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5"> · K ≈ 5 mmol/L</tspan></text>
+ <text x="136" y="499" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA} mmol/L</tspan></text>
  ${S.sit?`<text x="${MX}" y="${CY+4}" text-anchor="middle" font-size="11" font-weight="700" stroke="var(--bloodbg)" stroke-width="4" paint-order="stroke" fill="var(--warn)">assis : 0,3 L dans les jambes</text>`:''}
  ${tube(ART,'var(--blood)','var(--bloodbg)')}${tube(VEN,'var(--blood)','var(--bloodbg)')}
  ${tube(DIAL.slice(0,3),'var(--dial)','var(--waterbg)')}${tube(DIAL.slice(5),'var(--dial)','var(--waterbg)')}
@@ -492,7 +508,7 @@ function schema(){
  <text x="660" y="${DZ.y+DZ.h+18}" text-anchor="middle" font-size="11" fill="var(--mut)">sang ↓ · dialysat ↑</text>
  <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
  <text x="728" y="293" font-size="11" fill="var(--mut)">dialysat</text>
- <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-NA0)<.5?'var(--mut)':'var(--na)'}">Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}</text>
+ <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-NA0)<.5?'var(--mut)':'var(--na)'}">Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}<tspan dx="10" fill="var(--k)">K ${P.kd}</tspan></text>
  <text x="844" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--uf)">eau retirée →</text>
  <rect x="525" y="201" width="70" height="18" rx="4" fill="var(--ink)"/>
  <text x="560" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
@@ -515,25 +531,42 @@ function schema(){
   <text x="806" y="390" text-anchor="middle" font-size="28" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
   <text x="806" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>
- <text x="806" y="452" text-anchor="middle" font-size="15" font-weight="700" fill="${Math.abs(S.na-NA0)<.05?'var(--ink)':'var(--na)'}">Na patient ${nf(S.na,Math.abs(S.na-NA0)<.05?0:1)}${S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':''}</text>
- ${Math.abs(sel())>=.5?`<text x="806" y="470" text-anchor="middle" font-size="12" font-weight="700" fill="${sel()>0?'var(--warn)':'var(--na)'}">sel ${sel()>0?'gardé : +':'perdu : −'}${nf(Math.abs(sel()))} g</text>`:''}`;
+ <text x="806" y="446" text-anchor="middle" font-size="14" font-weight="700" fill="${Math.abs(S.na-NA0)<.05?'var(--ink)':'var(--na)'}">Na patient ${nf(S.na,Math.abs(S.na-NA0)<.05?0:1)}${S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':''}</text>
+ ${kHi?`<rect x="746" y="452" width="120" height="22" rx="7" fill="var(--blood)"/>`:''}
+ <text x="806" y="468" text-anchor="middle" font-size="15" font-weight="700" fill="${kHi?'#fff':kCol}">K patient ${nf(S.ke,1)}${kA}</text>
+ ${Math.abs(sel())>=.5?`<text x="806" y="482" text-anchor="middle" font-size="11" font-weight="700" fill="${sel()>0?'var(--warn)':'var(--na)'}">sel ${sel()>0?'gardé : +':'perdu : −'}${nf(Math.abs(sel()))} g</text>`:''}`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
 // ---------- les « ? » du schéma (fixes : ils ne sont pas redessinés à chaque image)
 const QI={
- ic:{x:280,y:279,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
+ ic:{x:280,y:158,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
    <p><b>Na ≈ 12, K ≈ 140 : c'est l'inverse du dehors.</b> Dehors (interstitiel et plasma), le sodium domine, ≈ 140, et le potassium est bas, ≈ 5. Dedans, c'est le potassium qui domine, ≈ 140, et le sodium est presque absent. La pompe Na/K de la membrane entretient cet écart en permanence.</p>
    <p>Au total, il y a <b>autant de particules des deux côtés</b> (≈ 290 mOsm/L), mais ce ne sont pas les mêmes : c'est pour cela que l'eau ne bouge pas. Si le sodium du dehors monte, le dehors devient plus concentré et l'eau sort des cellules.</p>
    <p class="hint">C'est aussi la réserve de potassium du corps : environ 98 % du potassium est ici. Une hyperkaliémie se joue sur les 2 % qui restent dans le sang. Le potassium n'est pas simulé sur cette page : les valeurs en K sont des ordres de grandeur.</p>`},
- is:{x:280,y:158,l:'Le secteur interstitiel',side:'right',h:`<b>Le secteur interstitiel</b><p class="big">≈ 15 % du poids · ≈ 10 à 11 L pour 70 kg</p><p>L'eau autour des cellules, entre les organes et les vaisseaux : les trois quarts de l'eau extracellulaire.</p><p>C'est là que s'accumule la plus grande partie de la prise de poids entre deux séances : œdèmes des chevilles, des jambes, des poumons. Pour 3 kg pris, l'essentiel est ici, pas dans les vaisseaux.</p><p>Il rend son eau au plasma par le <b>refilling</b> : vite si l'albumine est bonne et la surcharge importante, lentement chez le diabétique, le dénutri, l'inflammatoire.</p><p><b>Le sel fixe son volume</b> : environ 9 g de sel retiennent 1 L d'eau, dont les trois quarts ici. Mais le sodium traverse librement les capillaires : entre l'interstitiel et le plasma, ce sont l'albumine et la pression capillaire qui commandent.</p>`},
+ is:{x:280,y:279,l:'Le secteur interstitiel',side:'right',h:`<b>Le secteur interstitiel</b><p class="big">≈ 15 % du poids · ≈ 10 à 11 L pour 70 kg</p><p>L'eau autour des cellules, entre les organes et les vaisseaux : les trois quarts de l'eau extracellulaire.</p><p>C'est là que s'accumule la plus grande partie de la prise de poids entre deux séances : œdèmes des chevilles, des jambes, des poumons. Pour 3 kg pris, l'essentiel est ici, pas dans les vaisseaux.</p><p>Il rend son eau au plasma par le <b>refilling</b> : vite si l'albumine est bonne et la surcharge importante, lentement chez le diabétique, le dénutri, l'inflammatoire.</p><p><b>Le sel fixe son volume</b> : environ 9 g de sel retiennent 1 L d'eau, dont les trois quarts ici. Mais le sodium traverse librement les capillaires : entre l'interstitiel et le plasma, ce sont l'albumine et la pression capillaire qui commandent.</p>`},
  pl:{x:284,y:462,l:'Le secteur plasmatique',side:'right',h:`<b>Le secteur plasmatique (intravasculaire)</b><p class="big">≈ 5 % du poids · ≈ 3 à 3,5 L de plasma pour 70 kg</p><p>Avec les globules, le volume sanguin fait ≈ 5 L (≈ 70 mL/kg).</p><p>C'est le seul secteur où la machine prend l'eau. Il ne garde qu'une petite part de la surcharge (ici quelques centaines de mL : les <span style="color:var(--water);font-weight:700">points bleus</span>). Sans refilling, 3 L d'UF le videraient de presque toute son eau : d'où le malaise.</p>`},
- na:{x:872,y:309,l:'Le sodium du dialysat',side:'left',h:`<b>Le sodium du dialysat (conductivité)</b>
+ na:{x:872,y:309,l:'Le sodium du dialysat',side:'left',h:`<b>Le sodium du dialysat (conductivité)</b><p>Le sodium est l'ion du dehors : ≈ 140 mmol/L dans l'interstitiel et dans le plasma, ≈ 12 seulement dans les cellules, grâce à la pompe Na/K de la membrane. Comme il traverse librement la paroi des capillaires, il est <b>identique dans l'interstitiel et dans le plasma</b> : il ne déplace donc pas d'eau entre eux. En revanche, il commande les échanges avec les cellules.</p>
    <ul><li><b>Élevé</b> : l'eau sort des cellules vers l'interstitiel et le plasma. Le VSR baisse moins, la PA tient mieux. Mais le patient garde du sel : soif, prise de poids, HTA.</li>
     <li><b>Bas</b> : l'eau entre dans les cellules. Le VSR baisse plus vite : hypotension, crampes, céphalées.</li>
     <li><b>Égal au patient</b> : presque pas d'échange avec les cellules.</li>
     <li><b>Auto</b> : certaines machines, comme l'Hemocontrol, font varier la conductivité en plus de l'UF selon la variation du volume sanguin. Quand le VSR baisse, le sodium monte ; ensuite il redescend, pour que le bilan de sel reste proche de zéro.</li></ul>
    <p class="hint">Réglage dans « Ce qu'on donne à la machine ». Valeurs simplifiées : patient à 138 mmol/L, dialysat à 5 au-dessus ou au-dessous. En vrai, le sodium du dialysat se règle sur prescription.</p>`},
+ k:{x:730,y:468,l:'Le potassium et l\'hyperkaliémie',side:'left',h:`<b>Le potassium</b><p class="big">98 % dans les cellules · 2 % dans le sang</p>
+   <p><b>La pompe Na/K.</b> Chaque membrane de cellule a une pompe qui rejette le sodium dehors et fait entrer le potassium dedans. D'où le miroir : dehors Na ≈ 140 et K ≈ 4 à 6 ; dedans Na ≈ 12 et K ≈ 140. Elle tourne en permanence et consomme de l'énergie.</p>
+   <p><b>L'hyperkaliémie se joue sur les 2 %.</b> Le sang n'en contient qu'environ 15 mmol au total : il suffit qu'un peu de potassium sorte des cellules pour que la kaliémie grimpe. C'est ce qui arrive avec l'acidose, le jeûne prolongé, l'écrasement musculaire, l'hémolyse, les IEC, les anti-aldostérone, les AINS, une transfusion ancienne — et bien sûr une séance manquée ou des écarts alimentaires.</p>
+   <p><b>Le risque est cardiaque.</b> Au-delà de 6 à 6,5 : ondes T pointues, PR qui s'allonge, QRS qui s'élargit, bradycardie, puis arrêt. Le chiffre compte moins que la vitesse de montée et l'ECG. La dialyse est le traitement ; le calcium protège le cœur sans faire baisser le potassium.</p>
+   <p><b>Pendant la séance.</b> La chute est très rapide la première heure, quand l'écart entre le sang et le dialysat est maximal : environ la moitié de la baisse totale. Ensuite elle ralentit, car les cellules ne rendent leur potassium que lentement. Après la séance, ce potassium ressort : c'est le <b>rebond</b>, de l'ordre de +1 mmol/L en quelques heures. Un dosage fait juste après la séance sous-estime donc la vraie valeur.</p>
+   <p><b>Le potassium du dialysat</b> se règle sur prescription, en général de 1 à 3 mmol/L. Trop bas, il fait chuter la kaliémie trop vite et expose lui aussi aux troubles du rythme, surtout chez le patient digitalisé ou coronarien.</p>
+   <p class="hint">Modèle simplifié à deux compartiments : il montre l'allure de la courbe, pas des valeurs à appliquer. Réglages dans « Ce qu'on donne à la machine » et « Ce que la machine ne sait pas ».</p>`},
+ klit:{x:882,y:468,l:'Ce que dit la littérature sur le potassium',side:'left',h:`<b>Le potassium : ce que dit la littérature</b>
+   <p><b>Un enjeu de mort subite.</b> La mort subite est la première cause de décès en hémodialyse, avec un risque estimé environ 14 fois supérieur à celui de la population à fonction rénale normale. Selon les séries, elle représente 2 à 7 % des patients, le plus souvent par trouble du rythme.</p>
+   <p><b>Les deux bouts du bâton.</b> Une hyperkaliémie non corrigée augmente la mortalité. Mais un dialysat très pauvre en potassium retire beaucoup de potassium d'un coup, provoque une hypokaliémie pendant et après la séance, puis un rebond rapide : cette instabilité est elle aussi associée à des arythmies. Deux grandes études cas-témoins ont trouvé un risque de mort subite augmenté avec un dialysat à 0 ou 1 mmol/L.</p>
+   <p><b>Les résultats restent discordants.</b> À l'inverse, chez les patients qui arrivent déjà hyperkaliémiques (K ≥ 5), un dialysat pauvre en potassium a été associé à une meilleure survie. Et une analyse du registre international DOPPS n'a pas retrouvé de lien entre le potassium du dialysat et un critère composite d'arythmie. Il n'existe pas de consensus sur la concentration idéale : en pratique, le plus courant est 2 mmol/L.</p>
+   <p><b>Ce qui fait consensus.</b> C'est l'<b>ampleur de la variation</b> qui compte, plus que le chiffre de départ ou d'arrivée : les grands écarts de kaliémie pendant la séance déstabilisent la repolarisation cardiaque. D'où l'intérêt d'adapter le potassium du dialysat au patient, et l'étude de dialysats à potassium variable au fil de la séance, pour lisser la descente.</p>
+   <p><b>Le rebond est constant.</b> Le potassium continue de sortir des cellules quand l'épuration s'arrête : un dosage fait juste après la séance sous-estime la valeur réelle de quelques heures plus tard.</p>
+   <p class="src">Sources : <a href="https://www.ajkd.org/article/s0272-6386(16)30560-1/fulltext" target="_blank" rel="noopener">DOPPS, Am J Kidney Dis</a> · <a href="https://academic.oup.com/ndt/article/34/Supplement_3/iii19/5652184" target="_blank" rel="noopener">Fluctuations du potassium plasmatique, NDT</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8357640/" target="_blank" rel="noopener">Variations de K et repolarisation cardiaque</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4595334/" target="_blank" rel="noopener">Dialysat pauvre en K et mort subite</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/18587727/" target="_blank" rel="noopener">Modèle à deux compartiments du K</a></p>
+   <p class="hint">Les protocoles du service et la prescription médicale priment sur ces repères.</p>`},
  cap:{x:508,y:211,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
    <ul><li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
     <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
@@ -566,7 +599,11 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
   const l=hist[hist.length-1];if(l&&W>420)g+=`<text x="${sx(l.t)-6}" y="${NY(l.na)-8}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">Na patient ${nf(l.na,1)}</text><text x="${sx(l.t)-6}" y="${NY(l.nad)+(l.nad>l.na?-8:16)}" text-anchor="end" font-size="11" fill="${col}">dialysat ${Math.round(l.nad)}</text>`}
  const pl=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
- g+=`<polyline points="${pl}" fill="none" stroke="${key==='r'?'var(--blood)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
+ if(key==='ke'&&hist.length>1&&W>420){const l=hist[hist.length-1],rb=kReb();
+  const yk=sy(Math.max(ymin,Math.min(ymax,l.ke)));
+  g+=`<text x="${sx(l.t)-6}" y="${Math.min(H-B-5,yk+16)}" text-anchor="end" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" fill="var(--k)">K ${nf(l.ke,1)}</text>`;
+  if(S.t>30)g+=`<line x1="${sx(l.t)}" y1="${yk}" x2="${sx(l.t)}" y2="${sy(Math.min(ymax,rb))}" stroke="var(--k)" stroke-width="2" stroke-dasharray="4 4"/><text x="${sx(l.t)-6}" y="${sy(Math.min(ymax,rb))+14}" text-anchor="end" font-size="11" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="var(--k)">rebond ${nf(rb,1)}</text>`}
+ g+=`<polyline points="${pl}" fill="none" stroke="${key==='r'?'var(--blood)':key==='ke'?'var(--k)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
  svg.innerHTML=g+late;
 }
 function render(){
@@ -576,6 +613,7 @@ function render(){
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
  chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %',true);
  chart($('gPa'),'p',50,190,[60,100,140,180],[{v:90,c:'var(--blood)',t:'90 mmHg : malaise'}],'');
+ chart($('gK'),'ke',2,8,[8,7,6,5,4,3],[{v:6,c:'var(--blood)',t:'6 : hyperkaliémie'},{v:3.5,c:'var(--warn)',t:'3,5 : hypokaliémie',below:true,left:true}],'');
  const r=vsr(),sl=slope(),mal=S.pas<90;
  $('sQ').textContent=Math.round(S.quf)+' mL/h';$('sRf').textContent=Math.round(Math.max(0,S.qref))+' mL/h';$('sUF').textContent=nf(S.uf/1000)+' / '+nf(S.ufT)+' L';
  $('sR').textContent=nf(r,1)+' %';$('sP').textContent=Math.round(S.pas)+'/'+pad()+' · '+Math.round(S.fc);
@@ -628,14 +666,14 @@ $('bBack').onclick=()=>{
 };
 $('bReset').onclick=()=>loadCase(cas);
 $('tb').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*P.dur;if(t>=S.t)return;const sn=snaps.filter(x=>x.t<=t).pop()||snaps[0];if(sn)restore(sn)});
-const R={iUF:['oUF','uf',v=>nf(v)+' L'],iD:['oD','dur',v=>fmtT(v)],iL:['oL','lim',v=>v+' %'],iS:['oS','sur',v=>nf(v)+' L'],iC:['oC','res',v=>v+' %'],iP:['oP','pas0',v=>v+' mmHg']};
+const R={iUF:['oUF','uf',v=>nf(v)+' L'],iD:['oD','dur',v=>fmtT(v)],iL:['oL','lim',v=>v+' %'],iS:['oS','sur',v=>nf(v)+' L'],iC:['oC','res',v=>v+' %'],iP:['oP','pas0',v=>v+' mmHg'],iKd:['oKd','kd',v=>v+' mmol/L'],iKe:['oKe','ke0',v=>nf(v)+' mmol/L']};
 function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).textContent=f(P[k])}
  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===P.mode);
  for(const b of $('ref').children)b.setAttribute('aria-pressed',+b.dataset.v===P.k);
  for(const b of $('fcc').children)b.setAttribute('aria-pressed',+b.dataset.v===P.fcc);
  for(const b of $('nam').children)b.setAttribute('aria-pressed',b.dataset.v===P.nam);
  const scripted=cas!=='libre';$('speed').style.display=$('spLab').style.display=scripted?'none':'';$('lect').style.display=scripted?'':'none';}
-for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
+for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf','ke0'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
 seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);seg('nam',v=>{P.nam=v;S.nad=nadOf()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openQ(null)});
@@ -643,7 +681,7 @@ $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg,.fm'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
-function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
+function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',kd:2,ke0:5.5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
  if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
 function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
