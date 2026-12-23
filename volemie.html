@@ -189,7 +189,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <input type="range" id="iKd" min="0" max="4" step="1">
   <label>Cible VSR de fin de séance <output id="oL"></output></label>
   <input type="range" id="iL" min="75" max="98" step="1">
-  <p class="hint">En auto, la machine suit une courbe prévue du branchement jusqu'à la cible : UF forte au début, douce à la fin. Elle adapte l'UF horaire (0 à 1,5 L/h) selon le refilling.</p>
+  <p class="hint">En auto, la machine part à l'UF maximale au branchement, pour hémoconcentrer un peu dès la première demi-heure, puis la réduit dès que le volume sanguin descend sous la courbe prévue. Elle ne retire alors plus que ce que le refilling apporte.</p>
  </div></details>
  <details class="card secret dd">
   <summary><h2>Ce que la machine ne sait pas</h2><span class="ddr" id="ddS"></span></summary><div class="ddp">
@@ -260,11 +260,13 @@ const CASES={
 let cas='libre';
 const P={speed:4,nam:'neu',hdf:'hd',kd:2,ke0:5.5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
-const NA0=138,NAK=200,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
+const NA0=138,NAK=100,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
 const nadOf=()=>{
  if(P.nam==='haut')return NA0+5;if(P.nam==='bas')return NA0-5;if(P.nam!=='auto')return NA0;
- if(S.t<P.dur*0.6)return NA0+5*Math.max(0,Math.min(1,(100-vsr())/10)); // le VSR baisse : le sodium monte
- return NA0-Math.max(0,Math.min(5,3*(S.na-NA0)))}; // fin de séance : la machine rend la natrémie de départ
+ // VS-COC : la machine lit le dVS et sa pente ; s'il descend sous la courbe prévue ou trop vite, elle monte le sodium pour relancer le refilling
+ if(S.t>P.dur*0.75)return NA0-Math.max(0,Math.min(5,4*(S.na-NA0))); // dernier quart de séance : elle rend le sel donné
+ const miss=Math.max(0,refAt(S.t)-vsr()),drop=Math.max(0,-S.dvs); // retard sur la courbe, et vitesse de baisse du dVS en %/h
+ return NA0+Math.min(5,1.1*miss+0.3*Math.max(0,drop-10))};
 // potassium : le dialyseur vide le plasma vite, les cellules ne le rechargent que lentement
 const KCL=0.13,VE=14,VI=35,KTR=0.20/60; // L/min de clairance, litres, litres, par minute
 const kReb=()=>(VE*S.ke+VI*S.ki)/(VE+VI); // kaliémie d'équilibre : le rebond attendu après la séance
@@ -276,11 +278,13 @@ const wdots=Array.from({length:70},()=>({x:rnd(),y:rnd(),v:0.6+rnd()*0.8}));
 const SH=()=>P.share||SHARE;
 const BV0=()=>BVN+SH()*P.sur*1000;
 // courbe VSR prévue (mode auto) : cible atteinte en une heure, puis tenue
-const refAt=t=>{const u=Math.min(1,Math.max(0,t/(P.reach||60)));return 100-(100-P.lim)*(1-(1-u)**2)};
+const qLim=()=>Math.min(QMAX,1.8*S.ufT*1000/P.dur); // UF maximale réglée sur la machine : environ 1,8 fois l'UF moyenne
+// la courbe prévue découle de l'UF maximale : c'est la pente que donne la machine quand elle démarre à fond
+const refAt=t=>{const tau=Math.max(12,(100-P.lim)*S.bv0/(100*VSRN*qLim()));return P.lim+(100-P.lim)*Math.exp(-Math.max(0,t)/tau)};
 function reset(){
  const bv0=BV0();
  const pv0=BVN*(1-H0)+SH()*P.sur*1000;
- S={ufT:P.uf,t:0,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,ke:P.ke0,ki:P.ke0,kRem:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
+ S={ufT:P.uf,t:0,qc:Math.min(QMAX,1.8*P.uf*1000/P.dur),dvs:0,rLast:100,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,ke:P.ke0,ki:P.ke0,kRem:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
  hist=[];snaps=[];run=false;sc=null;wps.length=0;$('bPlay').textContent='▶ Lancer';
  S.nad=nadOf();
  syncToggles();setMsg('','');snap();render();
@@ -296,8 +300,10 @@ function step(dt){
  let q=0;
  if(!S.stop&&remain>0&&S.t<P.dur){
   if(P.mode==='man')q=remain/tl;
-  else{const ref=refAt(S.t),dref=refAt(S.t+1)-ref;q=Math.max(0,S.qref/60)+(-dref+0.2*(r-ref))*S.bv0/100/VSRN;}
-  if(P.mode==='auto')q=Math.min(q,1.8*remain/tl); // la machine répartit la perte sur toute la séance
+  else{// VS-UFC : UF maximale au branchement, puis réduite dès que le VSR descend sous la courbe prévue
+   // VS-UFC : au branchement l'UF part au maximum, puis rejoint en douceur le débit qui fait suivre la courbe prévue
+   const ref=refAt(S.t),qT=Math.max(0,S.qref/60)+(refAt(S.t)-refAt(S.t+1)+0.5*(r-ref))*S.bv0/100/VSRN;
+   S.qc+=(Math.max(0,Math.min(qLim(),qT))-S.qc)*Math.min(1,dt/18);q=Math.min(S.qc,qLim())}
   q=Math.max(0,Math.min(QMAX,q,remain/dt));
  }
  // refilling : secteur interstitiel → secteur plasmatique, attiré par l'hémoconcentration
@@ -310,6 +316,7 @@ function step(dt){
  S.pv+=(qr-q)*dt;S.is+=(qic-qr)*dt;S.ic+=qic*dt;S.qic=qic*60;S.uf+=q*dt;S.t+=dt;S.quf=q*60;S.qref=qr*60;
  if(S.t<P.dur){const jk=KCL*(S.ke-P.kd),jc=VI*KTR*(S.ki-S.ke);
   S.ke+=(-jk+jc)/VE*dt;S.ki-=KTR*(S.ki-S.ke)*dt;S.kRem+=jk*dt}
+ const rn=vsr();S.dvs+=((rn-S.rLast)/dt*60-S.dvs)*Math.min(1,dt*0.3);S.rLast=rn; // pente du dVS, lissée, en %/h
  S.nad=nadOf();const dna=(S.nad-S.na)/NAK*dt,wna=ICV*dna/S.na;
  S.na+=dna;S.ic+=wna;S.is+=0.75*wna;S.pv+=0.25*wna; // l'eau des cellules se répartit : 3/4 interstitiel, 1/4 plasma
  // PA : la vasoconstriction compense la baisse de volume, puis lâche
@@ -353,7 +360,7 @@ function status(){
  if(P.nam!=='neu'&&!S.stop&&S.t>10){
   if(P.nam==='haut')return setMsg('Sodium élevé : l\'eau sort des cellules, le VSR baisse moins. Mais le patient garde du sel (+'+nf(sel())+' g).','warn');
   if(P.nam==='bas')return setMsg('Sodium bas : l\'eau entre dans les cellules, le VSR baisse plus vite. Risque d\'hypotension et de crampes.','warn');
-  return setMsg(S.t<P.dur*0.6?'Sodium auto : le VSR baisse, la machine monte le sodium du dialysat à '+Math.round(S.nad)+' pour soutenir le volume.':'Sodium auto : en fin de séance, la machine baisse le sodium à '+Math.round(S.nad)+' pour reprendre le sel donné.','good')}
+  return setMsg(S.nad>NA0+.3?'Sodium auto : le dVS descend vite, la machine monte le sodium du dialysat à '+Math.round(S.nad)+' pour relancer le refilling.':S.nad<NA0-.3?'Sodium auto : la machine baisse le sodium à '+Math.round(S.nad)+' pour reprendre le sel donné.':'Sodium auto : le dVS suit la courbe prévue, la machine laisse le sodium à '+Math.round(S.nad)+'.','good')}
  if(P.mode==='auto'&&!S.stop&&S.t>0)return setMsg('Régulation auto : la machine suit la courbe prévue vers '+P.lim+' % et règle l\'UF à '+Math.round(S.quf)+' mL/h.','good');
  if(S.stop)return setMsg('UF arrêtée : le refilling continue, le VSR remonte.','good');
  setMsg('','');
@@ -567,7 +574,7 @@ const QI={
    <ul><li><b>Élevé</b> : l'eau sort des cellules vers l'interstitiel et le plasma. Le VSR baisse moins, la PA tient mieux. Mais le patient garde du sel : soif, prise de poids, HTA.</li>
     <li><b>Bas</b> : l'eau entre dans les cellules. Le VSR baisse plus vite : hypotension, crampes, céphalées.</li>
     <li><b>Égal au patient</b> : presque pas d'échange avec les cellules.</li>
-    <li><b>Auto</b> : certaines machines, comme l'Hemocontrol, font varier la conductivité en plus de l'UF selon la variation du volume sanguin. Quand le VSR baisse, le sodium monte ; ensuite il redescend, pour que le bilan de sel reste proche de zéro.</li></ul>
+    <li><b>Auto</b> : le biofeedback de conductivité. La machine mesure en continu la variation du volume sanguin — le <b>dVS</b> sur les Nikkiso — et surveille sa <b>pente</b>. Une baisse rapide veut dire que le refilling ne suit pas. Elle monte alors le sodium du dialysat : le plasma s'enrichit, appelle l'eau de l'interstitiel et des cellules, et le refilling repart. Dès que le dVS retrouve sa courbe, le sodium redescend, puis passe sous la valeur du patient en fin de séance pour reprendre le sel donné : le bilan sodé de la séance reste proche de zéro. C'est le VS-COC des Nikkiso, et la part « conductivité » de l'Hemocontrol.</li></ul>
    <p class="hint">Réglage dans « Ce qu'on donne à la machine ». Valeurs simplifiées : patient à 138 mmol/L, dialysat à 5 au-dessus ou au-dessous. En vrai, le sodium du dialysat se règle sur prescription.</p>`},
  k:{x:730,y:468,l:'Le potassium et l\'hyperkaliémie',side:'left',h:`<b>Le potassium</b><p class="big">98 % dans les cellules · 2 % dans le sang</p>
    <p><b>La pompe Na/K.</b> Chaque membrane de cellule a une pompe qui rejette le sodium dehors et fait entrer le potassium dedans. D'où le miroir : dehors Na ≈ 140 et K ≈ 4 à 6 ; dedans Na ≈ 12 et K ≈ 140. Elle tourne en permanence et consomme de l'énergie.</p>
@@ -594,9 +601,9 @@ const QI={
    <p class="hint">Sur ce simulateur, la technique ne change ni le bilan hydrique ni la courbe du potassium : ce qui est réinjecté vient en plus de l'ultrafiltration, et la convection ne modifie guère l'épuration des petites molécules. Le schéma montre le trajet et la dose convective.
    <br>Sources : <a href="https://www.nejm.org/doi/full/10.1056/NEJMoa2304820" target="_blank" rel="noopener">CONVINCE, NEJM</a> · <a href="https://www.em-consulte.com/article/1601767/hemodiafiltration-en-ligne-theorie-pratique-et-res" target="_blank" rel="noopener">HDF en ligne, EM-Consulte</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10689160/" target="_blank" rel="noopener">Commentaire CONVINCE, CKJ</a></p>`},
  cap:{x:508,y:211,l:'Comment la machine mesure le VSR',side:'left',h:`<b>Comment la machine calcule le VSR</b><p>Les globules et les protéines restent dans les vaisseaux. L'UF retire l'eau du plasma : leur concentration augmente. La machine compare la concentration actuelle à celle du branchement.<br><b>VSR = concentration au branchement ÷ concentration actuelle.</b> Exemple : Hb 11 → 13,4 g/dL, VSR = 11 ÷ 13,4 = 82 %.</p>
-   <ul><li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité.</li>
+   <ul><li><b>Hemocontrol</b> (Hospal-Gambro, capteur Hémoscan) : mesure optique de l'hémoglobine. Il fait suivre au VSR une trajectoire prévue tout en visant la perte de poids, en jouant sur l'UF et la conductivité : l'UF part au maximum, puis se réduit dès que la courbe réelle passe sous la courbe prévue.</li>
     <li><b>BVM</b> (Fresenius 4008, 5008, 6008) : ultrasons ; la vitesse du son dépend des protéines totales (plasma + hémoglobine). Il garde le VSR au-dessus d'un VSR critique propre au patient, fixé d'après ses séances précédentes.</li>
-    <li><b>Haemo-Master</b> (Nikkiso) : infrarouge réfléchi par les globules. Il suit une courbe idéale propre au patient (pente et valeur finale tirées des séances précédentes), en jouant sur l'UF et/ou la conductivité.</li></ul>
+    <li><b>Haemo-Master</b> (Nikkiso) : infrarouge réfléchi par les globules. La machine mesure le <b>dVS</b> et règle automatiquement le débit d'UF (<b>VS-UFC</b>) et la conductivité du dialysat (<b>VS-COC</b>) pour que le dVS suive la courbe idéale du patient.</li></ul>
    <p class="hint">Le capteur ne voit que le sang de la ligne artérielle : il mesure une variation, pas le volume réel.</p>`}
 };
 let qOpen=null;
