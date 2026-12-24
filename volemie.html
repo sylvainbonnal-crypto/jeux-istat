@@ -695,7 +695,7 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
  if(key==='ke'&&hist.length>1&&W>420){const l=hist[hist.length-1],rb=kReb();
   const yk=sy(Math.max(ymin,Math.min(ymax,l.ke)));
   g+=`<text x="${sx(l.t)-6}" y="${Math.min(H-B-5,yk+16)}" text-anchor="end" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" fill="var(--k)">K ${nf(l.ke,1)}</text>`;
-  if(S.t>30)g+=`<line x1="${sx(l.t)}" y1="${yk}" x2="${sx(l.t)}" y2="${sy(Math.min(ymax,rb))}" stroke="var(--k)" stroke-width="2" stroke-dasharray="4 4"/><text x="${sx(l.t)-6}" y="${sy(Math.min(ymax,rb))+14}" text-anchor="end" font-size="11" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="var(--k)">rebond ${nf(rb,1)}</text>`}
+  if(S.t>30)g+=`<line x1="${sx(l.t)}" y1="${yk}" x2="${sx(l.t)}" y2="${sy(Math.min(ymax,rb))}" stroke="var(--k)" stroke-width="2" stroke-dasharray="4 4"/><text x="${sx(l.t)-6}" y="${sy(Math.min(ymax,rb))+(rb>5.4?15:-8)}" text-anchor="end" font-size="11" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="var(--k)">rebond ${nf(rb,1)}</text>`}
  g+=`<polyline points="${pl}" fill="none" stroke="${key==='r'?'var(--blood)':key==='ke'?'var(--k)':'var(--ink)'}" stroke-width="3" stroke-linejoin="round"/>`;
  svg.innerHTML=g+late;
 }
