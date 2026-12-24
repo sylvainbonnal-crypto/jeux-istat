@@ -36,6 +36,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 .caption .tag{flex:none;font-size:13px;background:var(--blood);color:#fff;border-radius:8px;padding:4px 8px}
 .top{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1001px){.top{align-items:stretch}
+ .top>.card:last-child{display:flex;flex-direction:column;min-height:0}
+ .top>.card:last-child .fig{height:auto;flex:43 1 0;min-height:110px}
+ .top>.card:last-child .fig.small{height:auto;flex:19.5 1 0;min-height:66px}}
 .card{background:var(--panel);border-radius:14px;padding:12px}
 .card h2{font-size:17px;margin:0 0 6px}
 #schema{width:100%;height:auto;display:block;margin:auto}
@@ -263,7 +267,7 @@ const CASES={
  libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance. Les ? du schéma expliquent chaque secteur.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
-const P={speed:4,nam:'neu',hdf:'hd',kd:2,ke0:5.5,...CASES.libre.p};
+const P={speed:4,nam:'neu',hdf:'hd',kd:3,ke0:5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
 const NA0=138,NAK=100,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
 const nadOf=()=>{
@@ -506,9 +510,9 @@ function schema(){
   // échelle du potentiel de repos : de −100 mV à gauche à −55 mV à droite, avec le seuil et la marge
   const em=emOf(),mg=SEUIL-em,px=v=>EC.x+8+(Math.max(-100,Math.min(-55,v))+100)*(EC.w-16)/45;
   const mc=mg>10?'#5fd39a':mg>5?'#ffb347':'#ff5252';
-  $('ecg').innerHTML=`<rect x="${EC.x}" y="${EC.y}" width="${EC.w}" height="${EC.h}" rx="10" fill="#0b1a16" stroke="var(--ink)" stroke-width="2"/>
+  $('ecg').innerHTML=`<rect x="${EC.x}" y="${EC.y}" width="${EC.w}" height="${EC.h}" rx="10" fill="#0b1a16" stroke="${S.ke>=6?'#ff5252':'var(--ink)'}" stroke-width="${S.ke>=6?3.5:2}"/>
    <path transform="translate(${EC.x+14},${EC.y+16}) scale(${(.5+0.09*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="#ff6b6b"/>
-   <text x="${EC.x+26}" y="${EC.y+20}" font-size="12" font-weight="700" fill="#cfe6fb">ECG · K ${nf(S.ke,1)} mmol/L</text>
+   <text x="${EC.x+26}" y="${EC.y+20}" font-size="12" font-weight="700" fill="${S.ke>=6?'#ff8f8f':'#cfe6fb'}">ECG · K ${nf(S.ke,1)} mmol/L</text>
    <g clip-path="url(#ecgc)">${tr}</g>
    <text x="${EC.x+EC.w/2}" y="${EC.y+88}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${col}">${txt}</text>
    <rect x="${EC.x+8}" y="${EC.y+98}" width="${EC.w-16}" height="11" rx="5.5" fill="#15302a"/>
@@ -535,7 +539,7 @@ function schema(){
  <text x="${MX}" y="236" text-anchor="middle" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ≈ 12<tspan font-size="10.5" fill="var(--k)"> · K ≈ 140 mmol/L</tspan></text>
  <text x="121" y="281" font-size="13" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">Interstitiel ≈ 15 %</text>
  <text x="121" y="298" font-size="15" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
- <text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA} mmol/L</tspan></text>
+ <text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA}</tspan><tspan font-size="10.5" fill="${sel()>0?'var(--warn)':'var(--na)'}">${Math.abs(sel())>=.5?' · sel '+(sel()>0?'+':'−')+nf(Math.abs(sel()))+' g':' mmol/L'}</tspan></text>
  <rect x="${X0}" y="${vt}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(36,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+4*S.vc).toFixed(1)}"/>
  ${rf}
  <text x="${MX}" y="338" text-anchor="middle" font-size="13" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling <tspan font-size="15" fill="var(--water)">${Math.round(qr)} mL/h</tspan></text>
@@ -595,10 +599,7 @@ ${tube(UFL,'var(--uf)','var(--ufbg)')}
   <text x="806" y="390" text-anchor="middle" font-size="28" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
   <text x="806" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>
- <text x="806" y="446" text-anchor="middle" font-size="14" font-weight="700" fill="${Math.abs(S.na-NA0)<.05?'var(--ink)':'var(--na)'}">Na patient ${nf(S.na,Math.abs(S.na-NA0)<.05?0:1)}${S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':''}</text>
- ${kHi?`<rect x="746" y="452" width="120" height="22" rx="7" fill="var(--blood)"/>`:''}
- <text x="806" y="468" text-anchor="middle" font-size="15" font-weight="700" fill="${kHi?'#fff':kCol}">K patient ${nf(S.ke,1)}${kA}</text>
- ${Math.abs(sel())>=.5?`<text x="806" y="482" text-anchor="middle" font-size="11" font-weight="700" fill="${sel()>0?'var(--warn)':'var(--na)'}">sel ${sel()>0?'gardé : +':'perdu : −'}${nf(Math.abs(sel()))} g</text>`:''}`;
+ <text x="806" y="460" text-anchor="middle" font-size="11" fill="var(--mut)">Na et K du patient : voir le schéma</text>`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
@@ -619,14 +620,14 @@ const QI={
    <p>D'où deux stratégies plus récentes. La première est le <b>dialysat isonatrémique</b> : on règle le sodium du dialysat sur la natrémie du patient, ce qui donne moins de soif, une moindre prise de poids interdialytique et une meilleure pression artérielle chez l'hypertendu. La seconde est le <b>biofeedback de conductivité</b>, qui donne du sodium quand il le faut pour tenir la volémie, puis le reprend avant la fin, pour que le bilan de sel de la séance reste proche de zéro. C'est ce que simule le mode « Auto » de cette page.</p>
    <p class="hint">Réglage dans « Ce qu'on donne à la machine ». Valeurs simplifiées : patient à 138 mmol/L, dialysat à 5 au-dessus ou au-dessous. En vrai, le sodium du dialysat se règle sur prescription, et les machines raisonnent en conductivité (mS/cm) plus qu'en mmol/L.</p>
    <p class="src">Sources : <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7769545/" target="_blank" rel="noopener">Revue de l'hypotension intradialytique</a> · <a href="https://www.researchgate.net/publication/227614796_A_Critical_Review_of_Sodium_Profiling_for_Hemodialysis" target="_blank" rel="noopener">Revue critique du profilage sodé</a> · <a href="https://clinicaltrials.gov/study/NCT00259714" target="_blank" rel="noopener">Individualisation du sodium du dialysat</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/42852512/" target="_blank" rel="noopener">Biofeedback automatisé isonatrémique</a></p>`},
- k:{x:730,y:468,l:'Le potassium et l\'hyperkaliémie',side:'left',h:`<b>Le potassium</b><p class="big">98 % dans les cellules · 2 % dans le sang</p>
+ k:{x:508,y:140,l:'Le potassium et l\'hyperkaliémie',side:'left',h:`<b>Le potassium</b><p class="big">98 % dans les cellules · 2 % dans le sang</p>
    <p><b>La pompe Na/K.</b> Chaque membrane de cellule a une pompe qui rejette le sodium dehors et fait entrer le potassium dedans. D'où le miroir : dehors Na ≈ 140 et K ≈ 4 à 6 ; dedans Na ≈ 12 et K ≈ 140. Elle tourne en permanence et consomme de l'énergie.</p>
    <p><b>L'hyperkaliémie se joue sur les 2 %.</b> Le sang n'en contient qu'environ 15 mmol au total : il suffit qu'un peu de potassium sorte des cellules pour que la kaliémie grimpe. C'est ce qui arrive avec l'acidose, le jeûne prolongé, l'écrasement musculaire, l'hémolyse, les IEC, les anti-aldostérone, les AINS, une transfusion ancienne — et bien sûr une séance manquée ou des écarts alimentaires.</p>
    <p><b>Le risque est cardiaque.</b> Au-delà de 6 à 6,5 : ondes T pointues, PR qui s'allonge, QRS qui s'élargit, bradycardie, puis arrêt. Le chiffre compte moins que la vitesse de montée et l'ECG. La dialyse est le traitement ; le calcium protège le cœur sans faire baisser le potassium.</p>
    <p><b>Pendant la séance.</b> La chute est très rapide la première heure, quand l'écart entre le sang et le dialysat est maximal : environ la moitié de la baisse totale. Ensuite elle ralentit, car les cellules ne rendent leur potassium que lentement. Après la séance, ce potassium ressort : c'est le <b>rebond</b>, de l'ordre de +1 mmol/L en quelques heures. Un dosage fait juste après la séance sous-estime donc la vraie valeur.</p>
    <p><b>Le potassium du dialysat</b> se règle sur prescription, en général de 1 à 3 mmol/L. Trop bas, il fait chuter la kaliémie trop vite et expose lui aussi aux troubles du rythme, surtout chez le patient digitalisé ou coronarien.</p>
    <p class="hint">Modèle simplifié à deux compartiments : il montre l'allure de la courbe, pas des valeurs à appliquer. Réglages dans « Ce qu'on donne à la machine » et « Ce que la machine ne sait pas ».</p>`},
- klit:{x:882,y:468,l:'Ce que dit la littérature sur le potassium',side:'left',h:`<b>Le potassium : ce que dit la littérature</b>
+ klit:{x:508,y:170,l:'Ce que dit la littérature sur le potassium',side:'left',h:`<b>Le potassium : ce que dit la littérature</b>
    <p><b>Un enjeu de mort subite.</b> La mort subite est la première cause de décès en hémodialyse, avec un risque estimé environ 14 fois supérieur à celui de la population à fonction rénale normale. Selon les séries, elle représente 2 à 7 % des patients, le plus souvent par trouble du rythme.</p>
    <p><b>Les deux bouts du bâton.</b> Une hyperkaliémie non corrigée augmente la mortalité. Mais un dialysat très pauvre en potassium retire beaucoup de potassium d'un coup, provoque une hypokaliémie pendant et après la séance, puis un rebond rapide : cette instabilité est elle aussi associée à des arythmies. Deux grandes études cas-témoins ont trouvé un risque de mort subite augmenté avec un dialysat à 0 ou 1 mmol/L.</p>
    <p><b>Les résultats restent discordants.</b> À l'inverse, chez les patients qui arrivent déjà hyperkaliémiques (K ≥ 5), un dialysat pauvre en potassium a été associé à une meilleure survie. Et une analyse du registre international DOPPS n'a pas retrouvé de lien entre le potassium du dialysat et un critère composite d'arythmie. Il n'existe pas de consensus sur la concentration idéale : en pratique, le plus courant est 2 mmol/L.</p>
@@ -775,7 +776,7 @@ $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg,.fm'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
-function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',hdf:'hd',kd:2,ke0:5.5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
+function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',hdf:'hd',kd:3,ke0:5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
  if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
 function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
