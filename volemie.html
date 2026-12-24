@@ -41,7 +41,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 #schema{width:100%;height:auto;display:block;margin:auto}
 #schema .qg{cursor:pointer}#schema .qg:focus{outline:none}#schema .qg:focus-visible circle{stroke:var(--ink);stroke-width:4}
 .fig{position:relative;height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig.small{height:132px;margin-top:4px}
+.fig.small{height:132px;margin-top:0}
+.lg{display:flex;flex-wrap:wrap;gap:2px 14px;margin:5px 0 1px;font-size:12.5px;font-weight:700;line-height:1.25}
 .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .st{background:var(--bg);border-radius:12px;padding:6px 10px}
@@ -83,7 +84,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
  .card{padding:8px 10px}.card h2{margin:0;font-size:15px}
  #schema{max-height:calc(100vh - var(--navh,0px) - 290px)}
  .st{padding:3px 10px}.st b{font-size:20px}.msg{min-height:22px;font-size:15px;margin-top:4px}
- .fig{height:calc((100vh - var(--navh,0px) - 260px)*.46)}.fig.small{height:calc((100vh - var(--navh,0px) - 260px)*.21);margin-top:0}
+ .fig{height:calc((100vh - var(--navh,0px) - 300px)*.43)}.fig.small{height:calc((100vh - var(--navh,0px) - 300px)*.195);margin-top:0}
 }
 </style>
 <style>
@@ -112,7 +113,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}.ddp{position:static;width:auto;box-shadow:none;border:0;padding:0}}
 @media (max-height:1100px) and (min-width:1001px){
  #schema{max-height:calc(100vh - var(--navh,0px) - 452px)}.top .card .msg{min-height:0}
- .fig{height:calc((100vh - var(--navh,0px) - 330px)*.46)}.fig.small{height:calc((100vh - var(--navh,0px) - 330px)*.21)}
+ .fig{height:calc((100vh - var(--navh,0px) - 370px)*.43)}.fig.small{height:calc((100vh - var(--navh,0px) - 370px)*.195)}
  .band{padding-bottom:8px}
 }
 </style>
@@ -167,8 +168,11 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
  </div>
  <div class="card">
   <h2>Écran du générateur</h2>
+  <p class="lg"><span style="color:var(--blood)">■ volume sanguin (VSR)</span><span style="color:var(--uf)">■ UF horaire</span><span style="color:var(--na)">■ sodium : trait plein = patient, pointillés = dialysat</span></p>
   <div class="fig"><svg id="gRbv"></svg></div>
+  <p class="lg"><span style="color:var(--ink)">■ pression artérielle systolique</span></p>
   <div class="fig small"><svg id="gPa"></svg></div>
+  <p class="lg"><span style="color:var(--k)">■ kaliémie, et rebond attendu après la séance</span></p>
   <div class="fig small"><svg id="gK"></svg></div>
  </div>
 </div>
@@ -422,12 +426,15 @@ const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})" opacity=".5
 }
 // tracé ECG d'un cycle, déformé par la kaliémie : T pointue, PR allongé, QRS élargi, onde U si K bas
 function ecgCycle(k){
- const tA=Math.max(1.5,Math.min(15,6+(k-5)*3.4)),qw=Math.max(3,Math.min(14,4+Math.max(0,k-5.5)*4.5));
- const pA=Math.max(0,Math.min(3,3-Math.max(0,k-6)*3)),uA=k<3.5?2.5:0;
- const q0=14+Math.max(0,Math.min(7,(k-6)*3.5)),r0=q0+1,s0=r0+qw/2,e0=s0+qw/2,t0=e0+6,t1=t0+10;
- const p=[[0,0],[5,0],[7,-pA],[9,-pA],[11,0],[q0,0],[r0,2.5],[s0,-18],[e0,4],[e0+2,0],[t0,0],[t0+3,-tA],[t0+7,-tA],[t1,0]];
+ const sh=Math.max(0,Math.min(1,(k-5.4)/1.6));                       // 0 : T arrondie · 1 : T pointue
+ const tA=Math.max(1.2,Math.min(17,4+(k-5)*3.6)),tW=12-3*sh,f=0.85-0.45*sh;
+ const qw=Math.max(3.5,Math.min(14,4+Math.max(0,k-5.5)*4.5));         // QRS élargi
+ const pA=Math.max(0,Math.min(3,3-Math.max(0,k-6)*3)),uA=k<3.5?2.5:0; // P qui s'efface · onde U
+ const q0=16+Math.max(0,Math.min(7,(k-6)*3.5)),r0=q0+1,s0=r0+qw/2,e0=s0+qw/2,t0=e0+10,t1=t0+tW;
+ const p=[[0,0],[4,0],[5.5,-pA*.7],[7,-pA],[8.5,-pA*.7],[10,0],[q0,0],[r0,2.5],[s0,-22],[e0,5],[e0+2,0],[t0,0],
+  [t0+tW*.3,-tA*f],[t0+tW*.5,-tA],[t0+tW*.7,-tA*f],[t1,0]];
  if(uA)p.push([t1+4,0],[t1+6,-uA],[t1+8,0]);
- return {p,w:Math.max(58,t1+16)};
+ return {p,w:Math.max(72,t1+26)};
 }
 const CELLS=[[136,172,1],[182,168,.95],[228,173,1.05],[274,170,.95],
  [134,214,.95],[180,210,1],[226,216,.95],[272,212,1.05],
@@ -699,7 +706,7 @@ function render(){
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
  chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %',true);
  chart($('gPa'),'p',50,190,[60,100,140,180],[{v:90,c:'var(--blood)',t:'90 mmHg : malaise'}],'');
- chart($('gK'),'ke',2,8,[8,7,6,5,4,3],[{v:6,c:'var(--blood)',t:'6 : hyperkaliémie'},{v:3.5,c:'var(--warn)',t:'3,5 : hypokaliémie',below:true,left:true}],'');
+ chart($('gK'),'ke',2,8,[8,6,4],[{v:6,c:'var(--blood)',t:'6 : hyperkaliémie'},{v:3.5,c:'var(--warn)',t:'3,5 : hypokaliémie',below:true,left:true}],'');
  const r=vsr(),sl=slope(),mal=S.pas<90;
  $('sQ').textContent=Math.round(S.quf)+' mL/h';$('sRf').textContent=Math.round(Math.max(0,S.qref))+' mL/h';$('sUF').textContent=nf(S.uf/1000)+' / '+nf(S.ufT)+' L';
  $('sR').textContent=nf(r,1)+' %';$('sP').textContent=Math.round(S.pas)+'/'+pad()+' · '+Math.round(S.fc);
