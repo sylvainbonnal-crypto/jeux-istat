@@ -47,6 +47,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 .fig{position:relative;height:250px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig.small{height:132px;margin-top:0}
 .lg{display:flex;flex-wrap:wrap;gap:2px 14px;margin:5px 0 1px;font-size:12.5px;font-weight:700;line-height:1.25}
+.shw{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.shw .seg button{min-height:32px;padding:4px 12px;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .st{background:var(--bg);border-radius:12px;padding:6px 10px}
@@ -96,7 +98,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 @media (max-height:1100px) and (min-width:1300px){
  .top .stats{grid-template-columns:1.12fr 1fr 1.22fr .7fr .92fr 1.1fr;gap:6px}
  .top .st{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:4px 8px}.top .st b{font-size:17px}.top .st span{white-space:nowrap}
- #schema.big{max-height:calc(100vh - var(--navh,0px) - 424px)}
+ #schema.big{max-height:calc(100vh - var(--navh,0px) - 464px)}
 }
 @media (max-height:1100px) and (min-width:1300px) and (max-width:1399px){.top .st{padding:4px 6px}.top .st b{font-size:15px}.top .st span{font-size:12px}}
 /* 12/12 · tout tient dans l'écran pendant la séance : réglages en menus déroulants (ils s'ouvrent par-dessus le schéma) ; bandeau entre le bouton ⛶ et le logo */
@@ -116,7 +118,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .secret .ddp{border-left:5px solid var(--warn)}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr)}.ddp{position:static;width:auto;box-shadow:none;border:0;padding:0}}
 @media (max-height:1100px) and (min-width:1001px){
- #schema{max-height:calc(100vh - var(--navh,0px) - 452px)}.top .card .msg{min-height:0}
+ #schema{max-height:calc(100vh - var(--navh,0px) - 492px)}.top .card .msg{min-height:0}
  .fig{height:calc((100vh - var(--navh,0px) - 370px)*.43)}.fig.small{height:calc((100vh - var(--navh,0px) - 370px)*.195)}
  .band{padding-bottom:8px}
 }
@@ -154,6 +156,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
    <button class="bx" id="bubX" aria-label="Fermer">✕</button>
    <div id="bubTx"></div>
   </div>
+  <div class="shw"><span>Afficher</span><div class="seg" id="shw"><button data-v="V" aria-pressed="true">Volémie</button><button data-v="Na" aria-pressed="true">Natrémie</button><button data-v="K" aria-pressed="true">Kaliémie</button></div></div>
   <svg id="schema" class="big" viewBox="0 28 1000 480" role="img" aria-label="Côté patient : silhouette humaine avec, de haut en bas, les cellules entourées du secteur interstitiel, le refilling et le secteur plasmatique ; jauge de surcharge totale à gauche, jauge du volume d'UF en miroir à droite ; bras avec fistule et deux aiguilles. Côté machine : générateur de dialyse, lignes à sang, capteur, rein artificiel, circuit de dialysat et volume d'UF">
    <g id="deco"></g>
    <g id="ecg"></g>
@@ -172,12 +175,12 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
  </div>
  <div class="card">
   <h2>Écran du générateur</h2>
-  <p class="lg"><span style="color:var(--blood)">■ volume sanguin (VSR)</span><span style="color:var(--uf)">■ UF horaire</span><span style="color:var(--na)">■ sodium : trait plein = patient, pointillés = dialysat</span></p>
+  <p class="lg"><span style="color:var(--blood)">■ volume sanguin (VSR)</span><span id="lgUF" style="color:var(--uf)">■ UF horaire</span><span id="lgNa" style="color:var(--na)">■ sodium : trait plein = patient, pointillés = dialysat</span></p>
   <div class="fig"><svg id="gRbv"></svg></div>
   <p class="lg"><span style="color:var(--ink)">■ pression artérielle systolique</span></p>
   <div class="fig small"><svg id="gPa"></svg></div>
-  <p class="lg"><span style="color:var(--k)">■ kaliémie, et rebond attendu après la séance</span></p>
-  <div class="fig small"><svg id="gK"></svg></div>
+  <p class="lg" id="lgK"><span style="color:var(--k)">■ kaliémie, et rebond attendu après la séance</span></p>
+  <div class="fig small" id="figK"><svg id="gK"></svg></div>
  </div>
 </div>
 
@@ -267,7 +270,7 @@ const CASES={
  libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance. Les ? du schéma expliquent chaque secteur.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
-const P={speed:4,nam:'neu',hdf:'hd',kd:3,ke0:5,...CASES.libre.p};
+const P={shV:1,shNa:1,shK:1,speed:4,nam:'neu',hdf:'hd',kd:3,ke0:5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
 const KNA=0.18,VDNA=18; // L/min de clairance diffusive du sodium · litres de distribution (KNA/VDNA = 1/100 min)
 const qsubOf=()=>P.hdf==='hd'?0:(P.hdf==='pre'?200:90)/1000; // L/min réinjectés en HDF
@@ -434,7 +437,7 @@ const cell=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})" opacity=".5
  <text x="402" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Bras, fistule</text>
  <text x="402" y="267" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">et 2 aiguilles</text>
  <path d="M72 146H65V448H72" fill="none" stroke="var(--water)" stroke-width="2"/>
- <text transform="translate(57,297) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--water)">Extracellulaire ≈ 20 % · même Na</text>`;
+ <text transform="translate(57,297) rotate(-90)" text-anchor="middle" font-size="12.5" font-weight="700" letter-spacing="1" fill="var(--water)">Extracellulaire ≈ 20 %<tspan id="exNa"> · même Na</tspan></text>`;
 }
 // tracé ECG d'un cycle, déformé par la kaliémie : T pointue, PR allongé, QRS élargi, onde U si K bas
 function ecgCycle(k){
@@ -505,6 +508,10 @@ function schema(){
  const SB=hdfOn?SUBL(ry):[],LS=P.hdf==='pre'?LSPRE:LSPOST,conv=hdfOn?qs*S.t/1000+S.uf/1000:0;
  let sd='';if(hdfOn)for(let u=sph%24;u<LS;u+=24){const p=along(SB,u);if(p)sd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1.2"/>`}
  const oOn=S.qic>3;
+ const dNaT=S.na-NA0,dNaS=Math.abs(dNaT)>=.1?` (${dNaT>0?'+':'−'}${nf(Math.abs(dNaT))})`:'';
+ const gS=v=>(Math.abs(v*0.0584)<.05?'':v>0?'+':'−')+nf(Math.abs(v*0.0584)); // mmol de sodium → grammes de sel
+ const mS=v=>(Math.abs(v)<.5?'':v>0?'+':'−')+Math.round(Math.abs(v));
+ const shV=P.shV,shNa=P.shNa,shK=P.shK;
  const kHi=S.ke>=6,kCol=kHi?'var(--blood)':S.ke<3.5?'var(--warn)':'var(--k)',kA=S.ke<P.ke0-.05?' ↓':'';
  const dNa=S.nad-S.na,naOut=dNa>0.25,naIn=dNa<-0.25,naA=S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':'';
  // flèches : l'eau sort des cellules si le sodium monte, elle y entre s'il baisse
@@ -529,33 +536,37 @@ function schema(){
    <circle cx="${px(em)}" cy="${EC.y+103.5}" r="5.5" fill="${mc}" stroke="#0b1a16" stroke-width="1.5"/>
    <text x="${EC.x+8}" y="${EC.y+121}" font-size="10" font-weight="700" fill="${mc}">repos ${em.toFixed(0)} mV</text>
    <text x="${EC.x+EC.w-8}" y="${EC.y+121}" text-anchor="end" font-size="10" font-weight="700" fill="#ff8f8f">seuil ${SEUIL} mV</text>`}
+ if(!P.shK)$('ecg').innerHTML='';
+ $('exNa').textContent=P.shNa?' · même Na':'';
  $('dyn').innerHTML=`
  <text x="812" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#8fe0b4">Générateur</text>
  <circle cx="742" cy="54" r="5" fill="${mal?'#ff5252':'#5fd39a'}"/>
- <text x="4" y="52" font-size="14" font-weight="700" fill="var(--ink)">Surcharge</text>
+ ${!shV?'':`<text x="4" y="52" font-size="14" font-weight="700" fill="var(--ink)">Surcharge</text>`}
+ ${!shV?'':`
  <rect x="8" y="${GY}" width="30" height="${GH}" rx="10" fill="var(--bg)"/>
  <rect x="8" y="${GY+GH-gf}" width="30" height="${gf}" rx="${Math.min(10,gf/2)}" fill="var(--water)" opacity=".75"/>${gt}
  <rect x="8" y="${GY}" width="30" height="${GH}" rx="10" fill="none" stroke="var(--ink)" stroke-width="2"/>
  <text x="4" y="476" font-size="20" font-weight="700" fill="${tot<-0.05?'var(--blood)':'var(--water)'}">${nf(Math.abs(tot)<0.05?0:tot)} L</text>
  <text x="4" y="490" font-size="11" fill="var(--mut)">${tot<-0.05?'sous le':'au-dessus du'}</text><text x="4" y="502" font-size="11" fill="var(--mut)">poids sec</text>
+`}
  ${S.pas<100?`<ellipse cx="203" cy="73" rx="27" ry="34" fill="light-dark(#dfe6ea,#8b979f)" opacity="${mal?.85:.45}"/>`:''}
  <g transform="translate(203,73)" fill="none" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round">${urg?'<path d="M-14 -6l6 5m0 -5l-6 5M8 -6l6 5m0 -5l-6 5"/>':mal?'<path d="M-15 -3h8M7 -3h8"/>':'<path d="M-11 -5v3M11 -5v3"/>'}<path d="${mal?'M-8 18Q0 11 8 18':S.pas<100?'M-7 15h14':'M-9 12Q0 20 9 12'}"/></g>
  <rect x="${X0}" y="142" width="${X1-X0}" height="176" rx="16" fill="var(--waterbg)" stroke="var(--water)" stroke-width="2"/>
- ${wi}${fx}${CELLS.map(c=>cell(c[0],c[1],(c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25))).toFixed(3))).join('')}
+ ${shV?wi:''}${fx}${CELLS.map(c=>cell(c[0],c[1],(c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25))).toFixed(3))).join('')}
  <text x="${MX}" y="199" text-anchor="middle" font-size="13" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="light-dark(#7b3fb3,#c79bee)">Intracellulaire ≈ 40 %</text>
- <text x="${MX}" y="218" text-anchor="middle" font-size="14" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>
- <text x="${MX}" y="236" text-anchor="middle" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ≈ 12<tspan font-size="10.5" fill="var(--k)"> · K ≈ 140 mmol/L</tspan></text>
+ ${shV?`<text x="${MX}" y="218" text-anchor="middle" font-size="14" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="light-dark(#7b3fb3,#c79bee)">${nf(VB.ic-S.ic/1000,Math.abs(S.ic)>=5?2:0)} L${Math.abs(S.ic)>=5?`<tspan font-size="11" dx="5">${S.ic>0?'a cédé':'a gagné'} ${nf(Math.abs(S.ic)/1000,2)}</tspan>`:''}</text>`:''}
+ ${(shNa||shK)?`<text x="${MX}" y="236" text-anchor="middle" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">${shNa?'Na ≈ 12':''}<tspan font-size="10.5" fill="var(--k)">${shK?(shNa?' · ':'')+'K ≈ 140':''}</tspan><tspan font-size="10.5"> mmol/L</tspan></text>`:''}
  <text x="121" y="281" font-size="13" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">Interstitiel ≈ 15 %</text>
- <text x="121" y="298" font-size="15" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
- <text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA}</tspan><tspan font-size="10.5"> mmol/L</tspan></text>
+ ${shV?`<text x="121" y="298" font-size="15" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>`:''}
+ ${(shNa||shK)?`<text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">${shNa?`Na ${nf(S.na,1)}${naA}`:''}<tspan font-size="10.5">${shNa?dNaS:''}</tspan><tspan font-size="10.5" fill="${kCol}">${shK?(shNa?' · ':'')+`K ${nf(S.ke,1)}${kA}`:''}</tspan><tspan font-size="10.5"> mmol/L</tspan></text>`:''}
  <rect x="${X0}" y="${vt}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(36,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+4*S.vc).toFixed(1)}"/>
- ${rf}
- <text x="${MX}" y="338" text-anchor="middle" font-size="13" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling <tspan font-size="15" fill="var(--water)">${Math.round(qr)} mL/h</tspan></text>
- ${S.vc>0.08?`<text x="${MX}" y="${vt-7}" text-anchor="middle" font-size="12" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
+ ${shV?rf:''}
+ ${shV?`<text x="${MX}" y="338" text-anchor="middle" font-size="13" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling <tspan font-size="15" fill="var(--water)">${Math.round(qr)} mL/h</tspan></text>`:''}
+ ${shV&&S.vc>0.08?`<text x="${MX}" y="${vt-7}" text-anchor="middle" font-size="12" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="${S.vc>0.95?'var(--blood)':'var(--warn)'}">${S.vc>0.95?'vasoconstriction maximale':'le vaisseau se contracte'}</text>`:''}
  <path transform="translate(122,462) scale(${(.75+0.13*Math.max(0,Math.sin(hph*6.283))).toFixed(3)})" d="M0 11C-18 -1 -12 -13 -5 -12C-2 -12 0 -9 0 -7C0 -9 2 -12 5 -12C12 -13 18 -1 0 11z" fill="var(--blood)"/>
  <text x="136" y="466" font-size="13" font-weight="700" fill="var(--blood)">Plasmatique ≈ 5 %</text>
- <text x="136" y="483" font-size="15" font-weight="700" fill="var(--blood)">${nf(VB.pl+vx)} L<tspan font-size="11" dx="5" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx>=0?`dont ${nf(vx,2)} en excès`:`déficit ${nf(-vx,2)}`}</tspan></text>
- <text x="136" y="499" font-size="12.5" font-weight="700" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA} mmol/L</tspan></text>
+ ${shV?`<text x="136" y="483" font-size="15" font-weight="700" fill="var(--blood)">${nf(VB.pl+vx)} L<tspan font-size="11" dx="5" fill="${vx<0?'var(--blood)':'var(--water)'}">${vx>=0?`dont ${nf(vx,2)} en excès`:`déficit ${nf(-vx,2)}`}</tspan></text>`:''}
+ ${(shNa||shK)?`<text x="136" y="499" font-size="12.5" font-weight="700" fill="var(--na)">${shNa?`Na ${nf(S.na,1)}${naA}`:''}<tspan font-size="10.5" fill="${kCol}">${shK?(shNa?' · ':'')+`K ${nf(S.ke,1)}${kA}`:''}</tspan><tspan font-size="10.5" fill="var(--ink)">${shNa&&Math.abs(selG())>=.05?' · sel '+gS(-naTot())+' g':''}</tspan></text>`:''}
  ${S.sit?`<text x="${MX}" y="${CY+4}" text-anchor="middle" font-size="11" font-weight="700" stroke="var(--bloodbg)" stroke-width="4" paint-order="stroke" fill="var(--warn)">assis : 0,3 L dans les jambes</text>`:''}
  ${tube(ART,'var(--blood)','var(--bloodbg)')}${tube(VEN,'var(--blood)','var(--bloodbg)')}
  ${tube(DIAL.slice(0,3),'var(--dial)','var(--waterbg)')}${tube(DIAL.slice(5),'var(--dial)','var(--waterbg)')}
@@ -579,43 +590,53 @@ ${tube(UFL,'var(--uf)','var(--ufbg)')}
  <text x="${GX}" y="${GN.y+22}" text-anchor="middle" font-size="12" font-weight="700" fill="#13212c">UF</text>
  <text x="${GX}" y="${GN.y+38}" text-anchor="middle" font-size="10" fill="#13212c">pompe</text>
  <text x="660" y="${DZ.y-14}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Rein artificiel</text>
- <text x="846" y="${hdfOn?GN.y-16:GN.y+4}" text-anchor="middle" font-size="${hdfOn?13:16}" font-weight="700" fill="var(--uf)">${Math.round(qf+qs*60)} mL/h${hdfOn?' au total':''}</text>
+ ${shV?`<text x="846" y="${hdfOn?GN.y-16:GN.y+4}" text-anchor="middle" font-size="${hdfOn?13:16}" font-weight="700" fill="var(--uf)">${Math.round(qf+qs*60)} mL/h${hdfOn?' au total':''}</text>`:''}
  ${hdfOn?`<text x="846" y="${GN.y-2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--dial)">dont ${qs*60} réinjectés</text>`:''}
  <text x="660" y="${DZ.y+DZ.h+18}" text-anchor="middle" font-size="11" fill="var(--mut)">sang ↓ · dialysat ↑</text>
  <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
  <text x="728" y="293" font-size="11" fill="var(--mut)">dialysat</text>
- <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-NA0)<.5?'var(--mut)':'var(--na)'}">Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}<tspan dx="10" fill="var(--k)">K ${P.kd}</tspan></text>
- <text x="846" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--uf)">${hdfOn?'net '+Math.round(qf)+' mL/h':'eau retirée →'}</text>
+ <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-NA0)<.5?'var(--mut)':'var(--na)'}">${shNa?`Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}`:''}<tspan dx="${shNa?10:0}" fill="var(--k)">${shK?`K ${P.kd}`:''}</tspan></text>
+ ${shV?`<text x="846" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--uf)">${hdfOn?'net '+Math.round(qf)+' mL/h':'eau retirée →'}</text>`:''}
  <rect x="525" y="201" width="70" height="18" rx="4" fill="var(--ink)"/>
  <text x="560" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
- <text x="602" y="190" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${n} globules vus</text>
- <text x="572" y="434" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>
- <text x="572" y="457" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>
- <rect x="458" y="469" width="13" height="13" rx="3" fill="var(--waterbg)" stroke="var(--water)" stroke-width="1.5"/><text x="475" y="480" font-size="12" fill="var(--ink)">eau normale</text>
- <circle cx="554" cy="476" r="4.5" fill="var(--water)"/><text x="562" y="480" font-size="12" fill="var(--ink)">eau en excès</text>
- <circle cx="646" cy="476" r="4.5" fill="var(--blood)"/><text x="654" y="480" font-size="12" fill="var(--ink)">globules</text>
- <text x="572" y="498" text-anchor="middle" font-size="11" fill="var(--mut)">volumes d'eau : repères pour un adulte de 70 kg</text>
- <text x="996" y="52" text-anchor="end" font-size="14" font-weight="700" fill="var(--uf)">Volume d'UF</text>
- <rect x="962" y="${GY+GH-uh}" width="30" height="${uh}" rx="${Math.min(10,uh/2)}" fill="var(--uf)" opacity=".8"/>${ut}
- <rect x="962" y="${GY}" width="30" height="${GH}" rx="10" fill="none" stroke="var(--ink)" stroke-width="2"/>
+ ${shV?`<text x="602" y="190" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${n} globules vus</text>`:''}
+ ${shV?`<text x="572" y="434" text-anchor="middle" font-size="42" font-weight="700" fill="${r<tolVsr()+1.5?'var(--blood)':'var(--ink)'}">VSR ${nf(r,0)} %</text>`:''}
+ ${shV?`<text x="572" y="457" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Hb ${nf(P.hb0||11)} → ${nf((P.hb0||11)*100/r)} g/dL</text>`:''}
+ ${shV?`<rect x="458" y="469" width="13" height="13" rx="3" fill="var(--waterbg)" stroke="var(--water)" stroke-width="1.5"/><text x="475" y="480" font-size="12" fill="var(--ink)">eau normale</text>`:''}
+ ${shV?`<circle cx="554" cy="476" r="4.5" fill="var(--water)"/><text x="562" y="480" font-size="12" fill="var(--ink)">eau en excès</text>`:''}
+ ${shV?`<circle cx="646" cy="476" r="4.5" fill="var(--blood)"/><text x="654" y="480" font-size="12" fill="var(--ink)">globules</text>`:''}
+ ${shV?`<text x="572" y="498" text-anchor="middle" font-size="11" fill="var(--mut)">volumes d'eau : repères pour un adulte de 70 kg</text>`:''}
+ ${shV?`<text x="996" y="52" text-anchor="end" font-size="14" font-weight="700" fill="var(--uf)">Volume d'UF</text>`:''}
+ ${shV?`<rect x="962" y="${GY+GH-uh}" width="30" height="${uh}" rx="${Math.min(10,uh/2)}" fill="var(--uf)" opacity=".8"/>${ut}`:''}
+ ${shV?`<rect x="962" y="${GY}" width="30" height="${GH}" rx="10" fill="none" stroke="var(--ink)" stroke-width="2"/>`:''}
  <path d="M954 ${oy}H994" stroke="var(--blood)" stroke-width="2.5" stroke-dasharray="5 3"/>
- <text x="996" y="476" text-anchor="end" font-size="20" font-weight="700" fill="var(--uf)">${nf(S.uf/1000)} L</text>
- <text x="996" y="490" text-anchor="end" font-size="11" fill="var(--mut)">retirés</text><text x="996" y="502" text-anchor="end" font-size="11" font-weight="700" fill="var(--blood)">objectif ${nf(S.ufT)} L</text>
+ ${shV?`<text x="996" y="476" text-anchor="end" font-size="20" font-weight="700" fill="var(--uf)">${nf(S.uf/1000)} L</text>`:''}
+ ${shV?`<text x="996" y="490" text-anchor="end" font-size="11" fill="var(--mut)">retirés</text><text x="996" y="502" text-anchor="end" font-size="11" font-weight="700" fill="var(--blood)">objectif ${nf(S.ufT)} L</text>`:''}
  <g class="${mal?'urg':''}">
   ${mal?`<rect x="728" y="336" width="156" height="96" rx="12" fill="var(--blood)"/>`:''}
   <text x="806" y="358" text-anchor="middle" font-size="13" font-weight="700" fill="${mal?'#fff':'var(--mut)'}">${urg?'URGENCE':mal?'MALAISE':'PA · FC'}</text>
   <text x="806" y="390" text-anchor="middle" font-size="28" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
   <text x="806" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>
- <text x="806" y="444" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mut)">BILAN DU SODIUM</text>
- <text x="806" y="460" text-anchor="middle" font-size="11" font-weight="700" fill="var(--na)">diffusif ${Math.abs(S.naD)<.5?'':S.naD>0?'+':'−'}${Math.round(Math.abs(S.naD))} · convectif +${Math.round(S.naC)}</text>
- <text x="806" y="476" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">total ${naTot()>=0?'+':'−'}${Math.round(Math.abs(naTot()))} mmol · ${nf(Math.abs(selG()))} g</text>`;
+ ${!shNa?'':`<text x="730" y="432" font-size="8.5" font-weight="700" fill="var(--mut)">BILAN DU SODIUM</text>
+ <text x="834" y="432" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--mut)">mmol</text>
+ <text x="886" y="432" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--mut)">g de sel</text>
+ <text x="730" y="447" font-size="10.5" fill="var(--na)">diffusif</text>
+ <text x="834" y="447" text-anchor="end" font-size="11" font-weight="700" fill="var(--na)">${mS(S.naD)}</text>
+ <text x="886" y="447" text-anchor="end" font-size="11" font-weight="700" fill="var(--na)">${gS(S.naD)}</text>
+ <text x="730" y="461" font-size="10.5" fill="var(--water)">convectif</text>
+ <text x="834" y="461" text-anchor="end" font-size="11" font-weight="700" fill="var(--water)">${mS(S.naC)}</text>
+ <text x="886" y="461" text-anchor="end" font-size="11" font-weight="700" fill="var(--water)">${gS(S.naC)}</text>
+ <line x1="728" y1="467" x2="888" y2="467" stroke="var(--mut)" stroke-width="1"/>
+ <text x="730" y="479" font-size="11" font-weight="700" fill="var(--ink)">total</text>
+ <text x="834" y="479" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${mS(naTot())}</text>
+ <text x="886" y="479" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${gS(naTot())}</text>`}`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
 // ---------- les « ? » du schéma (fixes : ils ne sont pas redessinés à chaque image)
 const QI={
- ic:{x:281,y:199,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
+ ic:{x:293,y:199,l:'Le secteur intracellulaire',side:'right',h:`<b>Le secteur intracellulaire</b><p class="big">≈ 40 % du poids · ≈ 28 L pour 70 kg</p><p>L'eau à l'intérieur des cellules : environ les deux tiers de l'eau du corps (eau totale ≈ 60 % du poids, ≈ 42 L).</p><p>Elle se déplace en dernier, par osmose, selon la concentration du sang (le sodium) : des cellules vers le secteur interstitiel, puis vers le plasma. Pendant la séance, elle n'en cède qu'une petite partie, car l'UF retire l'eau et le sel ensemble : la natrémie bouge peu.</p>
    <p><b>Na ≈ 12, K ≈ 140 : c'est l'inverse du dehors.</b> Dehors (interstitiel et plasma), le sodium domine, ≈ 140, et le potassium est bas, ≈ 5. Dedans, c'est le potassium qui domine, ≈ 140, et le sodium est presque absent. La pompe Na/K de la membrane entretient cet écart en permanence.</p>
    <p>Au total, il y a <b>autant de particules des deux côtés</b> (≈ 290 mOsm/L), mais ce ne sont pas les mêmes : c'est pour cela que l'eau ne bouge pas. Si le sodium du dehors monte, le dehors devient plus concentré et l'eau sort des cellules.</p>
    <p class="hint">C'est aussi la réserve de potassium du corps : environ 98 % du potassium est ici. Une hyperkaliémie se joue sur les 2 % qui restent dans le sang. Le potassium n'est pas simulé sur cette page : les valeurs en K sont des ordres de grandeur.</p>`},
@@ -695,17 +716,17 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
  const L=48,R=main?40:12,T=12,B=24,sx=t=>L+t/P.dur*(W-L-R),sy=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
  let g='',late='';
- if(main){const UM=1500,UY=v=>sy(ymin+Math.max(0,Math.min(1,v/UM))*(100-ymin)),c='var(--uf)';
+ if(main&&P.shV){const UM=1500,UY=v=>sy(ymin+Math.max(0,Math.min(1,v/UM))*(100-ymin)),c='var(--uf)';
   if(hist.length>1){const p=hist.map(h=>sx(h.t).toFixed(1)+','+UY(h.q||0).toFixed(1)).join(' ');
    g+=`<polygon points="${sx(hist[0].t).toFixed(1)},${H-B} ${p} ${sx(hist[hist.length-1].t).toFixed(1)},${H-B}" fill="${c}" opacity=".22"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`}
   for(const v of [750,1500])late+=`<line x1="${L}" x2="${L+12}" y1="${UY(v)}" y2="${UY(v)}" stroke="${c}" stroke-width="2"/><text x="${L+15}" y="${UY(v)+4}" font-size="10.5" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke" fill="${c}">${v}</text>`;
-  const l=hist[hist.length-1];if(l&&W>420)late+=`<text x="${W-R-4}" y="${H-B-7}" text-anchor="end" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" fill="${c}">UF ${Math.round(l.q||0)} mL/h</text>`}
+  const l=hist[hist.length-1];if(l&&W>420)late+=`<text x="${W-R-4}" y="${T+13}" text-anchor="end" font-size="12.5" font-weight="700" stroke="var(--bg)" stroke-width="3.5" paint-order="stroke" fill="${c}">UF ${Math.round(l.q||0)} mL/h</text>`}
  for(const v of ticks)g+=`<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--line)"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}${unit}</text>`;
  for(let h=0;h<=P.dur;h+=60)g+=`<text x="${sx(h)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mut)">${h/60} h</text>`;
  for(const l of lines){if(l.pts){g+=`<polyline points="${l.pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 5"/>`+(W>420?`<text x="${W-R-4}" y="${sy(l.pts[l.pts.length-1][1])+18}" text-anchor="end" font-size="12" fill="${l.c}">${l.t}</text>`:'');continue}
   if(l.v<ymin||l.v>ymax)continue;
   g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-width="2" stroke-dasharray="6 5"/>`+(W>420?`<text x="${l.left?L+6:W-R-4}" y="${sy(l.v)+(l.below?16:-6)}" text-anchor="${l.left?'start':'end'}" font-size="12" fill="${l.c}">${l.t}</text>`:'')}
- if(main){const NY=v=>T+(148-v)/20*(H-T-B),col='var(--na)';
+ if(main&&P.shNa){const NY=v=>T+(148-v)/20*(H-T-B),col='var(--na)';
   for(const v of [148,143,138,133,128])g+=`<text x="${W-R+4}" y="${NY(v)+4}" font-size="11" fill="${col}">${v===148?'Na 148':v}</text>`;
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.nad))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
@@ -725,7 +746,9 @@ function render(){
  lines.push({v:tv,c:'var(--warn)',t:'malaise attendu vers '+nf(tv,0)+' % (inconnu de la machine)',below:true});
  chart($('gRbv'),'r',70,101,[100,95,90,85,80,75,70],lines,' %',true);
  chart($('gPa'),'p',50,190,[60,100,140,180],[{v:90,c:'var(--blood)',t:'90 mmHg : malaise'}],'');
- chart($('gK'),'ke',2,8,[8,6,4],[{v:6,c:'var(--blood)',t:'6 : hyperkaliémie'},{v:3.5,c:'var(--warn)',t:'3,5 : hypokaliémie',below:true,left:true}],'');
+ $('figK').style.display=$('lgK').style.display=P.shK?'':'none';
+ $('lgNa').style.display=P.shNa?'':'none';$('lgUF').style.display=P.shV?'':'none';
+ if(P.shK)chart($('gK'),'ke',2,8,[8,6,4],[{v:6,c:'var(--blood)',t:'6 : hyperkaliémie'},{v:3.5,c:'var(--warn)',t:'3,5 : hypokaliémie',below:true,left:true}],'');
  const r=vsr(),sl=slope(),mal=S.pas<90;
  $('sQ').textContent=Math.round(S.quf)+' mL/h';$('sRf').textContent=Math.round(Math.max(0,S.qref))+' mL/h';$('sUF').textContent=nf(S.uf/1000)+' / '+nf(S.ufT)+' L';
  $('sR').textContent=nf(r,1)+' %';$('sP').textContent=Math.round(S.pas)+'/'+pad()+' · '+Math.round(S.fc);
@@ -789,6 +812,7 @@ function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).t
 for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf','ke0'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
 seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);seg('nam',v=>{P.nam=v;S.nad=nadOf()});seg('hdf',v=>P.hdf=v);
+for(const b of $('shw').children)b.onclick=()=>{P['sh'+b.dataset.v]=P['sh'+b.dataset.v]?0:1;b.setAttribute('aria-pressed',P['sh'+b.dataset.v]?'true':'false');render()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openQ(null)});
 $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
