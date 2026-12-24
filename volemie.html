@@ -269,6 +269,8 @@ const CASES={
 let cas='libre';
 const P={speed:4,nam:'neu',hdf:'hd',kd:3,ke0:5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
+const KNA=0.18,VDNA=18; // L/min de clairance diffusive du sodium · litres de distribution (KNA/VDNA = 1/100 min)
+const qsubOf=()=>P.hdf==='hd'?0:(P.hdf==='pre'?200:90)/1000; // L/min réinjectés en HDF
 const NA0=138,NAK=100,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
 const nadOf=()=>{
  if(P.nam==='haut')return NA0+5;if(P.nam==='bas')return NA0-5;if(P.nam!=='auto')return NA0;
@@ -282,7 +284,9 @@ const SEUIL=-70; // seuil de déclenchement du potentiel d'action, en mV
 // potentiel de repos : fixé par le rapport potassium dedans / dehors, avec la petite fuite sodique
 const emOf=()=>-61.5*Math.log10((140+0.012*12)/(Math.max(1,S.ke)+0.012*S.na));
 const kReb=()=>(VE*S.ke+VI*S.ki)/(VE+VI); // kaliémie d'équilibre : le rebond attendu après la séance
-const sel=()=>(S.na-NA0)*EAU*0.0585; // grammes de sel gardés (+) ou perdus (−) par rapport à un dialysat égal au patient
+const naTot=()=>S.naD+S.naC;              // mmol de sodium retirés au patient sur la séance
+const selG=()=>naTot()*0.0584;            // le même bilan en grammes de sel
+const sel=()=>-S.naD*0.0584;              // sel gardé (+) ou perdu (−) par le seul échange avec le dialysat
 let S,hist,run=false,last=0,acc=0,sc=null,snaps=[],pas=false;
 const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(7);
 const dots=Array.from({length:100},()=>({x:rnd(),y:rnd()}));
@@ -296,7 +300,7 @@ const refAt=t=>{const tau=Math.max(12,(100-P.lim)*S.bv0/(100*VSRN*qLim()));retur
 function reset(){
  const bv0=BV0();
  const pv0=BVN*(1-H0)+SH()*P.sur*1000;
- S={ufT:P.uf,t:0,qc:Math.min(QMAX,1.8*P.uf*1000/P.dur),dvs:0,rLast:100,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,ke:P.ke0,ki:P.ke0,kRem:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
+ S={ufT:P.uf,t:0,qc:Math.min(QMAX,1.8*P.uf*1000/P.dur),dvs:0,rLast:100,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,ke:P.ke0,ki:P.ke0,kRem:0,naD:0,naC:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
  hist=[];snaps=[];run=false;sc=null;wps.length=0;$('bPlay').textContent='▶ Lancer';
  S.nad=nadOf();
  syncToggles();setMsg('','');snap();render();
@@ -329,7 +333,11 @@ function step(dt){
  if(S.t<P.dur){const jk=KCL*(S.ke-P.kd),jc=VI*KTR*(S.ki-S.ke);
   S.ke+=(-jk+jc)/VE*dt;S.ki-=KTR*(S.ki-S.ke)*dt;S.kRem+=jk*dt}
  const rn=vsr();S.dvs+=((rn-S.rLast)/dt*60-S.dvs)*Math.min(1,dt*0.3);S.rLast=rn; // pente du dVS, lissée, en %/h
- S.nad=nadOf();const dna=(S.nad-S.na)/NAK*dt,wna=ICV*dna/S.na;
+ S.nad=nadOf();
+ // bilan du sodium : diffusif par le gradient avec le dialysat (la substitution de l'HDF l'amplifie), convectif avec l'eau retirée
+ const Jd=(KNA+qsubOf())*(S.na-S.nad),Jc=q/1000*S.na;
+ S.naD+=Jd*dt;S.naC+=Jc*dt;
+ const dna=-Jd/VDNA*dt,wna=ICV*dna/S.na;
  S.na+=dna;S.ic+=wna;S.is+=0.75*wna;S.pv+=0.25*wna; // l'eau des cellules se répartit : 3/4 interstitiel, 1/4 plasma
  // PA : la vasoconstriction compense la baisse de volume, puis lâche
  const eff=bv()+(S.trend?250:0);
@@ -358,7 +366,7 @@ function slope(){return S.uf>200?(vsr()-100)/(S.uf/1000):null}
 const pad=()=>Math.round(S.pas*0.55);
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+c}
 const kFin=()=>' K '+nf(S.ke,1)+', rebond attendu vers '+nf(kReb(),1)+'.';
-const naFin=()=>{const g=sel();return g>=2?' Sel gardé : '+Math.round(g)+' g, donc soif et environ '+nf(g/9)+' L de plus à la prochaine séance.':g<=-2?' Natrémie basse : l\'eau est entrée dans les cellules (crampes, céphalées).':P.nam==='auto'?' Sodium revenu au départ : presque pas de sel gardé.':''};
+const naFin=()=>{const t=selG(),g=sel();return ' Bilan du sodium : '+nf(Math.abs(t))+' g de sel '+(t>=0?'retirés au':'apportés au')+' patient.'+(g>=2?' Le dialysat lui en a rendu '+Math.round(g)+' g : soif et environ '+nf(g/9)+' L de plus à la prochaine séance.':g<=-2?' Natrémie en baisse : l\'eau entre dans les cellules (crampes, céphalées).':'')};
 function status(){
  const r=vsr();
  if(S.done){const got=S.uf/1000,ok=got>=S.ufT-0.05;return setMsg((ok?'Fin de séance : '+nf(got)+' L retirés, VSR '+nf(r,0)+' %.':'Fin : seulement '+nf(got)+' L retirés sur '+nf(S.ufT)+' L prescrits.')+naFin()+kFin(),S.minPas<90?'warn':ok?'good':'warn')}
@@ -493,7 +501,7 @@ function schema(){
  const GY=TK.y,GH=TK.h,gf=Math.max(0,Math.min(1,tot/5))*GH,uL=Math.max(0,S.uf/1000),uh=Math.min(1,uL/5)*GH,oy=GY+GH-Math.min(1,S.ufT/5)*GH;
  // les deux jauges ont la même échelle : ce qui quitte la gauche arrive à droite
  let gt='',ut='';for(let l=1;l<5;l++){const y=GY+GH-l/5*GH;gt+=`<path d="M30 ${y}H38" stroke="var(--ink)"/><text x="28" y="${y+4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`;ut+=`<path d="M962 ${y}H970" stroke="var(--ink)"/><text x="973" y="${y+4}" font-size="11" font-weight="700" fill="var(--ink)">${l}</text>`}
-  const hdfOn=P.hdf!=='hd',qs=hdfOn?(P.hdf==='pre'?200:90):0,ry=P.hdf==='pre'?148:272;
+  const hdfOn=P.hdf!=='hd',qs=Math.round(qsubOf()*1000),ry=P.hdf==='pre'?148:272;
  const SB=hdfOn?SUBL(ry):[],LS=P.hdf==='pre'?LSPRE:LSPOST,conv=hdfOn?qs*S.t/1000+S.uf/1000:0;
  let sd='';if(hdfOn)for(let u=sph%24;u<LS;u+=24){const p=along(SB,u);if(p)sd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1.2"/>`}
  const oOn=S.qic>3;
@@ -539,7 +547,7 @@ function schema(){
  <text x="${MX}" y="236" text-anchor="middle" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ≈ 12<tspan font-size="10.5" fill="var(--k)"> · K ≈ 140 mmol/L</tspan></text>
  <text x="121" y="281" font-size="13" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">Interstitiel ≈ 15 %</text>
  <text x="121" y="298" font-size="15" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--water)">${nf(VB.is+S.is/1000)} L<tspan font-size="11" dx="5">${S.is>=50?`dont ${nf(isL)} en excès`:S.is<=-50?`déficit ${nf(-S.is/1000)}`:'sans excès'}</tspan></text>
- <text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA}</tspan><tspan font-size="10.5" fill="${sel()>0?'var(--warn)':'var(--na)'}">${Math.abs(sel())>=.5?' · sel '+(sel()>0?'+':'−')+nf(Math.abs(sel()))+' g':' mmol/L'}</tspan></text>
+ <text x="121" y="314" font-size="12.5" font-weight="700" stroke="var(--waterbg)" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke" fill="var(--na)">Na ${nf(S.na,1)}${naA}<tspan font-size="10.5" fill="${kCol}"> · K ${nf(S.ke,1)}${kA}</tspan><tspan font-size="10.5"> mmol/L</tspan></text>
  <rect x="${X0}" y="${vt}" width="${X1-X0}" height="${tubeH}" rx="${Math.min(36,tubeH/2)}" fill="var(--bloodbg)" stroke="var(--blood)" stroke-width="${(2+4*S.vc).toFixed(1)}"/>
  ${rf}
  <text x="${MX}" y="338" text-anchor="middle" font-size="13" font-weight="700" stroke="light-dark(#fbe6d4,#4a352a)" stroke-width="5" stroke-linejoin="round" paint-order="stroke" fill="var(--ink)">${qr<-5?'↑':'↓'} Refilling <tspan font-size="15" fill="var(--water)">${Math.round(qr)} mL/h</tspan></text>
@@ -599,7 +607,9 @@ ${tube(UFL,'var(--uf)','var(--ufbg)')}
   <text x="806" y="390" text-anchor="middle" font-size="28" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
   <text x="806" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>
- <text x="806" y="460" text-anchor="middle" font-size="11" fill="var(--mut)">Na et K du patient : voir le schéma</text>`;
+ <text x="806" y="444" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mut)">BILAN DU SODIUM</text>
+ <text x="806" y="460" text-anchor="middle" font-size="11" font-weight="700" fill="var(--na)">diffusif ${Math.abs(S.naD)<.5?'':S.naD>0?'+':'−'}${Math.round(Math.abs(S.naD))} · convectif +${Math.round(S.naC)}</text>
+ <text x="806" y="476" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">total ${naTot()>=0?'+':'−'}${Math.round(Math.abs(naTot()))} mmol · ${nf(Math.abs(selG()))} g</text>`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
@@ -627,6 +637,14 @@ const QI={
    <p><b>Pendant la séance.</b> La chute est très rapide la première heure, quand l'écart entre le sang et le dialysat est maximal : environ la moitié de la baisse totale. Ensuite elle ralentit, car les cellules ne rendent leur potassium que lentement. Après la séance, ce potassium ressort : c'est le <b>rebond</b>, de l'ordre de +1 mmol/L en quelques heures. Un dosage fait juste après la séance sous-estime donc la vraie valeur.</p>
    <p><b>Le potassium du dialysat</b> se règle sur prescription, en général de 1 à 3 mmol/L. Trop bas, il fait chuter la kaliémie trop vite et expose lui aussi aux troubles du rythme, surtout chez le patient digitalisé ou coronarien.</p>
    <p class="hint">Modèle simplifié à deux compartiments : il montre l'allure de la courbe, pas des valeurs à appliquer. Réglages dans « Ce qu'on donne à la machine » et « Ce que la machine ne sait pas ».</p>`},
+ nabil:{x:906,y:460,l:'Le bilan du sodium de la séance',side:'left',h:`<b>Le bilan du sodium : diffusif, convectif, total</b>
+   <p>Les machines récentes affichent ce bilan, parfois sous le nom de gestion du sodium. Il répond à une question simple : <b>à la fin de la séance, le patient a-t-il perdu ou gagné du sel ?</b> Deux chemins s'additionnent.</p>
+   <p><b>Le sodium convectif</b> part avec l'eau. Chaque litre d'ultrafiltrat emporte le sodium qu'il contenait, à peu près la natrémie du patient : retirer 3 L à 138 mmol/L, c'est retirer environ 400 mmol, soit 24 g de sel. Ce chemin est toujours sortant, il ne dépend que du volume retiré, et il ne change pas la natrémie, puisqu'on enlève l'eau et le sel ensemble.</p>
+   <p><b>Le sodium diffusif</b> traverse la membrane dans le sens du gradient, comme l'urée. Si le dialysat est plus pauvre que le patient, le sodium sort en plus : le bilan s'alourdit et la natrémie baisse. S'il est plus riche, le sodium entre : le patient en gagne et sa natrémie monte. C'est ce chemin que l'on règle avec la conductivité, et lui seul modifie la natrémie.</p>
+   <p><b>Le total</b> est la somme des deux, en millimoles ou en grammes de sel. C'est ce chiffre qui décide de la soif et de la prise de poids d'ici la prochaine séance : environ 9 g de sel retiennent 1 L d'eau.</p>
+   <p><b>En hémodiafiltration</b>, la substitution fait passer beaucoup plus de liquide à travers la membrane : l'échange diffusif est amplifié, dans un sens comme dans l'autre. C'est une des raisons pour lesquelles ces modules de gestion du sodium se sont développés avec l'HDF.</p>
+   <p><b>À quoi ça sert, en pratique.</b> Viser un bilan neutre ou légèrement sortant évite deux pièges : le dialysat trop riche, qui soulage la séance mais laisse le patient assoiffé et hypertendu, et le dialysat trop pauvre, qui vide le sodium, fait chuter la natrémie et rend la fin de séance pénible. Le mode « Auto » du sodium de cette page fait exactement ce compromis : il donne du sodium quand le volume sanguin décroche, puis le reprend avant la fin.</p>
+   <p class="hint">Convention ici : <b>+</b> veut dire retiré au patient, <b>−</b> apporté au patient. Modèle simplifié ; la clairance diffusive du sodium est fixée à 180 mL/min.</p>`},
  klit:{x:508,y:170,l:'Ce que dit la littérature sur le potassium',side:'left',h:`<b>Le potassium : ce que dit la littérature</b>
    <p><b>Un enjeu de mort subite.</b> La mort subite est la première cause de décès en hémodialyse, avec un risque estimé environ 14 fois supérieur à celui de la population à fonction rénale normale. Selon les séries, elle représente 2 à 7 % des patients, le plus souvent par trouble du rythme.</p>
    <p><b>Les deux bouts du bâton.</b> Une hyperkaliémie non corrigée augmente la mortalité. Mais un dialysat très pauvre en potassium retire beaucoup de potassium d'un coup, provoque une hypokaliémie pendant et après la séance, puis un rebond rapide : cette instabilité est elle aussi associée à des arythmies. Deux grandes études cas-témoins ont trouvé un risque de mort subite augmenté avec un dialysat à 0 ou 1 mmol/L.</p>
@@ -691,7 +709,7 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
   for(const v of [148,143,138,133,128])g+=`<text x="${W-R+4}" y="${NY(v)+4}" font-size="11" fill="${col}">${v===148?'Na 148':v}</text>`;
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.nad))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
   g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
-  const l=hist[hist.length-1];if(l&&W>420)g+=`<text x="${sx(l.t)-6}" y="${NY(l.na)-8}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">Na patient ${nf(l.na,1)}</text><text x="${sx(l.t)-6}" y="${NY(l.nad)+(l.nad>l.na?-8:16)}" text-anchor="end" font-size="11" fill="${col}">dialysat ${Math.round(l.nad)}</text>`}
+  const l=hist[hist.length-1];if(l&&W>420)g+=`<text x="${sx(l.t)-6}" y="${NY(l.na)-8}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">Na patient ${nf(l.na,1)}</text><text x="${sx(l.t)-6}" y="${NY(l.nad)+(l.nad>l.na+1.5?-8:16)}" text-anchor="end" font-size="11" fill="${col}">dialysat ${Math.round(l.nad)}</text>`}
  const pl=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
  if(key==='ke'&&hist.length>1&&W>420){const l=hist[hist.length-1],rb=kReb();
   const yk=sy(Math.max(ymin,Math.min(ymax,l.ke)));
