@@ -186,15 +186,16 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 
 <div class="ctl">
  <details class="card dd">
-  <summary><h2>Ce qu'on donne à la machine</h2><span class="ddr" id="ddM"></span></summary><div class="ddp">
+  <summary><h2>Paramètres machine</h2><span class="ddr" id="ddM"></span></summary><div class="ddp">
   <label>Perte de poids prescrite <output id="oUF"></output></label>
   <input type="range" id="iUF" min="0.5" max="5" step="0.1">
   <label>Durée de séance <output id="oD"></output></label>
   <input type="range" id="iD" min="180" max="300" step="30">
   <label>Mode</label>
   <div class="seg" id="mode"><button data-v="man">UF fixe</button><button data-v="auto">Régulation auto (BVM / hémocontrôle)</button></div>
-  <label>Sodium du dialysat</label>
-  <div class="seg" id="nam"><button data-v="bas">Bas</button><button data-v="neu">Égal au patient</button><button data-v="haut">Élevé</button><button data-v="auto">Auto (selon le VSR)</button></div>
+  <label>Sodium du dialysat <output id="oNad"></output></label>
+  <input type="range" id="iNad" min="130" max="145" step="1">
+  <div class="seg" id="nam"><button data-v="fix">Valeur fixe</button><button data-v="auto">Auto (biofeedback selon le VSR)</button></div>
   <label>Technique</label>
   <div class="seg" id="hdf"><button data-v="hd">HD</button><button data-v="pre">HDF pré-dilution</button><button data-v="post">HDF post-dilution</button></div>
   <label>Potassium du dialysat <output id="oKd"></output></label>
@@ -204,7 +205,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <p class="hint">En auto, la machine part à l'UF maximale au branchement, pour hémoconcentrer un peu dès la première demi-heure, puis la réduit dès que le volume sanguin descend sous la courbe prévue. Elle ne retire alors plus que ce que le refilling apporte.</p>
  </div></details>
  <details class="card secret dd">
-  <summary><h2>Ce que la machine ne sait pas</h2><span class="ddr" id="ddS"></span></summary><div class="ddp">
+  <summary><h2>Paramètres patient</h2><span class="ddr" id="ddS"></span></summary><div class="ddp">
   <label>Surcharge réelle du patient <output id="oS"></output></label>
   <input type="range" id="iS" min="0" max="5" step="0.1">
   <label>Capacité de refilling</label>
@@ -212,6 +213,9 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
   <label>Réserve du patient <output id="oC"></output></label>
   <input type="range" id="iC" min="0" max="14" step="1">
   <p class="hint">Baisse de volume sanguin tolérée sous son volume normal. Faible chez le sujet âgé, cardiaque, dysautonome.</p>
+  <label>Natrémie au branchement <output id="oNa0"></output></label>
+  <input type="range" id="iNa0" min="125" max="150" step="1">
+  <p class="hint">Hyponatrémie sous 135, hypernatrémie au-dessus de 145. L'écart avec le dialysat est le moteur du transfert de sodium.</p>
   <label>Kaliémie au branchement <output id="oKe"></output></label>
   <input type="range" id="iKe" min="3.5" max="7.5" step="0.1">
   <label>PA systolique au branchement <output id="oP"></output></label>
@@ -270,17 +274,18 @@ const CASES={
  libre:{t:'Mode libre',d:'Réglez la prescription, puis ce que la machine ne sait pas du patient, et lancez la séance. Les ? du schéma expliquent chaque secteur.',p:{uf:3,dur:240,mode:'man',lim:85,sur:3,k:0.02,res:10,pas0:140,fc0:75,fcc:1,vary:0,share:0.17}}
 };
 let cas='libre';
-const P={shV:1,shNa:1,shK:1,speed:4,nam:'neu',hdf:'hd',kd:3,ke0:5,...CASES.libre.p};
+const P={shV:1,shNa:1,shK:1,speed:4,nam:'fix',nad0:138,na0:138,hdf:'hd',kd:3,ke0:5,...CASES.libre.p};
 // sodium : le dialysat tire la natrémie vers la sienne ; l'eau passe des cellules vers l'extracellulaire (ou l'inverse)
 const KNA=0.18,VDNA=18; // L/min de clairance diffusive du sodium · litres de distribution (KNA/VDNA = 1/100 min)
 const qsubOf=()=>P.hdf==='hd'?0:(P.hdf==='pre'?200:90)/1000; // L/min réinjectés en HDF
-const NA0=138,NAK=100,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
+const NAK=100,ICV=28000,EAU=42; // mmol/L au branchement ; minutes ; mL ; eau totale en L
 const nadOf=()=>{
- if(P.nam==='haut')return NA0+5;if(P.nam==='bas')return NA0-5;if(P.nam!=='auto')return NA0;
+ if(P.nam!=='auto')return P.nad0;
+ const NB=Math.max(130,Math.min(145,P.na0)); // le biofeedback vise la natrémie du patient, dans les bornes réglables
  // VS-COC : la machine lit le dVS et sa pente ; s'il descend sous la courbe prévue ou trop vite, elle monte le sodium pour relancer le refilling
- if(S.t>P.dur*0.75)return NA0-Math.max(0,Math.min(5,4*(S.na-NA0))); // dernier quart de séance : elle rend le sel donné
+ if(S.t>P.dur*0.75)return NB-Math.max(0,Math.min(5,4*(S.na-NB))); // dernier quart de séance : elle rend le sel donné
  const miss=Math.max(0,refAt(S.t)-vsr()),drop=Math.max(0,-S.dvs); // retard sur la courbe, et vitesse de baisse du dVS en %/h
- return NA0+Math.min(5,1.1*miss+0.3*Math.max(0,drop-10))};
+ return NB+Math.min(5,1.1*miss+0.3*Math.max(0,drop-10))};
 // potassium : le dialyseur vide le plasma vite, les cellules ne le rechargent que lentement
 const KCL=0.13,VE=14,VI=35,KTR=0.20/60; // L/min de clairance, litres, litres, par minute
 const SEUIL=-70; // seuil de déclenchement du potentiel d'action, en mV
@@ -303,7 +308,7 @@ const refAt=t=>{const tau=Math.max(12,(100-P.lim)*S.bv0/(100*VSRN*qLim()));retur
 function reset(){
  const bv0=BV0();
  const pv0=BVN*(1-H0)+SH()*P.sur*1000;
- S={ufT:P.uf,t:0,qc:Math.min(QMAX,1.8*P.uf*1000/P.dur),dvs:0,rLast:100,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:NA0,nad:NA0,ke:P.ke0,ki:P.ke0,kRem:0,naD:0,naC:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
+ S={ufT:P.uf,t:0,qc:Math.min(QMAX,1.8*P.uf*1000/P.dur),dvs:0,rLast:100,rbc:BVN*H0,pv:pv0,pv0,bv0,is:P.sur*1000*(1-SH()),ic:0,qic:0,na:P.na0,nad:P.nam==='auto'?Math.max(130,Math.min(145,P.na0)):P.nad0,ke:P.ke0,ki:P.ke0,kRem:0,naD:0,naC:0,vc:0,uf:0,quf:0,qref:0,stop:false,meal:false,vaso:false,sit:false,trend:false,done:false,pas:P.pas0,fc:P.fc0,minPas:P.pas0,syncVsr:null,malVsr:null,malUf:0,snapK:-1};
  hist=[];snaps=[];run=false;sc=null;wps.length=0;$('bPlay').textContent='▶ Lancer';
  S.nad=nadOf();
  syncToggles();setMsg('','');snap();render();
@@ -369,7 +374,7 @@ function slope(){return S.uf>200?(vsr()-100)/(S.uf/1000):null}
 const pad=()=>Math.round(S.pas*0.55);
 function setMsg(t,c){const m=$('msg');m.textContent=t;m.className='msg '+c}
 const kFin=()=>' K '+nf(S.ke,1)+', rebond attendu vers '+nf(kReb(),1)+'.';
-const naFin=()=>{const t=selG(),g=sel();return ' Bilan du sodium : '+nf(Math.abs(t))+' g de sel '+(t>=0?'retirés au':'apportés au')+' patient.'+(g>=2?' Le dialysat lui en a rendu '+Math.round(g)+' g : soif et environ '+nf(g/9)+' L de plus à la prochaine séance.':g<=-2?' Natrémie en baisse : l\'eau entre dans les cellules (crampes, céphalées).':'')};
+const naFin=()=>{const t=-selG(),g=sel();return ' Bilan du sodium pour le patient : '+(t>=0?'+':'−')+nf(Math.abs(t))+' g de sel ('+(t>=0?'gain':'perte')+').'+(g>=2?' Le dialysat lui en a rendu '+Math.round(g)+' g : soif et environ '+nf(g/9)+' L de plus à la prochaine séance.':g<=-2?' Natrémie en baisse : l\'eau entre dans les cellules (crampes, céphalées).':'')};
 function status(){
  const r=vsr();
  if(S.done){const got=S.uf/1000,ok=got>=S.ufT-0.05;return setMsg((ok?'Fin de séance : '+nf(got)+' L retirés, VSR '+nf(r,0)+' %.':'Fin : seulement '+nf(got)+' L retirés sur '+nf(S.ufT)+' L prescrits.')+naFin()+kFin(),S.minPas<90?'warn':ok?'good':'warn')}
@@ -380,10 +385,11 @@ function status(){
  if(S.vc>0.95&&!S.stop&&S.t>0)return setMsg('Vasoconstriction au maximum : la moindre baisse de volume fera chuter la PA.','warn');
  if(S.ke>=6)return setMsg('Hyperkaliémie : K '+nf(S.ke,1)+' mmol/L. Scope, ECG, surveillance : c\'est le cœur qui est en jeu. La dialyse est le traitement.','bad');
  if(S.ke<3.2&&S.t>0.5)return setMsg('Hypokaliémie : K '+nf(S.ke,1)+' mmol/L. Dialysat trop pauvre en potassium : risque de trouble du rythme.','warn');
- if(P.nam!=='neu'&&!S.stop&&S.t>10){
-  if(P.nam==='haut')return setMsg('Sodium élevé : l\'eau sort des cellules, le VSR baisse moins. Mais le patient garde du sel (+'+nf(sel())+' g).','warn');
-  if(P.nam==='bas')return setMsg('Sodium bas : l\'eau entre dans les cellules, le VSR baisse plus vite. Risque d\'hypotension et de crampes.','warn');
-  return setMsg(S.nad>NA0+.3?'Sodium auto : le dVS descend vite, la machine monte le sodium du dialysat à '+Math.round(S.nad)+' pour relancer le refilling.':S.nad<NA0-.3?'Sodium auto : la machine baisse le sodium à '+Math.round(S.nad)+' pour reprendre le sel donné.':'Sodium auto : le dVS suit la courbe prévue, la machine laisse le sodium à '+Math.round(S.nad)+'.','good')}
+ if(Math.abs(S.na-P.na0)>=8&&S.t>10)return setMsg('Natrémie passée de '+P.na0+' à '+nf(S.na,1)+' mmol/L : '+nf(Math.abs(S.na-P.na0),1)+' mmol/L en une séance, c\'est trop vite. Au-delà de 8 à 10 mmol/L par 24 h, risque de myélinolyse. Rapprocher le sodium du dialysat de celui du patient.','bad');
+ if(!S.stop&&S.t>10){const dnd=S.nad-P.na0;
+  if(P.nam==='auto')return setMsg(S.nad>P.na0+.3?'Sodium auto : le dVS descend vite, la machine monte le sodium du dialysat à '+Math.round(S.nad)+' pour relancer le refilling.':S.nad<P.na0-.3?'Sodium auto : la machine baisse le sodium à '+Math.round(S.nad)+' pour reprendre le sel donné.':'Sodium auto : le dVS suit la courbe prévue, la machine garde le sodium du dialysat au niveau du patient.','good');
+  if(dnd>=2)return setMsg('Dialysat '+nf(dnd,0)+' mmol/L au-dessus du patient : l\'eau sort des cellules, le VSR baisse moins. Mais le patient gagne du sel ('+(sel()>=0?'+':'−')+nf(Math.abs(sel()))+' g) : soif et prise de poids ensuite.','warn');
+  if(dnd<=-2)return setMsg('Dialysat '+nf(-dnd,0)+' mmol/L sous le patient : l\'eau entre dans les cellules, le VSR baisse plus vite. Risque d\'hypotension et de crampes.','warn');}
  if(P.mode==='auto'&&!S.stop&&S.t>0)return setMsg('Régulation auto : la machine suit la courbe prévue vers '+P.lim+' % et règle l\'UF à '+Math.round(S.quf)+' mL/h.','good');
  if(S.stop)return setMsg('UF arrêtée : le refilling continue, le VSR remonte.','good');
  setMsg('','');
@@ -508,12 +514,13 @@ function schema(){
  const SB=hdfOn?SUBL(ry):[],LS=P.hdf==='pre'?LSPRE:LSPOST,conv=hdfOn?qs*S.t/1000+S.uf/1000:0;
  let sd='';if(hdfOn)for(let u=sph%24;u<LS;u+=24){const p=along(SB,u);if(p)sd+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="light-dark(#ffffff,#cfe6fb)" stroke="var(--dial)" stroke-width="1.2"/>`}
  const oOn=S.qic>3;
- const dNaT=S.na-NA0,dNaS=Math.abs(dNaT)>=.1?` (${dNaT>0?'+':'−'}${nf(Math.abs(dNaT))})`:'';
+ const dNaT=S.na-P.na0,dNaS=Math.abs(dNaT)>=.1?` (${dNaT>0?'+':'−'}${nf(Math.abs(dNaT))})`:'';
  const gS=v=>(Math.abs(v*0.0584)<.05?'':v>0?'+':'−')+nf(Math.abs(v*0.0584)); // mmol de sodium → grammes de sel
  const mS=v=>(Math.abs(v)<.5?'':v>0?'+':'−')+Math.round(Math.abs(v));
  const shV=P.shV,shNa=P.shNa,shK=P.shK;
+ const bD=-S.naD,bC=-S.naC,bT=-naTot();
  const kHi=S.ke>=6,kCol=kHi?'var(--blood)':S.ke<3.5?'var(--warn)':'var(--k)',kA=S.ke<P.ke0-.05?' ↓':'';
- const dNa=S.nad-S.na,naOut=dNa>0.25,naIn=dNa<-0.25,naA=S.na>NA0+.05?' ↑':S.na<NA0-.05?' ↓':'';
+ const dNa=S.nad-S.na,naOut=dNa>0.25,naIn=dNa<-0.25,naA=S.na>P.na0+.05?' ↑':S.na<P.na0-.05?' ↓':'';
  // flèches : l'eau sort des cellules si le sodium monte, elle y entre s'il baisse
  let fx='';if(naOut||naIn)for(const c of CELLS){const rr=15*c[2]*Math.max(.8,Math.min(1.14,1-S.ic/1000*.25));
   for(const a of [30,150,270]){const t=a*Math.PI/180,A=rr+(naOut?2:14),B=rr+(naOut?14:2);
@@ -595,7 +602,7 @@ ${tube(UFL,'var(--uf)','var(--ufbg)')}
  <text x="660" y="${DZ.y+DZ.h+18}" text-anchor="middle" font-size="11" fill="var(--mut)">sang ↓ · dialysat ↑</text>
  <text x="${GX}" y="136" text-anchor="middle" font-size="11" fill="var(--mut)">dialysat + eau</text>
  <text x="728" y="293" font-size="11" fill="var(--mut)">dialysat</text>
- <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-NA0)<.5?'var(--mut)':'var(--na)'}">${shNa?`Na ${Math.round(S.nad)}${S.nad>NA0+.5?' ↑':S.nad<NA0-.5?' ↓':''}`:''}<tspan dx="${shNa?10:0}" fill="var(--k)">${shK?`K ${P.kd}`:''}</tspan></text>
+ <text x="728" y="315" font-size="18" font-weight="700" fill="${Math.abs(S.nad-S.na)<.5?'var(--mut)':'var(--na)'}">${shNa?`Na ${Math.round(S.nad)}${S.nad>S.na+.5?' ↑':S.nad<S.na-.5?' ↓':''}`:''}<tspan dx="${shNa?10:0}" fill="var(--k)">${shK?`K ${P.kd}`:''}</tspan></text>
  ${shV?`<text x="846" y="${GN.y+GN.h/2+22}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--uf)">${hdfOn?'net '+Math.round(qf)+' mL/h':'eau retirée →'}</text>`:''}
  <rect x="525" y="201" width="70" height="18" rx="4" fill="var(--ink)"/>
  <text x="560" y="214" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)">CAPTEUR</text>
@@ -616,21 +623,23 @@ ${tube(UFL,'var(--uf)','var(--ufbg)')}
   ${mal?`<rect x="728" y="336" width="156" height="96" rx="12" fill="var(--blood)"/>`:''}
   <text x="806" y="358" text-anchor="middle" font-size="13" font-weight="700" fill="${mal?'#fff':'var(--mut)'}">${urg?'URGENCE':mal?'MALAISE':'PA · FC'}</text>
   <text x="806" y="390" text-anchor="middle" font-size="28" font-weight="700" fill="${mal?'#fff':pcol}">${Math.round(S.pas)}/${pad()} ${arr}</text>
-  <text x="806" y="416" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
+  <text x="806" y="411" text-anchor="middle" font-size="17" font-weight="700" fill="${mal?'#fff':'var(--ink)'}">FC ${Math.round(S.fc)}</text>
  </g>
- ${!shNa?'':`<text x="730" y="432" font-size="8.5" font-weight="700" fill="var(--mut)">BILAN DU SODIUM</text>
- <text x="834" y="432" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--mut)">mmol</text>
- <text x="886" y="432" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--mut)">g de sel</text>
- <text x="730" y="447" font-size="10.5" fill="var(--na)">diffusif</text>
- <text x="834" y="447" text-anchor="end" font-size="11" font-weight="700" fill="var(--na)">${mS(S.naD)}</text>
- <text x="886" y="447" text-anchor="end" font-size="11" font-weight="700" fill="var(--na)">${gS(S.naD)}</text>
- <text x="730" y="461" font-size="10.5" fill="var(--water)">convectif</text>
- <text x="834" y="461" text-anchor="end" font-size="11" font-weight="700" fill="var(--water)">${mS(S.naC)}</text>
- <text x="886" y="461" text-anchor="end" font-size="11" font-weight="700" fill="var(--water)">${gS(S.naC)}</text>
- <line x1="728" y1="467" x2="888" y2="467" stroke="var(--mut)" stroke-width="1"/>
- <text x="730" y="479" font-size="11" font-weight="700" fill="var(--ink)">total</text>
- <text x="834" y="479" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${mS(naTot())}</text>
- <text x="886" y="479" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${gS(naTot())}</text>`}`;
+ ${!shNa?'':`<text x="730" y="424" font-size="8.5" font-weight="700" fill="var(--mut)">BILAN · PATIENT</text>
+ <text x="834" y="424" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--mut)">mmol</text>
+ <text x="886" y="424" text-anchor="end" font-size="8.5" font-weight="700" fill="var(--mut)">g de sel</text>
+ <text x="730" y="437" font-size="10" fill="var(--na)">diffusif<tspan font-size="8"> (Na)</tspan></text>
+ <text x="834" y="437" text-anchor="end" font-size="11" font-weight="700" fill="var(--na)">${mS(bD)}</text>
+ <text x="886" y="437" text-anchor="end" font-size="11" font-weight="700" fill="var(--na)">${gS(bD)}</text>
+ <text x="730" y="449" font-size="10" fill="var(--water)">convectif<tspan font-size="8"> (eau)</tspan></text>
+ <text x="834" y="449" text-anchor="end" font-size="11" font-weight="700" fill="var(--water)">${mS(bC)}</text>
+ <text x="886" y="449" text-anchor="end" font-size="11" font-weight="700" fill="var(--water)">${gS(bC)}</text>
+ <line x1="728" y1="455" x2="888" y2="455" stroke="var(--mut)" stroke-width="1"/>
+ <text x="730" y="465" font-size="11" font-weight="700" fill="var(--ink)">total</text>
+ <text x="834" y="465" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${mS(bT)}</text>
+ <text x="886" y="465" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${gS(bT)}</text>
+ <text x="730" y="477" font-size="8.5" fill="var(--mut)">natrémie</text>
+ <text x="886" y="477" text-anchor="end" font-size="9.5" font-weight="700" fill="var(--na)">${P.na0} → ${nf(S.na,1)}${dNaS}</text>`}`;
  const tb=$('tb');let h='<i style="width:'+(Math.min(1,S.t/P.dur)*100).toFixed(2)+'%"></i>';for(let m=0;m<P.dur;m+=60)h+=`<span style="left:${m/P.dur*100}%">${m/60} h</span>`;tb.innerHTML=h;
  $('tbT').textContent=fmtT(S.t)+' / '+fmtT(P.dur);
 }
@@ -649,7 +658,7 @@ const QI={
     <li><b>Auto</b> : le biofeedback de conductivité. La machine mesure en continu la variation du volume sanguin — le <b>dVS</b> sur les Nikkiso — et surveille sa <b>pente</b>. Une baisse rapide veut dire que le refilling ne suit pas. Elle monte alors le sodium du dialysat : le plasma s'enrichit, appelle l'eau de l'interstitiel et des cellules, et le refilling repart. Dès que le dVS retrouve sa courbe, le sodium redescend, puis passe sous la valeur du patient en fin de séance pour reprendre le sel donné : le bilan sodé de la séance reste proche de zéro. C'est le VS-COC des Nikkiso, et la part « conductivité » de l'Hemocontrol.</li></ul>
    <p><b>Ce qu'en dit la littérature.</b> Monter le sodium en début de séance — le « profilage sodé » — réduit nettement les hypotensions et les crampes : plusieurs séries rapportent une baisse de l'ordre de moitié des épisodes symptomatiques. Mais le prix est connu : le patient repart avec une charge de sel, il a soif, il boit, et sa prise de poids entre deux séances augmente, avec à la clé plus d'hypertension. C'est cet effet de bascule qui a empêché le profilage sodé de se généraliser.</p>
    <p>D'où deux stratégies plus récentes. La première est le <b>dialysat isonatrémique</b> : on règle le sodium du dialysat sur la natrémie du patient, ce qui donne moins de soif, une moindre prise de poids interdialytique et une meilleure pression artérielle chez l'hypertendu. La seconde est le <b>biofeedback de conductivité</b>, qui donne du sodium quand il le faut pour tenir la volémie, puis le reprend avant la fin, pour que le bilan de sel de la séance reste proche de zéro. C'est ce que simule le mode « Auto » de cette page.</p>
-   <p class="hint">Réglage dans « Ce qu'on donne à la machine ». Valeurs simplifiées : patient à 138 mmol/L, dialysat à 5 au-dessus ou au-dessous. En vrai, le sodium du dialysat se règle sur prescription, et les machines raisonnent en conductivité (mS/cm) plus qu'en mmol/L.</p>
+   <p class="hint">Réglage dans « Paramètres machine ». Valeurs simplifiées : patient à 138 mmol/L, dialysat à 5 au-dessus ou au-dessous. En vrai, le sodium du dialysat se règle sur prescription, et les machines raisonnent en conductivité (mS/cm) plus qu'en mmol/L.</p>
    <p class="src">Sources : <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7769545/" target="_blank" rel="noopener">Revue de l'hypotension intradialytique</a> · <a href="https://www.researchgate.net/publication/227614796_A_Critical_Review_of_Sodium_Profiling_for_Hemodialysis" target="_blank" rel="noopener">Revue critique du profilage sodé</a> · <a href="https://clinicaltrials.gov/study/NCT00259714" target="_blank" rel="noopener">Individualisation du sodium du dialysat</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/42852512/" target="_blank" rel="noopener">Biofeedback automatisé isonatrémique</a></p>`},
  k:{x:508,y:140,l:'Le potassium et l\'hyperkaliémie',side:'left',h:`<b>Le potassium</b><p class="big">98 % dans les cellules · 2 % dans le sang</p>
    <p><b>La pompe Na/K.</b> Chaque membrane de cellule a une pompe qui rejette le sodium dehors et fait entrer le potassium dedans. D'où le miroir : dehors Na ≈ 140 et K ≈ 4 à 6 ; dedans Na ≈ 12 et K ≈ 140. Elle tourne en permanence et consomme de l'énergie.</p>
@@ -657,13 +666,14 @@ const QI={
    <p><b>Le risque est cardiaque.</b> Au-delà de 6 à 6,5 : ondes T pointues, PR qui s'allonge, QRS qui s'élargit, bradycardie, puis arrêt. Le chiffre compte moins que la vitesse de montée et l'ECG. La dialyse est le traitement ; le calcium protège le cœur sans faire baisser le potassium.</p>
    <p><b>Pendant la séance.</b> La chute est très rapide la première heure, quand l'écart entre le sang et le dialysat est maximal : environ la moitié de la baisse totale. Ensuite elle ralentit, car les cellules ne rendent leur potassium que lentement. Après la séance, ce potassium ressort : c'est le <b>rebond</b>, de l'ordre de +1 mmol/L en quelques heures. Un dosage fait juste après la séance sous-estime donc la vraie valeur.</p>
    <p><b>Le potassium du dialysat</b> se règle sur prescription, en général de 1 à 3 mmol/L. Trop bas, il fait chuter la kaliémie trop vite et expose lui aussi aux troubles du rythme, surtout chez le patient digitalisé ou coronarien.</p>
-   <p class="hint">Modèle simplifié à deux compartiments : il montre l'allure de la courbe, pas des valeurs à appliquer. Réglages dans « Ce qu'on donne à la machine » et « Ce que la machine ne sait pas ».</p>`},
+   <p class="hint">Modèle simplifié à deux compartiments : il montre l'allure de la courbe, pas des valeurs à appliquer. Réglages dans « Paramètres machine » et « Paramètres patient ».</p>`},
  nabil:{x:906,y:460,l:'Le bilan du sodium de la séance',side:'left',h:`<b>Le bilan du sodium : diffusif, convectif, total</b>
    <p>Les machines récentes affichent ce bilan, parfois sous le nom de gestion du sodium. Il répond à une question simple : <b>à la fin de la séance, le patient a-t-il perdu ou gagné du sel ?</b> Deux chemins s'additionnent.</p>
    <p><b>Le sodium convectif</b> part avec l'eau. Chaque litre d'ultrafiltrat emporte le sodium qu'il contenait, à peu près la natrémie du patient : retirer 3 L à 138 mmol/L, c'est retirer environ 400 mmol, soit 24 g de sel. Ce chemin est toujours sortant, il ne dépend que du volume retiré, et il ne change pas la natrémie, puisqu'on enlève l'eau et le sel ensemble.</p>
+   <p><b>Pourquoi parle-t-on d'apport de sel alors que le bilan est presque toujours négatif ?</b> Parce que les deux lignes ne répondent pas à la même question. <b>Le convectif pèse sur le poids, le diffusif sur la natrémie.</b> Le convectif retire beaucoup de sodium — c'est lui qui rend le total négatif, et c'est normal : le patient a accumulé du sel depuis la séance précédente. Mais il emporte l'eau et le sel ensemble, donc il ne déplace pas la natrémie. Quand le dialysat est au-dessus du patient, le diffusif, lui, fait entrer du sodium : la natrémie monte, le patient aura soif et reprendra du poids — même si, sur la séance, il a perdu 20 g de sel au total. C'est ce gain-là que l'on appelle « apporter du sel ». Le chiffre à regarder pour la soif n'est donc pas le total, c'est <b>la ligne diffusive et la natrémie de fin de séance</b>.</p>
    <p><b>Le sodium diffusif</b> traverse la membrane dans le sens du gradient, comme l'urée. Si le dialysat est plus pauvre que le patient, le sodium sort en plus : le bilan s'alourdit et la natrémie baisse. S'il est plus riche, le sodium entre : le patient en gagne et sa natrémie monte. C'est ce chemin que l'on règle avec la conductivité, et lui seul modifie la natrémie.</p>
-   <p><b>Le total</b> est la somme des deux, en millimoles ou en grammes de sel. C'est ce chiffre qui décide de la soif et de la prise de poids d'ici la prochaine séance : environ 9 g de sel retiennent 1 L d'eau.</p>
-   <p><b>En hémodiafiltration</b>, la substitution fait passer beaucoup plus de liquide à travers la membrane : l'échange diffusif est amplifié, dans un sens comme dans l'autre. C'est une des raisons pour lesquelles ces modules de gestion du sodium se sont développés avec l'HDF.</p>
+   <p><b>Le total</b> est la somme des deux, en millimoles ou en grammes de sel. Attention : ce total dit combien de sel a quitté le patient, pas s'il aura soif. La soif se lit sur la natrémie de fin de séance, donc sur la ligne diffusive. Repère de conversion : environ 9 g de sel retiennent 1 L d'eau.</p>
+   <p><b>L'HDF change la donne sur le diffusif.</b> Le liquide de substitution est fabriqué à partir du dialysat : il a donc son sodium. Chaque litre réinjecté se comporte comme une clairance de sodium supplémentaire. La clairance du sodium passe de 0,18 L/min en HD à 0,27 en post-dilution (90 mL/min) et à 0,38 en pré-dilution (200 mL/min), soit plus du double. Le bilan convectif net, lui, ne bouge pas : ce qui compte reste l'UF nette, puisque le volume réinjecté est aussitôt repris par l'ultrafiltration. Ce qui double, c'est la vitesse : l'équilibre avec le dialysat est atteint bien plus tôt, donc le patient passe plus de temps à natrémie haute. Le gain final, lui, reste plafonné par l'écart de départ — sur une séance de 3 h avec un dialysat 5 mmol/L au-dessus, le simulateur donne +75 mmol et une natrémie à 142,2 en HD, +84 et 142,7 en post-dilution, +88 et 142,9 en pré-dilution. L'isonatrémie y est donc encore plus importante, surtout en pré-dilution. Dans le simulateur, changez de technique et regardez la ligne diffusive bouger.</p>
    <p><b>À quoi ça sert, en pratique.</b> Viser un bilan neutre ou légèrement sortant évite deux pièges : le dialysat trop riche, qui soulage la séance mais laisse le patient assoiffé et hypertendu, et le dialysat trop pauvre, qui vide le sodium, fait chuter la natrémie et rend la fin de séance pénible. Le mode « Auto » du sodium de cette page fait exactement ce compromis : il donne du sodium quand le volume sanguin décroche, puis le reprend avant la fin.</p>
    <p class="hint">Convention ici : <b>+</b> veut dire retiré au patient, <b>−</b> apporté au patient. Modèle simplifié ; la clairance diffusive du sodium est fixée à 180 mL/min.</p>`},
  klit:{x:508,y:170,l:'Ce que dit la littérature sur le potassium',side:'left',h:`<b>Le potassium : ce que dit la littérature</b>
@@ -726,10 +736,11 @@ function chart(svg,key,ymin,ymax,ticks,lines,unit,main){
  for(const l of lines){if(l.pts){g+=`<polyline points="${l.pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${l.c}" stroke-width="2" stroke-dasharray="3 5"/>`+(W>420?`<text x="${W-R-4}" y="${sy(l.pts[l.pts.length-1][1])+18}" text-anchor="end" font-size="12" fill="${l.c}">${l.t}</text>`:'');continue}
   if(l.v<ymin||l.v>ymax)continue;
   g+=`<line x1="${L}" x2="${W-R}" y1="${sy(l.v)}" y2="${sy(l.v)}" stroke="${l.c}" stroke-width="2" stroke-dasharray="6 5"/>`+(W>420?`<text x="${l.left?L+6:W-R-4}" y="${sy(l.v)+(l.below?16:-6)}" text-anchor="${l.left?'start':'end'}" font-size="12" fill="${l.c}">${l.t}</text>`:'')}
- if(main&&P.shNa){const NY=v=>T+(148-v)/20*(H-T-B),col='var(--na)';
-  for(const v of [148,143,138,133,128])g+=`<text x="${W-R+4}" y="${NY(v)+4}" font-size="11" fill="${col}">${v===148?'Na 148':v}</text>`;
-  g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.nad))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
-  g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(128,Math.min(148,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
+ if(main&&P.shNa){const NM=Math.round(P.nam==='auto'?P.na0:(P.na0+P.nad0)/2),NY=v=>T+(NM+10-v)/20*(H-T-B),col='var(--na)';
+  for(const v of [NM+10,NM+5,NM,NM-5,NM-10])g+=`<text x="${W-R+4}" y="${NY(v)+4}" font-size="11" fill="${col}">${v===NM+10?'Na '+v:v}</text>`;
+  g+=`<line x1="${L}" y1="${NY(P.na0)}" x2="${W-R}" y2="${NY(P.na0)}" stroke="${col}" stroke-width="1" stroke-dasharray="2 4" opacity=".55"/>`;
+  g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(NM-10,Math.min(NM+10,h.nad))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="7 5" opacity=".9"/>`;
+  g+=`<polyline points="${hist.map(h=>sx(h.t).toFixed(1)+','+NY(Math.max(NM-10,Math.min(NM+10,h.na))).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="3"/>`;
   const l=hist[hist.length-1];if(l&&W>420)g+=`<text x="${sx(l.t)-6}" y="${NY(l.na)-8}" text-anchor="end" font-size="12" font-weight="700" fill="${col}">Na patient ${nf(l.na,1)}</text><text x="${sx(l.t)-6}" y="${NY(l.nad)+(l.nad>l.na+1.5?-8:16)}" text-anchor="end" font-size="11" fill="${col}">dialysat ${Math.round(l.nad)}</text>`}
  const pl=hist.map(h=>sx(h.t).toFixed(1)+','+sy(Math.max(ymin,Math.min(ymax,h[key]))).toFixed(1)).join(' ');
  if(key==='ke'&&hist.length>1&&W>420){const l=hist[hist.length-1],rb=kReb();
@@ -801,7 +812,7 @@ $('bBack').onclick=()=>{
 };
 $('bReset').onclick=()=>loadCase(cas);
 $('tb').addEventListener('click',e=>{const b=e.currentTarget.getBoundingClientRect(),t=(e.clientX-b.left)/b.width*P.dur;if(t>=S.t)return;const sn=snaps.filter(x=>x.t<=t).pop()||snaps[0];if(sn)restore(sn)});
-const R={iUF:['oUF','uf',v=>nf(v)+' L'],iD:['oD','dur',v=>fmtT(v)],iL:['oL','lim',v=>v+' %'],iS:['oS','sur',v=>nf(v)+' L'],iC:['oC','res',v=>v+' %'],iP:['oP','pas0',v=>v+' mmHg'],iKd:['oKd','kd',v=>v+' mmol/L'],iKe:['oKe','ke0',v=>nf(v)+' mmol/L']};
+const R={iUF:['oUF','uf',v=>nf(v)+' L'],iD:['oD','dur',v=>fmtT(v)],iL:['oL','lim',v=>v+' %'],iS:['oS','sur',v=>nf(v)+' L'],iC:['oC','res',v=>v+' %'],iP:['oP','pas0',v=>v+' mmHg'],iKd:['oKd','kd',v=>v+' mmol/L'],iKe:['oKe','ke0',v=>nf(v)+' mmol/L'],iNad:['oNad','nad0',v=>v+' mmol/L'],iNa0:['oNa0','na0',v=>v+' mmol/L'+(v<135?' · hyponatrémie':v>145?' · hypernatrémie':'')]};
 function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).textContent=f(P[k])}
  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===P.mode);
  for(const b of $('ref').children)b.setAttribute('aria-pressed',+b.dataset.v===P.k);
@@ -809,7 +820,7 @@ function syncUI(){for(const id in R){const [o,k,f]=R[id];$(id).value=P[k];$(o).t
  for(const b of $('nam').children)b.setAttribute('aria-pressed',b.dataset.v===P.nam);
  for(const b of $('hdf').children)b.setAttribute('aria-pressed',b.dataset.v===P.hdf);
  const scripted=cas!=='libre';$('speed').style.display=$('spLab').style.display=scripted?'none':'';$('lect').style.display=scripted?'':'none';}
-for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(S.t===0&&['sur','pas0','uf','ke0'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
+for(const id in R){$(id).addEventListener('input',e=>{const [o,k,f]=R[id];P[k]=+e.target.value;$(o).textContent=f(P[k]);if(k==='nad0'||k==='na0')S.nad=nadOf();if(S.t===0&&['sur','pas0','uf','ke0','na0'].includes(k))reset();else if(k==='uf')S.ufT=P.uf})}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v??b.dataset.c)})}
 seg('speed',v=>P.speed=+v);seg('mode',v=>P.mode=v);seg('ref',v=>P.k=+v);seg('fcc',v=>P.fcc=+v);seg('nam',v=>{P.nam=v;S.nad=nadOf()});seg('hdf',v=>P.hdf=v);
 for(const b of $('shw').children)b.onclick=()=>{P['sh'+b.dataset.v]=P['sh'+b.dataset.v]?0:1;b.setAttribute('aria-pressed',P['sh'+b.dataset.v]?'true':'false');render()};
@@ -818,7 +829,7 @@ $('caseSel').addEventListener('change',e=>loadCase(e.target.value));
 seg('lect',v=>{pas=v==='pas';if(sc&&sc.phase==='hold'&&sc.i>0)$('capTag').textContent='Phase '+sc.i+'/'+(SCRIPTS[cas].length-1)+(pas?' · ⏭ pour continuer':'')});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,.qg,.fm'))return;
  if(e.key==='ArrowRight'){e.preventDefault();$('bSkip').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('bBack').click()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('bPlay').click()}});
-function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'neu',hdf:'hd',kd:3,ke0:5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
+function loadCase(c){cas=c;$('caseSel').value=c;delete P.docUf;Object.assign(P,{nam:'fix',nad0:138,na0:138,hdf:'hd',kd:3,ke0:5,steep:14,vary:0,share:SHARE},CASES[c].p);syncUI();reset();
  if(c!=='libre')initScript();else caption(CASES.libre.d,'Mode libre')}
 function tog(id,key){$(id).onclick=()=>{S[key]=!S[key];$(id).setAttribute('aria-pressed',S[key])}}
 tog('eStop','stop');tog('eMeal','meal');tog('eVaso','vaso');tog('eTrend','trend');
